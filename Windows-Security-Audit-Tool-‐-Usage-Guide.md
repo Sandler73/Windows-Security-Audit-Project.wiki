@@ -1,381 +1,593 @@
-# Windows Security Audit Tool - Usage Guide
+# Usage Guide
 
-Detailed usage examples and best practices for the modular security audit system.
+Comprehensive guide to using the Windows Security Audit Script for various security assessment scenarios.
 
-## Installation & Setup
+## Table of Contents
 
-### 1. Download Files
-Place all files in the same directory:
-- `Windows-Security-Audit.ps1` (main script)
-- `Module-Core.ps1`
-- `Module-CIS.ps1`
-- `Module-NIST.ps1`
-- `Module-STIG.ps1`
-- `Module-MS.ps1`
+- [Command-Line Parameters](#command-line-parameters)
+- [Module Selection](#module-selection)
+- [Output Configuration](#output-configuration)
+- [Common Use Cases](#common-use-cases)
+- [Interpreting Results](#interpreting-results)
+- [Remediation Workflow](#remediation-workflow)
+- [Automation and Scheduling](#automation-and-scheduling)
+- [Best Practices](#best-practices)
 
-### 2. Unblock Files (if downloaded from internet)
+## Command-Line Parameters
+
+### Full Syntax
+
 ```powershell
-Get-ChildItem -Path "C:\SecurityAudit" -Filter *.ps1 | Unblock-File
+.\Windows-Security-Audit-Script.ps1 
+    [-Modules <String[]>]
+    [-OutputPath <String>]
+    [-OutputFormats <String[]>]
+    [-NoConsoleOutput]
+    [-Verbose]
+    [-Debug]
+    [-WhatIf]
 ```
 
-### 3. Set Execution Policy (if needed)
+### Parameter Details
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `-Modules` | String[] | All | Modules to execute (Core, STIG, NIST, CIS, NSA, CISA, MS) |
+| `-OutputPath` | String | `.\Reports` | Directory for report files |
+| `-OutputFormats` | String[] | HTML,JSON,CSV | Report formats to generate |
+| `-NoConsoleOutput` | Switch | False | Suppress real-time console output |
+| `-Verbose` | Switch | False | Show detailed progress information |
+| `-Debug` | Switch | False | Show debug information for troubleshooting |
+| `-WhatIf` | Switch | False | Show what would be checked without running |
+
+## Module Selection
+
+### Available Modules
+
+| Module | Framework | Checks | Primary Use Case |
+|--------|-----------|--------|------------------|
+| **Core** | Essential Windows Security | 40+ | Quick baseline assessment |
+| **STIG** | DISA STIGs (CAT I/II/III) | 90+ | DoD/Federal compliance |
+| **NIST** | NIST 800-53 Rev 5, CSF | 50+ | FISMA, FedRAMP compliance |
+| **CIS** | CIS Benchmarks | 100+ | Industry best practices |
+| **NSA** | NSA Cybersecurity Guidance | 60+ | Nation-state threat mitigation |
+| **CISA** | CISA Performance Goals | 80+ | Critical infrastructure protection |
+| **MS** | Microsoft Security Baselines | 80+ | Microsoft recommendations |
+
+### Module Selection Examples
+
+**Run all modules (comprehensive audit):**
 ```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+.\Windows-Security-Audit-Script.ps1
+# OR explicitly:
+.\Windows-Security-Audit-Script.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA,MS
 ```
 
-### 4. Run as Administrator
-Right-click PowerShell → Run as Administrator
-
-## Basic Usage Scenarios
-
-### Scenario 1: First-Time Complete Audit
+**Government/Federal systems:**
 ```powershell
-# Create baseline assessment
-.\Windows-Security-Audit.ps1 -Framework ALL -AutoSave -Format HTML
-
-# Output: Desktop\SecurityAudit_HOSTNAME_20241222_153045.html
-# Review findings, identify priorities
+.\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST,CISA
 ```
 
-### Scenario 2: CIS Benchmark Compliance
+**Enterprise best practices:**
 ```powershell
-# Audit against CIS Benchmark only
-.\Windows-Security-Audit.ps1 -Framework CIS -AutoSave -Format HTML
-
-# For compliance documentation
-.\Windows-Security-Audit.ps1 -Framework CIS -AutoSave -Format JSON
+.\Windows-Security-Audit-Script.ps1 -Modules CIS,MS
 ```
 
-### Scenario 3: Critical Issues Only
+**Quick security check:**
 ```powershell
-# View only critical severity findings
-.\Windows-Security-Audit.ps1 -Severity Critical
-
-# Fix critical issues interactively
-.\Windows-Security-Audit.ps1 -Severity Critical -Remediate
+.\Windows-Security-Audit-Script.ps1 -Modules Core
 ```
 
-### Scenario 4: Multiple Frameworks
+**Critical infrastructure:**
 ```powershell
-# Audit CIS and NIST together
-.\Windows-Security-Audit.ps1 -Framework CIS,NIST -AutoSave
-
-# All frameworks except MS Baseline
-.\Windows-Security-Audit.ps1 -Framework CIS,NIST,STIG -AutoSave
+.\Windows-Security-Audit-Script.ps1 -Modules CISA,NSA
 ```
 
-### Scenario 5: Automated Reporting
+**Multiple specific modules:**
 ```powershell
-# Generate reports in multiple formats
-.\Windows-Security-Audit.ps1 -Framework ALL -AutoSave -Format HTML
-.\Windows-Security-Audit.ps1 -Framework ALL -AutoSave -Format JSON
-.\Windows-Security-Audit.ps1 -Framework ALL -AutoSave -Format CSV
+.\Windows-Security-Audit-Script.ps1 -Modules STIG,CIS,MS
 ```
 
-## Interactive Remediation
+## Output Configuration
 
-### How It Works
-1. Script identifies all failed checks with automated fixes
-2. Groups by severity (Critical → High → Medium → Low)
-3. Presents each issue with:
-   - Current vs Expected values
-   - Framework mappings
-   - Remediation command
-4. Prompts: Apply fix? (y/n/q)
-5. Executes approved fixes
-6. Shows manual fixes at end
+### Output Formats
 
-### Example Session
-```
-═══ Critical Severity Issues (3 items) ═══
+**HTML Report (Interactive, Human-Readable)**
+- Best for manual review and reporting
+- Color-coded findings with searchable content
+- Executive summary dashboard
+- Detailed remediation guidance
 
-[1/3] Windows Defender: Real-time protection DISABLED
-    Current: Disabled | Expected: Enabled
-    Frameworks: CIS 18.9.45.4.1 | NIST SI-3 | STIG V-220744
-    Remediation command:
-    Set-MpPreference -DisableRealtimeMonitoring $false
+**JSON Report (Machine-Readable, API-Friendly)**
+- Structured data for automation
+- SIEM integration
+- Ticketing system import
+- Custom analysis tools
 
-    Apply fix? (y/n/q to quit): y
-    Applying fix...
-    ✓ Fix applied successfully
+**CSV Report (Spreadsheet-Compatible)**
+- Excel import/analysis
+- Remediation tracking
+- Dashboard creation
+- Trend analysis over time
 
-[2/3] UAC: User Account Control DISABLED
-    Current: Disabled | Expected: Enabled
-    ...
-```
+### Format Selection Examples
 
-### Safety Features
-- Shows command before execution
-- Allows selective application
-- Can quit anytime (q)
-- Separates automated vs manual fixes
-- Manual fixes summarized at end
-
-## Advanced Usage
-
-### Custom Module Path
+**Generate all formats (default):**
 ```powershell
-# Use modules from different location
-.\Windows-Security-Audit.ps1 -ModulePath "D:\CustomModules" -Framework ALL
+.\Windows-Security-Audit-Script.ps1
 ```
 
-### Filtering Examples
+**HTML only (management reporting):**
 ```powershell
-# Only high and critical
-.\Windows-Security-Audit.ps1 -Severity Critical
-.\Windows-Security-Audit.ps1 -Severity High
-
-# Specific framework + severity
-.\Windows-Security-Audit.ps1 -Framework STIG -Severity High -Remediate
+.\Windows-Security-Audit-Script.ps1 -OutputFormats HTML
 ```
 
-### Batch Processing
+**JSON only (automation):**
 ```powershell
-# Audit multiple systems (run on each)
-$systems = @("SERVER01", "SERVER02", "WORKSTATION01")
-foreach($system in $systems) {
-    Invoke-Command -ComputerName $system -ScriptBlock {
-        C:\SecurityAudit\Windows-Security-Audit.ps1 -AutoSave -Format JSON
-    }
+.\Windows-Security-Audit-Script.ps1 -OutputFormats JSON
+```
+
+**CSV only (Excel analysis):**
+```powershell
+.\Windows-Security-Audit-Script.ps1 -OutputFormats CSV
+```
+
+**HTML and JSON:**
+```powershell
+.\Windows-Security-Audit-Script.ps1 -OutputFormats HTML,JSON
+```
+
+### Custom Output Directory
+
+**Specify custom output path:**
+```powershell
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\SecurityAudits\$(Get-Date -Format 'yyyy-MM')"
+```
+
+**Network share:**
+```powershell
+.\Windows-Security-Audit-Script.ps1 -OutputPath "\\FileServer\AuditReports\$env:COMPUTERNAME"
+```
+
+**Create timestamped folders:**
+```powershell
+$timestamp = Get-Date -Format "yyyyMMdd"
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\$timestamp"
+```
+
+## Common Use Cases
+
+### 1. Initial Security Assessment
+
+**Scenario:** New system or never-audited environment
+
+```powershell
+# Run comprehensive audit
+.\Windows-Security-Audit-Script.ps1
+
+# Review HTML report
+# Focus on FAIL status items
+# Prioritize CAT I (STIG) findings
+```
+
+**Next steps:**
+1. Review executive summary for overall posture
+2. Filter by "Fail" status in each module
+3. Create remediation plan prioritizing critical issues
+4. Document baseline for future comparisons
+
+### 2. Compliance Validation
+
+**Scenario:** NIST 800-53 compliance assessment
+
+```powershell
+# Run NIST module
+.\Windows-Security-Audit-Script.ps1 -Modules NIST -OutputFormats HTML,JSON
+
+# Generate evidence package
+$date = Get-Date -Format "yyyy-MM-dd"
+Compress-Archive -Path ".\Reports\*" -DestinationPath "NIST_Compliance_$date.zip"
+```
+
+**For different frameworks:**
+```powershell
+# DISA STIG compliance
+.\Windows-Security-Audit-Script.ps1 -Modules STIG
+
+# CIS Benchmarks compliance
+.\Windows-Security-Audit-Script.ps1 -Modules CIS
+
+# CISA Performance Goals
+.\Windows-Security-Audit-Script.ps1 -Modules CISA
+```
+
+### 3. Pre-Deployment Validation
+
+**Scenario:** Validate gold image or template before deployment
+
+```powershell
+# Run all modules for comprehensive validation
+.\Windows-Security-Audit-Script.ps1
+
+# Verify no FAIL status items
+$results = Get-Content ".\Reports\SecurityAudit_Report_*.json" | ConvertFrom-Json
+$failures = $results.AllResults | Where-Object { $_.Status -eq "Fail" }
+
+if ($failures.Count -eq 0) {
+    Write-Host "✓ Gold image passed all security checks" -ForegroundColor Green
+} else {
+    Write-Host "✗ $($failures.Count) security issues found" -ForegroundColor Red
+    $failures | Format-Table Module, Category, Message
 }
 ```
 
-## Report Interpretation
+### 4. Continuous Monitoring
 
-### Status Meanings
-- **PASS** (Green) - Configuration meets security standard
-- **FAIL** (Red) - Security issue found, fix recommended
-- **WARN** (Yellow) - Could be improved, assess risk
-- **INFO** (Cyan) - Informational, no action required
+**Scenario:** Weekly security posture monitoring
 
-### Severity Levels
-- **Critical** - Immediate risk (disabled security features)
-- **High** - Significant risk (weak configurations)
-- **Medium** - Moderate risk (missing best practices)
-- **Low** - Minor improvements (convenience vs security)
-
-### Framework Mappings
-Each finding shows which frameworks require it:
-```
-Frameworks: CIS 1.1.1 | NIST IA-5(1)(a) | STIG V-220718
-```
-
-Use this to:
-- Track compliance requirements
-- Prioritize based on your standards
-- Document regulatory compliance
-- Map to control requirements
-
-## Best Practices
-
-### Before First Run
-1. **Backup System**
-   ```powershell
-   Checkpoint-Computer -Description "Before Security Audit"
-   ```
-
-2. **Document Current State**
-   ```powershell
-   # Save baseline report
-   .\Windows-Security-Audit.ps1 -AutoSave -Format HTML
-   ```
-
-3. **Review Findings**
-   - Open HTML report
-   - Identify critical issues
-   - Plan remediation order
-
-### Remediation Workflow
-1. **Fix Critical First**
-   ```powershell
-   .\Windows-Security-Audit.ps1 -Severity Critical -Remediate
-   ```
-
-2. **Verify No Breaking Changes**
-   - Test key applications
-   - Check network connectivity
-   - Verify user access
-
-3. **Continue with High Severity**
-   ```powershell
-   .\Windows-Security-Audit.ps1 -Severity High -Remediate
-   ```
-
-4. **Re-audit**
-   ```powershell
-   .\Windows-Security-Audit.ps1 -AutoSave -Format HTML
-   ```
-
-5. **Address Medium/Low**
-   - Based on risk tolerance
-   - Business requirements
-   - Operational impact
-
-### Ongoing Maintenance
 ```powershell
-# Monthly audit
-$taskName = "Monthly Security Audit"
-$action = New-ScheduledTaskAction -Execute "PowerShell.exe" `
-    -Argument "-File C:\SecurityAudit\Windows-Security-Audit.ps1 -AutoSave -Format HTML"
-$trigger = New-ScheduledTaskTrigger -Monthly -DaysOfMonth 1 -At 9am
-$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal
+# Create scheduled task
+$action = New-ScheduledTaskAction `
+    -Execute "PowerShell.exe" `
+    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit-Script.ps1 -OutputPath C:\AuditReports -OutputFormats HTML,JSON"
+
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 2AM
+
+$principal = New-ScheduledTaskPrincipal `
+    -UserId "SYSTEM" `
+    -LogonType ServiceAccount `
+    -RunLevel Highest
+
+Register-ScheduledTask `
+    -TaskName "Weekly Security Audit" `
+    -Action $action `
+    -Trigger $trigger `
+    -Principal $principal `
+    -Description "Automated security compliance audit"
 ```
 
-## Troubleshooting
+### 5. Remediation Verification
 
-### Module Not Found
-```
-Error: Module 'CIS' not found (expected Module-CIS.ps1)
-```
-**Solution:** Ensure all Module-*.ps1 files are in same directory as main script
+**Scenario:** Verify fixes after remediation
 
-### Access Denied
-```
-Error: This script requires Administrator privileges
-```
-**Solution:** Run PowerShell as Administrator
-
-### Execution Policy Error
-```
-Error: Cannot be loaded because running scripts is disabled
-```
-**Solution:**
 ```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+# Run audit before remediation (baseline)
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\Before"
+
+# Perform remediation actions...
+
+# Run audit after remediation
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\After"
+
+# Compare results
+$before = Get-Content "C:\Audits\Before\SecurityAudit_Report_*.json" | ConvertFrom-Json
+$after = Get-Content "C:\Audits\After\SecurityAudit_Report_*.json" | ConvertFrom-Json
+
+$beforeFail = ($before.AllResults | Where-Object { $_.Status -eq "Fail" }).Count
+$afterFail = ($after.AllResults | Where-Object { $_.Status -eq "Fail" }).Count
+
+Write-Host "Failed checks before: $beforeFail"
+Write-Host "Failed checks after: $afterFail"
+Write-Host "Improvement: $($beforeFail - $afterFail) issues resolved"
 ```
 
-### No Results
-```
-Total Checks: 0
-```
-**Solution:** Check that modules contain `Invoke-{Name}Checks` functions
+### 6. Incident Response
 
-## Understanding Output
+**Scenario:** Assess compromised or suspicious system
 
-### Console Output
-Real-time feedback as checks run:
+```powershell
+# Quick focused assessment
+.\Windows-Security-Audit-Script.ps1 `
+    -Modules Core,STIG,NSA `
+    -OutputPath "C:\IR\$env:COMPUTERNAME" `
+    -Verbose
+
+# Look for:
+# - Disabled security features (Defender, Firewall, UAC)
+# - Weak authentication settings
+# - Logging disabled
+# - Unauthorized accounts
+# - Suspicious service configurations
 ```
-Running Core Security Checks...
-[PASS] Windows Defender - Real-time protection enabled
-[FAIL] UAC - User Account Control DISABLED
-[WARN] Remote Desktop - RDP is enabled
-Core checks complete: 25 passed, 8 failed
+
+### 7. SIEM Integration
+
+**Scenario:** Send audit results to SIEM
+
+```powershell
+# Generate JSON output only
+.\Windows-Security-Audit-Script.ps1 `
+    -OutputFormats JSON `
+    -NoConsoleOutput `
+    -OutputPath "C:\SIEM\Ingest"
+
+# JSON can be ingested by:
+# - Splunk (via HTTP Event Collector)
+# - ELK Stack (via Filebeat)
+# - Microsoft Sentinel (via Log Analytics)
+# - QRadar (via Universal REST API)
 ```
 
-### HTML Report Structure
-- **Summary** - Pass/fail counts
-- **Failed Checks Table** - Issues requiring attention
-- **Warnings Table** - Items to review
-- **Passed Checks Table** - Verified configurations
+### 8. Multi-System Auditing
 
-### JSON Structure
+**Scenario:** Audit multiple systems and aggregate results
+
+```powershell
+# Create audit script for remote execution
+$systems = @("Server01", "Server02", "Workstation01")
+$results = @()
+
+foreach ($system in $systems) {
+    Write-Host "Auditing $system..." -ForegroundColor Cyan
+    
+    # Copy script to remote system
+    $session = New-PSSession -ComputerName $system
+    Copy-Item -ToSession $session -Path ".\Windows-Security-Audit-Script.ps1" -Destination "C:\Temp\"
+    Copy-Item -ToSession $session -Path ".\Modules" -Destination "C:\Temp\" -Recurse
+    
+    # Run audit remotely
+    Invoke-Command -Session $session -ScriptBlock {
+        Set-Location C:\Temp
+        .\Windows-Security-Audit-Script.ps1 -OutputFormats JSON
+    }
+    
+    # Retrieve results
+    Copy-Item -FromSession $session -Path "C:\Temp\Reports\*.json" -Destination ".\AggregatedReports\$system\"
+    
+    Remove-PSSession $session
+}
+
+Write-Host "All audits complete. Results in .\AggregatedReports\"
+```
+
+## Interpreting Results
+
+### Status Levels
+
+| Status | Symbol | Meaning | Priority | Action Required |
+|--------|--------|---------|----------|-----------------|
+| **Pass** | ✅ | Compliant with security requirement | N/A | None |
+| **Fail** | ❌ | Non-compliant, security issue | High | Immediate remediation |
+| **Warning** | ⚠️ | Potential issue or best practice deviation | Medium | Review and consider fix |
+| **Info** | ℹ️ | Informational, for awareness | Low | Note for reference |
+| **Error** | 🔴 | Check could not complete | Variable | Investigate cause |
+
+### STIG Severity Categories
+
+| Category | Severity | Risk | Examples |
+|----------|----------|------|----------|
+| **CAT I** | High | System is vulnerable to immediate attack | Guest account enabled, UAC disabled, Firewall off |
+| **CAT II** | Medium | Configuration weakness that could be exploited | Weak password policy, logging disabled, SMBv1 enabled |
+| **CAT III** | Low | Configuration that slightly increases risk | Aesthetic settings, non-critical features |
+
+### HTML Report Sections
+
+**Executive Summary:**
+- Overall compliance percentage
+- Total checks run vs. passed
+- Module-by-module statistics
+- Trend indicators (if historical data available)
+
+**Module Results:**
+- Organized by framework (STIG, NIST, CIS, etc.)
+- Color-coded status indicators
+- Expandable detail sections
+- Remediation commands
+
+**System Information:**
+- Computer name and domain
+- Windows version and build
+- Last boot time
+- Audit timestamp
+
+### Reading the JSON Output
+
 ```json
 {
-  "Metadata": {
-    "Hostname": "WORKSTATION01",
-    "Frameworks": ["CIS", "NIST"],
-    "TotalChecks": 95
-  },
+  "AuditDate": "2024-12-25T14:30:22",
+  "ComputerName": "WORKSTATION01",
+  "SystemInfo": { ... },
+  "AllResults": [
+    {
+      "Module": "STIG",
+      "Category": "STIG - V-220929 (CAT I)",
+      "Status": "Fail",
+      "Message": "Guest account is ENABLED",
+      "Details": "STIG CAT I: Guest account must be disabled...",
+      "Remediation": "Disable-LocalUser -Name Guest",
+      "Timestamp": "2024-12-25 14:30:25"
+    }
+  ],
   "Summary": {
-    "Passed": 72,
-    "Failed": 18,
-    "Warnings": 5
-  },
-  "Results": {
-    "Failed": [ /* array of finding objects */ ]
+    "TotalChecks": 550,
+    "PassedChecks": 487,
+    "FailedChecks": 34
   }
 }
 ```
 
-## Common Fixes
+## Remediation Workflow
 
-### Quick Wins (High Impact, Low Risk)
+### 1. Prioritize Findings
+
+```
+High Priority (Fix Immediately):
+  1. CAT I STIG findings
+  2. FAIL status items in critical areas:
+     - Firewall disabled
+     - Antivirus disabled
+     - UAC disabled
+     - Guest account enabled
+     - SMBv1 enabled
+
+Medium Priority (Fix Soon):
+  1. CAT II STIG findings  
+  2. FAIL status in authentication/audit areas
+  3. WARNING status in critical areas
+
+Low Priority (Address Over Time):
+  1. CAT III STIG findings
+  2. WARNING status in non-critical areas
+  3. INFO items for future planning
+```
+
+### 2. Execute Remediation
+
+Most findings include PowerShell remediation commands:
+
 ```powershell
-# Enable Windows Defender real-time
-Set-MpPreference -DisableRealtimeMonitoring $false
+# Example: Disable Guest account (CAT I finding)
+Disable-LocalUser -Name Guest
 
-# Disable SMBv1
-Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
+# Example: Enable Windows Firewall
+Set-NetFirewallProfile -Name Domain,Private,Public -Enabled True
 
-# Require SMB signing
+# Example: Require SMB signing
 Set-SmbServerConfiguration -RequireSecuritySignature $true -Force
-
-# Enable UAC
-Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "EnableLUA" -Value 1
-
-# Disable Guest account
-Disable-LocalUser -Name "Guest"
-
-# Disable PowerShell v2
-Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2 -NoRestart
 ```
 
-### Manual Configuration Required
-- **Password Complexity:** secpol.msc → Account Policies → Password Policy
-- **BitLocker:** Control Panel → System and Security → BitLocker
-- **Audit Policies:** Use remediation commands provided in report
-- **Firewall Rules:** Windows Defender Firewall with Advanced Security
+For Group Policy remediation:
+1. Note the GPO path provided in Details
+2. Open `gpedit.msc` (or GPMC for domain)
+3. Navigate to specified path
+4. Configure as recommended
 
-## Compliance Scenarios
+### 3. Verify Fixes
 
-### PCI DSS Compliance
 ```powershell
-# Focus on CIS and NIST
-.\Windows-Security-Audit.ps1 -Framework CIS,NIST -AutoSave -Format HTML
-# Address all Critical and High findings
+# Re-run audit on specific module
+.\Windows-Security-Audit-Script.ps1 -Modules STIG
+
+# Check if specific finding is resolved
+$results = Get-Content ".\Reports\SecurityAudit_Report_*.json" | ConvertFrom-Json
+$guestCheck = $results.AllResults | Where-Object { $_.Category -like "*V-220929*" }
+$guestCheck.Status  # Should now be "Pass"
 ```
 
-### HIPAA Compliance
+### 4. Document Changes
+
+Create remediation log:
 ```powershell
-# All frameworks, focus on encryption and access control
-.\Windows-Security-Audit.ps1 -Framework ALL -AutoSave
-# Ensure BitLocker, audit policies, access controls pass
+$remediationLog = @"
+Date: $(Get-Date)
+System: $env:COMPUTERNAME
+Finding: V-220929 - Guest account enabled
+Action Taken: Disabled-LocalUser -Name Guest
+Verified: $(Get-Date)
+Result: PASS
+"@
+
+Add-Content -Path "C:\AuditReports\RemediationLog.txt" -Value $remediationLog
 ```
 
-### DoD/Military
+## Automation and Scheduling
+
+### Task Scheduler (GUI Method)
+
+1. Open Task Scheduler (`taskschd.msc`)
+2. Create Basic Task
+3. Name: "Security Audit"
+4. Trigger: Weekly (Monday, 2:00 AM)
+5. Action: Start a program
+   - Program: `PowerShell.exe`
+   - Arguments: `-NoProfile -ExecutionPolicy Bypass -File "C:\SecurityAudit\Windows-Security-Audit-Script.ps1"`
+6. Run with highest privileges
+
+### Task Scheduler (PowerShell Method)
+
 ```powershell
-# STIG compliance required
-.\Windows-Security-Audit.ps1 -Framework STIG -AutoSave
-# All STIG findings must be remediated or formally documented as exceptions
+# Weekly audit
+$action = New-ScheduledTaskAction `
+    -Execute "PowerShell.exe" `
+    -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\SecurityAudit\Windows-Security-Audit-Script.ps1" -OutputFormats HTML,JSON'
+
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 2AM
+
+$principal = New-ScheduledTaskPrincipal `
+    -UserId "SYSTEM" `
+    -RunLevel Highest
+
+$settings = New-ScheduledTaskSettingsSet `
+    -AllowStartIfOnBatteries `
+    -DontStopIfGoingOnBatteries `
+    -StartWhenAvailable
+
+Register-ScheduledTask `
+    -TaskName "Weekly Security Audit" `
+    -Action $action `
+    -Trigger $trigger `
+    -Principal $principal `
+    -Settings $settings
 ```
 
-### Enterprise IT
+### Email Notifications
+
 ```powershell
-# CIS + Microsoft Baselines
-.\Windows-Security-Audit.ps1 -Framework CIS,MS -AutoSave
-# Balance security with usability
+# Run audit and email results
+.\Windows-Security-Audit-Script.ps1
+
+$reportPath = Get-ChildItem ".\Reports\SecurityAudit_Report_*.html" | Select-Object -First 1
+
+Send-MailMessage `
+    -To "security-team@company.com" `
+    -From "security-audit@company.com" `
+    -Subject "Security Audit - $env:COMPUTERNAME" `
+    -Body "See attached security audit report" `
+    -Attachments $reportPath.FullName `
+    -SmtpServer "smtp.company.com"
 ```
 
-## Integration Examples
+## Best Practices
 
-### With Configuration Management
+### 1. Regular Auditing
+- **Weekly**: Critical production systems
+- **Monthly**: Standard workstations and servers
+- **Quarterly**: Low-risk systems
+- **After changes**: System updates, configuration changes
+
+### 2. Baseline and Track
 ```powershell
-# Export to JSON for processing
-.\Windows-Security-Audit.ps1 -AutoSave -Format JSON
+# Establish baseline
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Baseline\$(Get-Date -Format 'yyyy-MM-dd')"
 
-# Parse with PowerShell
-$audit = Get-Content "SecurityAudit_*.json" | ConvertFrom-Json
-$criticalIssues = $audit.Results.Failed | Where-Object {$_.Severity -eq "Critical"}
+# Monthly comparisons
+# Track trends: Are we improving or degrading?
 ```
 
-### With Ticketing Systems
-```powershell
-# Generate CSV for import
-.\Windows-Security-Audit.ps1 -AutoSave -Format CSV
+### 3. Integrate with Change Management
+- Audit before and after changes
+- Include audit results in change records
+- Require passing audit for production promotion
 
-# Import to Excel/ServiceNow/Jira
-# Each row = one finding ticket
-```
+### 4. Secure Audit Reports
+- Reports contain sensitive system information
+- Store in secured location with access controls
+- Consider encrypting reports:
+  ```powershell
+  Protect-CmsMessage -To "CN=SecurityTeam" -Path ".\Reports\*.html" -OutFile ".\Reports\Encrypted.cms"
+  ```
 
-### With SIEM
-```powershell
-# JSON output for log ingestion
-.\Windows-Security-Audit.ps1 -AutoSave -Format JSON
+### 5. Review with Security Team
+- Don't rely solely on automated results
+- Review findings with qualified personnel
+- Consider context and business requirements
+- Some "failures" may be acceptable risks
 
-# Configure log forwarder to send to SIEM
-# Parse JSON for security metrics
-```
+### 6. Test Remediation
+- Never remediate directly in production
+- Test fixes in dev/test environment first
+- Verify no adverse impacts
+- Document rollback procedures
+
+### 7. Keep Script Updated
+- Check GitHub for updates regularly
+- Review changelog for new checks
+- Test updates in non-production first
+- Contribute improvements back to project
 
 ---
-**For additional support, see README.md**
+
+**Next Steps:**
+- 📖 [Framework Reference](Framework-Reference) - Understand security frameworks in detail
+- 🛠️ [Troubleshooting](Troubleshooting) - Solve common issues
+- 📚 [Module Documentation](Module-Documentation) - Deep dive into specific modules
