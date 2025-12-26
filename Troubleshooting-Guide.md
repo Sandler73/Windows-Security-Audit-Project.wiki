@@ -509,7 +509,7 @@ Script audits the local system, not:
 - Network infrastructure
 - Cloud resources
 
-**Solution:** Run on each system individually or use remote execution (see Usage Guide).
+**Solution:** Run on each system individually or use remote execution (see [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)).
 
 ### 3. Read-Only
 
