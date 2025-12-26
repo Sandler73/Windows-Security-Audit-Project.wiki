@@ -251,13 +251,13 @@ Get-Help .\Windows-Security-Audit-Script.ps1 -Full
 
 ## What's Next?
 
-📖 **[Usage Guide](Usage-Guide)** - Detailed usage instructions and advanced scenarios
+📖 **[Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)** - Detailed usage instructions and advanced scenarios
 
-🔍 **[Framework Reference](Framework-Reference)** - Understand what each module checks
+🔍 **[Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Framework-Reference)** - Understand what each module checks
 
-🛠️ **[Troubleshooting](Troubleshooting)** - Solve common issues
+🛠️ **[Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide)** - Solve common issues
 
-📚 **[Module Documentation](Module-Documentation)** - Deep dive into each security module
+📚 **[Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation)** - Deep dive into each security module
 
 ---
 
