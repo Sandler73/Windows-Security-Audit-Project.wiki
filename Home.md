@@ -1,1 +1,412 @@
-Welcome to the Windows Security Audit Script wiki!
+# Windows Security Audit Script - Documentation
+
+Welcome to the comprehensive documentation for the Windows Security Audit Script! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
+
+## 🚀 Quick Links
+
+| Getting Started | Reference | Development |
+|----------------|-----------|-------------|
+| [Quick Start Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Quick-Start-Guide) | [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Framework-Reference) | [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide) |
+| [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide) | [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation) | [Contributing](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CONTRIBUTING.md) |
+| [Installation](#installation) | [Output Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Output-Reference) | [Security Policy](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/SECURITY.md) |
+
+---
+
+## 📘 What Is This Tool?
+
+The Windows Security Audit Script is a comprehensive PowerShell-based security compliance auditing tool that:
+
+- ✅ Performs **550+ automated security checks**
+- ✅ Evaluates against **7 major security frameworks** (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft, Core)
+- ✅ Generates reports in **3 formats** (HTML, JSON, CSV)
+- ✅ Provides **detailed remediation guidance** with PowerShell commands
+- ✅ Operates **read-only** with no system changes
+- ✅ **Open source** and free to use
+
+### Supported Frameworks
+
+| Framework | Purpose | Checks |
+|-----------|---------|--------|
+| **DISA STIG** | DoD Security Technical Implementation Guide | 90+ |
+| **NIST 800-53** | Federal security controls & Cybersecurity Framework | 50+ |
+| **CIS Benchmarks** | Industry consensus best practices | 100+ |
+| **NSA Guidance** | Nation-state threat mitigation | 60+ |
+| **CISA Performance Goals** | Critical infrastructure protection | 80+ |
+| **Microsoft Baselines** | Vendor security recommendations | 80+ |
+| **Core Security** | Essential Windows baseline | 40+ |
+
+---
+
+## 📖 Documentation Sections
+
+### Getting Started
+
+#### [Quick Start Guide](Quick-Start-Guide)
+**Get running in under 5 minutes**
+
+Perfect for first-time users. Covers:
+- Prerequisites verification
+- Installation (Git and manual)
+- Running your first audit
+- Understanding output
+- Common first-run scenarios
+- Next steps
+
+#### [Installation](Quick-Start-Guide#installation)
+Detailed installation instructions including:
+- System requirements
+- PowerShell execution policy setup
+- Downloading the script
+- Verifying installation
+
+---
+
+### Using the Tool
+
+#### [Usage Guide](Usage-Guide)
+**Comprehensive usage instructions for all scenarios**
+
+Learn how to:
+- Use command-line parameters
+- Select specific modules
+- Configure output formats
+- Implement common use cases (compliance validation, pre-deployment, continuous monitoring)
+- Interpret results
+- Follow remediation workflow
+- Automate and schedule audits
+- Integrate with other tools
+
+**Featured Sections:**
+- [Command-Line Parameters](Usage-Guide#command-line-parameters)
+- [Module Selection](Usage-Guide#module-selection)
+- [Output Configuration](Usage-Guide#output-configuration)
+- [Common Use Cases](Usage-Guide#common-use-cases)
+- [Remediation Workflow](Usage-Guide#remediation-workflow)
+- [Automation and Scheduling](Usage-Guide#automation-and-scheduling)
+
+#### [Output Reference](Output-Reference)
+**Understanding and using audit reports**
+
+Detailed guide to:
+- HTML reports (interactive, human-readable)
+- JSON reports (machine-readable, automation-friendly)
+- CSV reports (spreadsheet-compatible, tracking)
+- Console output (real-time progress)
+- Report locations and naming
+- Parsing and integration examples
+- Report retention best practices
+
+---
+
+### Framework Information
+
+#### [Framework Reference](Framework-Reference)
+**Detailed information about each security framework**
+
+Comprehensive documentation on:
+- **DISA STIG**: CAT I/II/III severity ratings, V-IDs, DoD requirements
+- **NIST**: 800-53 control families, Cybersecurity Framework, 800-171
+- **CIS**: Benchmark levels, scored recommendations, sections
+- **NSA**: Cybersecurity Information Sheets, guidance documents
+- **CISA**: Cybersecurity Performance Goals, KEV Catalog
+- **Microsoft**: Security Baselines, Security Compliance Toolkit
+- **Core**: Essential Windows security baseline
+
+Each section includes:
+- Framework overview and purpose
+- Organization background
+- Specific standards referenced
+- Check categories and mappings
+- Resources and official documentation
+- Applicability guidance
+- When to use each framework
+
+#### [Module Documentation](Module-Documentation)
+**Deep dive into each security module**
+
+For each of the 7 modules:
+- Module overview and purpose
+- Check categories and count
+- Execution time expectations
+- Key checks performed
+- Control/requirement mappings
+- Usage examples
+- When to use the module
+- Framework-specific details
+
+**Plus:**
+- Module comparison matrix
+- Multi-module combination strategies
+- Best practices for module selection
+
+---
+
+### Troubleshooting & Support
+
+#### [Troubleshooting Guide](Troubleshooting)
+**Solve common issues quickly**
+
+Comprehensive troubleshooting for:
+- **Execution Issues**: Script won't run, module not found, etc.
+- **Permission Errors**: Access denied, admin privileges
+- **Module Errors**: Individual module failures
+- **Output Issues**: Reports not generating, format problems
+- **Performance Problems**: Slow execution, hangs
+- **Results Interpretation**: Understanding findings
+- **Known Limitations**: What the tool can and cannot do
+
+Each issue includes:
+- Symptoms and causes
+- Step-by-step solutions
+- PowerShell commands to diagnose
+- Prevention tips
+
+#### [Frequently Asked Questions (FAQ)](FAQ)
+**Quick answers to common questions**
+
+Organized by topic:
+- **General Questions**: What is it, costs, safety
+- **Installation and Setup**: Requirements, dependencies
+- **Running the Script**: Execution, scheduling, remote systems
+- **Understanding Results**: Status levels, CAT ratings, compliance
+- **Remediation**: Fixing issues, safety, tracking progress
+- **Integration**: SIEM, ticketing, CI/CD
+- **Troubleshooting**: Quick solutions to common problems
+- **Security and Privacy**: Data handling, report security
+- **Compliance**: Framework selection, official audits
+
+---
+
+### Development & Contributing
+
+#### [Development Guide](Development-Guide)
+**For developers and contributors**
+
+Complete guide covering:
+- **Getting Started**: Development environment setup
+- **Project Architecture**: Code structure, data flow
+- **Creating New Modules**: Step-by-step process
+- **Adding New Checks**: Implementation patterns
+- **Testing**: Manual and automated testing
+- **Code Style**: PowerShell conventions, standards
+- **Debugging**: Techniques and tools
+- **Performance**: Optimization best practices
+- **Documentation**: Requirements and templates
+- **Submission**: Pull request checklist
+
+#### [Contributing](../CONTRIBUTING.md)
+**How to contribute to the project**
+
+Learn about:
+- Code of Conduct
+- Ways to contribute (bugs, features, documentation)
+- Development setup
+- Coding standards
+- Testing guidelines
+- Pull request process
+- Module development standards
+
+#### [Security Policy](../SECURITY.md)
+**Responsible disclosure and security practices**
+
+Important information on:
+- Supported versions
+- Security considerations for users
+- Reporting vulnerabilities
+- Response timeline
+- Security best practices for contributors
+- Known security considerations
+- Security updates
+
+---
+
+## 🎯 Common Tasks
+
+### First-Time Users
+
+1. **[Quick Start Guide](Quick-Start-Guide)** - Get up and running
+2. **[Usage Guide](Usage-Guide)** - Learn basic usage
+3. **[FAQ](FAQ)** - Find answers to common questions
+
+### Regular Users
+
+1. **[Module Documentation](Module-Documentation)** - Understand what each module checks
+2. **[Output Reference](Output-Reference)** - Master report analysis
+3. **[Troubleshooting](Troubleshooting)** - Solve issues
+
+### Compliance & Audit
+
+1. **[Framework Reference](Framework-Reference)** - Understand compliance frameworks
+2. **[Usage Guide - Common Use Cases](Usage-Guide#common-use-cases)** - Compliance scenarios
+3. **[Module Documentation](Module-Documentation)** - Framework-specific checks
+
+### Developers & Contributors
+
+1. **[Development Guide](Development-Guide)** - Set up dev environment
+2. **[Contributing](../CONTRIBUTING.md)** - Contribution process
+3. **[Security Policy](../SECURITY.md)** - Security practices
+
+---
+
+## 📚 Additional Resources
+
+### Project Files
+
+- **[README.md](../README.md)** - Project overview and quick start
+- **[CHANGELOG.md](../CHANGELOG.md)** - Version history and release notes
+- **[LICENSE](../LICENSE)** - MIT License details
+- **[CONTRIBUTING.md](../CONTRIBUTING.md)** - Contribution guidelines
+- **[SECURITY.md](../SECURITY.md)** - Security policy
+
+### External Resources
+
+**Framework Documentation:**
+- [DISA STIGs](https://public.cyber.mil/stigs/)
+- [NIST 800-53](https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final)
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks/)
+- [NSA Cybersecurity](https://www.nsa.gov/Press-Room/Cybersecurity-Advisories-Guidance/)
+- [CISA Resources](https://www.cisa.gov/cpg)
+- [Microsoft Security Baselines](https://docs.microsoft.com/en-us/windows/security/threat-protection/windows-security-configuration-framework/windows-security-baselines)
+
+**PowerShell Resources:**
+- [PowerShell Documentation](https://docs.microsoft.com/en-us/powershell/)
+- [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer)
+- [Pester Testing Framework](https://pester.dev/)
+
+---
+
+## 🤝 Community & Support
+
+### Get Help
+
+- **💬 [GitHub Discussions](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions)** - Ask questions, share tips
+- **🐛 [GitHub Issues](https://github.com/Sandler73/Windows-Security-Audit-Script/issues)** - Report bugs, request features
+- **📖 [Wiki](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki)** - Complete documentation (you are here!)
+
+### Stay Updated
+
+- **⭐ Star the repository** - Show support and get notifications
+- **👀 Watch releases** - Get notified of new versions
+- **🔄 Follow the project** - Stay informed of updates
+
+### Contribute
+
+We welcome contributions! Ways to help:
+- 🐛 Report bugs
+- 💡 Suggest features
+- 📝 Improve documentation
+- 🔧 Submit bug fixes
+- ✨ Add new modules or checks
+- 🧪 Test on different Windows versions
+
+See [Contributing Guidelines](../CONTRIBUTING.md) to get started.
+
+---
+
+## 📊 Quick Reference
+
+### Command Examples
+
+```powershell
+# Run all checks with all output formats
+.\Windows-Security-Audit-Script.ps1
+
+# Run specific modules
+.\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST,CIS
+
+# Generate JSON only for automation
+.\Windows-Security-Audit-Script.ps1 -OutputFormats JSON -NoConsoleOutput
+
+# Custom output directory
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\SecurityAudits"
+
+# Verbose mode for troubleshooting
+.\Windows-Security-Audit-Script.ps1 -Verbose
+```
+
+### Module Selection Guide
+
+| Use Case | Recommended Modules |
+|----------|-------------------|
+| **Federal/DoD Systems** | STIG, NIST, CISA |
+| **Enterprise Best Practices** | CIS, MS |
+| **Critical Infrastructure** | CISA, NSA |
+| **Quick Assessment** | Core |
+| **Comprehensive Audit** | All modules |
+
+### Status Level Quick Reference
+
+| Status | Symbol | Meaning | Action |
+|--------|--------|---------|--------|
+| **Pass** | ✅ | Compliant | None |
+| **Fail** | ❌ | Security issue | Fix immediately |
+| **Warning** | ⚠️ | Potential issue | Review |
+| **Info** | ℹ️ | Informational | Note |
+| **Error** | 🔴 | Check failed | Investigate |
+
+---
+
+## 🔄 Recent Updates
+
+See [CHANGELOG.md](../CHANGELOG.md) for complete version history.
+
+**Current Version: 5.0**
+- Complete modular rewrite
+- 550+ security checks across 7 frameworks
+- Multiple output formats (HTML, JSON, CSV)
+- Improved error handling
+- Comprehensive documentation
+
+---
+
+## 📝 Documentation Index
+
+### Core Documentation
+- [Home](Home) _(you are here)_
+- [Quick Start Guide](Quick-Start-Guide)
+- [Usage Guide](Usage-Guide)
+- [FAQ](FAQ)
+
+### Reference Documentation
+- [Framework Reference](Framework-Reference)
+- [Module Documentation](Module-Documentation)
+- [Output Reference](Output-Reference)
+- [Troubleshooting](Troubleshooting)
+
+### Development Documentation
+- [Development Guide](Development-Guide)
+- [Contributing Guidelines](../CONTRIBUTING.md)
+- [Security Policy](../SECURITY.md)
+- [Changelog](../CHANGELOG.md)
+
+---
+
+## 💡 Tips for Using This Wiki
+
+- **Use the search** (top right) to find specific topics
+- **Navigation bar** (right side) provides quick access to sections
+- **Links are color-coded**: Blue for internal wiki pages, purple for external resources
+- **Code blocks** have copy button for easy use
+- **Most pages have a Table of Contents** at the top for quick navigation
+
+---
+
+## 🎉 Thank You!
+
+Thank you for using the Windows Security Audit Script! This tool is maintained by volunteers and supported by the security community.
+
+**Questions? Issues? Ideas?** We'd love to hear from you:
+- [Open a Discussion](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions)
+- [Report an Issue](https://github.com/Sandler73/Windows-Security-Audit-Script/issues)
+- [Contribute](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CONTRIBUTING.md)
+
+**If this tool helps you**, please:
+- ⭐ Star the repository
+- 📢 Share with colleagues
+- 🤝 Contribute back
+
+---
+
+**Made with ❤️ for the cybersecurity community**
+
+**[Back to GitHub Repository](https://github.com/Sandler73/Windows-Security-Audit-Script)**
