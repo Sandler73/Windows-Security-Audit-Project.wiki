@@ -242,9 +242,9 @@ Important information on:
 
 ### Developers & Contributors
 
-1. **[Development Guide](Development-Guide)** - Set up dev environment
-2. **[Contributing](../CONTRIBUTING.md)** - Contribution process
-3. **[Security Policy](../SECURITY.md)** - Security practices
+1. **[Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide)** - Set up dev environment
+2. **[Contributing](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CONTRIBUTING.md)** - Contribution process
+3. **[Security Policy](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/SECURITY.md)** - Security practices
 
 ---
 
@@ -252,11 +252,11 @@ Important information on:
 
 ### Project Files
 
-- **[README.md](../README.md)** - Project overview and quick start
-- **[CHANGELOG.md](../CHANGELOG.md)** - Version history and release notes
-- **[LICENSE](../LICENSE)** - MIT License details
-- **[CONTRIBUTING.md](../CONTRIBUTING.md)** - Contribution guidelines
-- **[SECURITY.md](../SECURITY.md)** - Security policy
+- **[README.md](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/README.md)** - Project overview and quick start
+- **[CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CHANGELOG.md)** - Version history and release notes
+- **[LICENSE](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/LICENSE)** - MIT License details
+- **[CONTRIBUTING.md](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CONTRIBUTING.md)** - Contribution guidelines
+- **[SECURITY.md](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/SECURITY.md)** - Security policy
 
 ### External Resources
 
@@ -299,7 +299,7 @@ We welcome contributions! Ways to help:
 - ✨ Add new modules or checks
 - 🧪 Test on different Windows versions
 
-See [Contributing Guidelines](../CONTRIBUTING.md) to get started.
+See [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CONTRIBUTING.md) or the [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide) to get started.
 
 ---
 
@@ -348,7 +348,7 @@ See [Contributing Guidelines](../CONTRIBUTING.md) to get started.
 
 ## 🔄 Recent Updates
 
-See [CHANGELOG.md](../CHANGELOG.md) for complete version history.
+See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CHANGELOG.md) for complete version history.
 
 **Current Version: 5.0**
 - Complete modular rewrite
@@ -363,21 +363,21 @@ See [CHANGELOG.md](../CHANGELOG.md) for complete version history.
 
 ### Core Documentation
 - [Home](Home) _(you are here)_
-- [Quick Start Guide](Quick-Start-Guide)
-- [Usage Guide](Usage-Guide)
-- [FAQ](FAQ)
+- [Quick Start Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Quick-Start-Guide)
+- [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)
+- [FAQ](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Frequently-Asked-Questions-(FAQ))
 
 ### Reference Documentation
-- [Framework Reference](Framework-Reference)
-- [Module Documentation](Module-Documentation)
-- [Output Reference](Output-Reference)
-- [Troubleshooting](Troubleshooting)
+- [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Framework-Reference)
+- [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation)
+- [Output Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Output-Reference)
+- [Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting)
 
 ### Development Documentation
-- [Development Guide](Development-Guide)
-- [Contributing Guidelines](../CONTRIBUTING.md)
-- [Security Policy](../SECURITY.md)
-- [Changelog](../CHANGELOG.md)
+- [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide)
+- [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CONTRIBUTING.md)
+- [Security Policy](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/SECURITY.md)
+- [Changelog](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CHANGELOG.md)
 
 ---
 
