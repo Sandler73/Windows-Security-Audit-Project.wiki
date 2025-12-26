@@ -41,7 +41,7 @@ The Windows Security Audit Script is a comprehensive PowerShell-based security c
 
 ### Getting Started
 
-#### [Quick Start Guide](Quick-Start-Guide)
+#### [Quick Start Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Quick-Start-Guide)
 **Get running in under 5 minutes**
 
 Perfect for first-time users. Covers:
@@ -52,7 +52,7 @@ Perfect for first-time users. Covers:
 - Common first-run scenarios
 - Next steps
 
-#### [Installation](Quick-Start-Guide#installation)
+#### [Installation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Quick-Start-Guide#installation)
 Detailed installation instructions including:
 - System requirements
 - PowerShell execution policy setup
@@ -63,7 +63,7 @@ Detailed installation instructions including:
 
 ### Using the Tool
 
-#### [Usage Guide](Usage-Guide)
+#### [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)
 **Comprehensive usage instructions for all scenarios**
 
 Learn how to:
@@ -77,14 +77,14 @@ Learn how to:
 - Integrate with other tools
 
 **Featured Sections:**
-- [Command-Line Parameters](Usage-Guide#command-line-parameters)
-- [Module Selection](Usage-Guide#module-selection)
-- [Output Configuration](Usage-Guide#output-configuration)
-- [Common Use Cases](Usage-Guide#common-use-cases)
-- [Remediation Workflow](Usage-Guide#remediation-workflow)
-- [Automation and Scheduling](Usage-Guide#automation-and-scheduling)
+- [Command-Line Parameters](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#command-line-parameters)
+- [Module Selection](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#module-selection)
+- [Output Configuration](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#output-configuration)
+- [Common Use Cases](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#common-use-cases)
+- [Remediation Workflow](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#remediation-workflow)
+- [Automation and Scheduling](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#automation-and-scheduling)
 
-#### [Output Reference](Output-Reference)
+#### [Output Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Output-Reference)
 **Understanding and using audit reports**
 
 Detailed guide to:
@@ -121,7 +121,7 @@ Each section includes:
 - Applicability guidance
 - When to use each framework
 
-#### [Module Documentation](Module-Documentation)
+#### [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation)
 **Deep dive into each security module**
 
 For each of the 7 modules:
@@ -143,7 +143,7 @@ For each of the 7 modules:
 
 ### Troubleshooting & Support
 
-#### [Troubleshooting Guide](Troubleshooting)
+#### [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide)
 **Solve common issues quickly**
 
 Comprehensive troubleshooting for:
@@ -161,7 +161,7 @@ Each issue includes:
 - PowerShell commands to diagnose
 - Prevention tips
 
-#### [Frequently Asked Questions (FAQ)](FAQ)
+#### [Frequently Asked Questions (FAQ)](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Frequently-Asked-Questions-(FAQ))
 **Quick answers to common questions**
 
 Organized by topic:
@@ -179,7 +179,7 @@ Organized by topic:
 
 ### Development & Contributing
 
-#### [Development Guide](Development-Guide)
+#### [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide)
 **For developers and contributors**
 
 Complete guide covering:
@@ -194,7 +194,7 @@ Complete guide covering:
 - **Documentation**: Requirements and templates
 - **Submission**: Pull request checklist
 
-#### [Contributing](../CONTRIBUTING.md)
+#### [Contributing](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CONTRIBUTING.md)
 **How to contribute to the project**
 
 Learn about:
@@ -206,7 +206,7 @@ Learn about:
 - Pull request process
 - Module development standards
 
-#### [Security Policy](../SECURITY.md)
+#### [Security Policy](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/SECURITY.md)
 **Responsible disclosure and security practices**
 
 Important information on:
@@ -224,21 +224,21 @@ Important information on:
 
 ### First-Time Users
 
-1. **[Quick Start Guide](Quick-Start-Guide)** - Get up and running
-2. **[Usage Guide](Usage-Guide)** - Learn basic usage
-3. **[FAQ](FAQ)** - Find answers to common questions
+1. **[Quick Start Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Quick-Start-Guide)** - Get up and running
+2. **[Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)** - Learn basic usage
+3. **[FAQ](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Frequently-Asked-Questions-(FAQ))** - Find answers to common questions
 
 ### Regular Users
 
-1. **[Module Documentation](Module-Documentation)** - Understand what each module checks
-2. **[Output Reference](Output-Reference)** - Master report analysis
-3. **[Troubleshooting](Troubleshooting)** - Solve issues
+1. **[Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation)** - Understand what each module checks
+2. **[Output Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Output-Reference)** - Master report analysis
+3. **[Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide)** - Solve issues
 
 ### Compliance & Audit
 
-1. **[Framework Reference](Framework-Reference)** - Understand compliance frameworks
-2. **[Usage Guide - Common Use Cases](Usage-Guide#common-use-cases)** - Compliance scenarios
-3. **[Module Documentation](Module-Documentation)** - Framework-specific checks
+1. **[Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Framework-Reference)** - Understand compliance frameworks
+2. **[Usage Guide - Common Use Cases](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#common-use-cases)** - Compliance scenarios
+3. **[Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation)** - Framework-specific checks
 
 ### Developers & Contributors
 
