@@ -9,7 +9,9 @@ Comprehensive guide for developers contributing to the Windows Security Audit Sc
 - [Project Architecture](#project-architecture)
 - [Creating a New Module](#creating-a-new-module)
 - [Adding New Checks](#adding-new-checks)
+- [Result Validation and Normalization](#result-validation-and-normalization)
 - [Testing Your Changes](#testing-your-changes)
+- [Remediation System](#remediation-system)
 - [Code Style and Standards](#code-style-and-standards)
 - [Debugging Techniques](#debugging-techniques)
 - [Performance Optimization](#performance-optimization)
@@ -35,7 +37,6 @@ Comprehensive guide for developers contributing to the Windows Security Audit Sc
 - Multiple test systems (VMs recommended)
 
 ### Fork and Clone Repository
-
 ```powershell
 # Fork on GitHub first, then clone your fork
 git clone https://github.com/YOUR-USERNAME/Windows-Security-Audit-Script.git
@@ -49,7 +50,6 @@ git remote -v
 ```
 
 ### Install Development Tools
-
 ```powershell
 # Install PSScriptAnalyzer
 Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
@@ -88,7 +88,6 @@ Get-Module -ListAvailable PSScriptAnalyzer, Pester
 ### VS Code Settings
 
 Create `.vscode/settings.json` in project root:
-
 ```json
 {
   "editor.tabSize": 4,
@@ -106,7 +105,6 @@ Create `.vscode/settings.json` in project root:
 ### PSScriptAnalyzer Configuration
 
 Create `PSScriptAnalyzerSettings.psd1` in project root:
-
 ```powershell
 @{
     Rules = @{
@@ -140,7 +138,6 @@ Create `PSScriptAnalyzerSettings.psd1` in project root:
 ## Project Architecture
 
 ### Directory Structure
-
 ```
 Windows-Security-Audit-Script/
 ├── Windows-Security-Audit-Script.ps1    # Main orchestrator
@@ -168,8 +165,10 @@ Windows-Security-Audit-Script/
 **Main Orchestrator (`Windows-Security-Audit-Script.ps1`):**
 - Parse command-line arguments
 - Load and execute modules
-- Aggregate results
-- Generate output files (HTML, JSON, CSV)
+- Validate and normalize results
+- Aggregate results with statistics
+- Handle remediation workflows
+- Generate output files (HTML, JSON, CSV, XML)
 - Display console summary
 
 **Security Modules (`Modules/Module-*.ps1`):**
@@ -177,42 +176,64 @@ Windows-Security-Audit-Script/
 - Return standardized result objects
 - Handle errors gracefully
 - Provide remediation guidance
+- No direct dependencies between modules
 
 ### Data Flow
-
 ```
-┌─────────────────────────────────────────────────────┐
-│  1. Main Script Starts                              │
-│     - Parse parameters                              │
-│     - Initialize shared data                        │
-└─────────────────┬───────────────────────────────────┘
-                  │
-┌─────────────────▼───────────────────────────────────┐
-│  2. For Each Selected Module                        │
-│     - Import module                                 │
-│     - Pass shared data                              │
-│     - Execute module                                │
-└─────────────────┬───────────────────────────────────┘
-                  │
-┌─────────────────▼───────────────────────────────────┐
-│  3. Module Executes Checks                          │
-│     - Run security checks                           │
-│     - Collect results                               │
-│     - Return results array                          │
-└─────────────────┬───────────────────────────────────┘
-                  │
-┌─────────────────▼───────────────────────────────────┐
-│  4. Main Script Aggregates                          │
-│     - Collect all module results                    │
-│     - Calculate statistics                          │
-│     - Generate reports                              │
-└─────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│  1. Main Script Starts                                       │
+│     - Parse parameters                                       │
+│     - Initialize shared data                                 │
+│     - Check prerequisites                                    │
+└────────────────────┬─────────────────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────────────────┐
+│  2. For Each Selected Module                                 │
+│     - Verify module exists                                   │
+│     - Import and execute module                              │
+│     - Pass shared data                                       │
+└────────────────────┬─────────────────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────────────────┐
+│  3. Module Executes Checks                                   │
+│     - Run security checks                                    │
+│     - Collect results in standard format                     │
+│     - Return results array                                   │
+└────────────────────┬─────────────────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────────────────┐
+│  4. Result Validation & Normalization                        │
+│     - Validate result structure                              │
+│     - Normalize Status values                                │
+│     - Repair malformed results                               │
+│     - Track validation statistics                            │
+└────────────────────┬─────────────────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────────────────┐
+│  5. Main Script Aggregates                                   │
+│     - Collect all validated results                          │
+│     - Calculate statistics per module                        │
+│     - Sort and organize results                              │
+└────────────────────┬─────────────────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────────────────┐
+│  6. Remediation (Optional)                                   │
+│     - Filter results by status                               │
+│     - Apply targeted or bulk remediation                     │
+│     - Log remediation actions                                │
+└────────────────────┬─────────────────────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────────────────────┐
+│  7. Report Generation                                        │
+│     - Generate HTML/CSV/JSON/XML                             │
+│     - Include execution metadata                             │
+│     - Open HTML report in browser                            │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ### Result Object Structure
 
 Every check must return this standardized format:
-
 ```powershell
 [PSCustomObject]@{
     Module = "STIG"                          # Module name
@@ -225,6 +246,27 @@ Every check must return this standardized format:
 }
 ```
 
+**Required Properties:**
+- `Module` - Name of the module that generated the result
+- `Category` - Specific control or check identifier
+- `Message` - Brief, actionable finding description
+- `Status` - Must be one of: Pass, Fail, Warning, Info, Error
+
+**Optional Properties:**
+- `Details` - Extended explanation and context
+- `Remediation` - PowerShell command or procedure to fix
+- `Timestamp` - When the check was performed
+
+**Status Value Guidelines:**
+
+| Status | When to Use | Example |
+|--------|-------------|---------|
+| **Pass** | Configuration meets requirement | "UAC is enabled" |
+| **Fail** | Security issue requiring immediate remediation | "Guest account is ENABLED" |
+| **Warning** | Potential issue or non-critical deviation | "Password age is 90 days (recommend 60)" |
+| **Info** | For awareness, no action needed | "RDP is enabled (verify authorized)" |
+| **Error** | Check could not complete | "Failed to check BitLocker: Access denied" |
+
 ---
 
 ## Creating a New Module
@@ -236,6 +278,7 @@ Identify a security framework or standard to implement:
 - PCI-DSS requirements
 - HIPAA Security Rule
 - SOC 2 controls
+- CMMC framework
 - Custom organizational standard
 
 ### Step 2: Research Official Documentation
@@ -246,7 +289,6 @@ Identify a security framework or standard to implement:
 - Document check rationale with citations
 
 ### Step 3: Create Module File
-
 ```powershell
 # Create new module file
 New-Item -Path ".\Modules\Module-ISO27001.ps1" -ItemType File
@@ -255,11 +297,10 @@ New-Item -Path ".\Modules\Module-ISO27001.ps1" -ItemType File
 ### Step 4: Module Template
 
 Copy this template to your new module:
-
 ```powershell
 # Module-FrameworkName.ps1
 # Brief Description
-# Version: 5.0
+# Version: 5.3
 # Based on: Framework Name and Version
 
 <#
@@ -278,7 +319,7 @@ Copy this template to your new module:
 
 .NOTES
     Author: Your Name
-    Version: 5.0
+    Version: 5.3
     Based on: Framework Name Version X.X
     Last Updated: YYYY-MM-DD
 #>
@@ -357,19 +398,36 @@ return $results
 
 ### Step 5: Update Main Orchestrator
 
-Add your module to the main script:
+Add your module to the main script (`Windows-Security-Audit-Script.ps1`):
 
+1. **Add to module list in `Get-AvailableModules` function:**
 ```powershell
-# In Windows-Security-Audit-Script.ps1
+function Get-AvailableModules {
+    return @{
+        "Core" = "Modules\Module-Core.ps1"
+        "CIS" = "Modules\Module-CIS.ps1"
+        "MS" = "Modules\Module-MS.ps1"
+        "NIST" = "Modules\Module-NIST.ps1"
+        "STIG" = "Modules\Module-STIG.ps1"
+        "NSA" = "Modules\Module-NSA.ps1"
+        "CISA" = "Modules\Module-CISA.ps1"
+        "ISO27001" = "Modules\Module-ISO27001.ps1"  # Add your module
+    }
+}
+```
 
-# Add to ValidateSet in param block
-[ValidateSet("Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS", "ISO27001")]
-[string[]]$Modules = @("Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS", "ISO27001"),
+2. **Add to ValidateSet in param block:**
+```powershell
+[ValidateSet("Core","CIS","MS","NIST","STIG","NSA","CISA","ISO27001","All")]
+[string[]]$Modules = @("All"),
+```
 
-# Add to module execution section
-if ($Modules -contains "ISO27001") {
-    $moduleResults = & "$PSScriptRoot\Modules\Module-ISO27001.ps1" -SharedData $sharedData
-    $allResults += $moduleResults
+3. **Update the "All" modules array in `Start-SecurityAudit`:**
+```powershell
+$modulesToRun = if ($Modules -contains "All") {
+    @("Core", "CIS", "MS", "NIST", "STIG", "NSA", "CISA", "ISO27001")
+} else {
+    $Modules
 }
 ```
 
@@ -397,12 +455,11 @@ if ($Modules -contains "ISO27001") {
    - WMI query?
    - External tool needed?
 
-4. **Implement the check**
+4. **Implement the check with proper error handling**
 5. **Test on multiple systems**
 6. **Document with framework reference**
 
 ### Example: Adding a Registry Check
-
 ```powershell
 # Check if screen saver is required
 try {
@@ -428,7 +485,6 @@ try {
 ```
 
 ### Example: Adding a Service Check
-
 ```powershell
 # Check if Windows Update service is running
 try {
@@ -451,7 +507,6 @@ try {
 ```
 
 ### Example: Adding a WMI Check
-
 ```powershell
 # Check if system is domain-joined
 try {
@@ -474,10 +529,120 @@ try {
 
 ---
 
+## Result Validation and Normalization
+
+### Overview
+
+Version 5.3 introduces robust result validation and normalization to ensure data quality and consistency across all modules.
+
+### Validation Process
+
+The main orchestrator automatically validates every result returned by modules:
+```powershell
+function Test-ResultObject {
+    param([PSCustomObject]$Result, [string]$ModuleName)
+    
+    $isValid = $true
+    $issues = @()
+    
+    # Required properties
+    $requiredProperties = @("Module", "Category", "Message", "Status")
+    foreach ($prop in $requiredProperties) {
+        if (-not $Result.PSObject.Properties[$prop]) {
+            $isValid = $false
+            $issues += "Missing: $prop"
+        }
+    }
+    
+    # Validate Status value
+    if ($Result.Status -and $Result.Status -notin $script:ValidStatusValues) {
+        $isValid = $false
+        $issues += "Invalid Status: '$($Result.Status)'"
+    }
+    
+    # Log validation issues
+    if (-not $isValid) {
+        $script:StatisticsLog.ValidationIssues += [PSCustomObject]@{
+            Module = $ModuleName
+            Issues = $issues -join "; "
+            Timestamp = Get-Date
+        }
+    }
+    
+    return $isValid
+}
+```
+
+### Normalization
+
+If a result fails validation, the system attempts to repair it:
+```powershell
+function Repair-ResultObject {
+    param([PSCustomObject]$Result, [string]$ModuleName)
+    
+    # Ensure Module property exists
+    if (-not $Result.Module) {
+        $Result | Add-Member -NotePropertyName "Module" -NotePropertyValue $ModuleName -Force
+    }
+    
+    # Ensure Category exists
+    if (-not $Result.Category) {
+        $Result | Add-Member -NotePropertyName "Category" -NotePropertyValue "Uncategorized" -Force
+    }
+    
+    # Normalize Status value (case-insensitive)
+    if ($Result.Status) {
+        $matchedStatus = $script:ValidStatusValues | 
+            Where-Object { $_.ToLower() -eq $Result.Status.ToLower() } | 
+            Select-Object -First 1
+        if ($matchedStatus) {
+            $Result.Status = $matchedStatus
+        }
+    }
+    
+    # Add missing optional properties
+    if (-not $Result.Details) {
+        $Result | Add-Member -NotePropertyName "Details" -NotePropertyValue "" -Force
+    }
+    if (-not $Result.Remediation) {
+        $Result | Add-Member -NotePropertyName "Remediation" -NotePropertyValue "" -Force
+    }
+    
+    return $Result
+}
+```
+
+### Module Statistics
+
+The system tracks statistics for each module:
+```powershell
+function Get-ModuleStatistics {
+    param([array]$Results)
+    
+    return [PSCustomObject]@{
+        Total = $Results.Count
+        Pass = ($Results | Where-Object { $_.Status -eq "Pass" }).Count
+        Fail = ($Results | Where-Object { $_.Status -eq "Fail" }).Count
+        Warning = ($Results | Where-Object { $_.Status -eq "Warning" }).Count
+        Info = ($Results | Where-Object { $_.Status -eq "Info" }).Count
+        Error = ($Results | Where-Object { $_.Status -eq "Error" }).Count
+    }
+}
+```
+
+### Best Practices for Module Developers
+
+1. **Always use the `Add-Result` helper function** - it ensures proper structure
+2. **Use exact Status values** - Pass, Fail, Warning, Info, Error (case-sensitive)
+3. **Include all required properties** - Module, Category, Message, Status
+4. **Provide meaningful Messages** - Brief, actionable descriptions
+5. **Include remediation when possible** - Help users fix issues
+
+---
+
 ## Testing Your Changes
 
 ### Manual Testing Checklist
-
 ```powershell
 # 1. Syntax check
 Get-Content ".\Modules\Module-YourModule.ps1" -Raw | 
@@ -490,13 +655,22 @@ Invoke-ScriptAnalyzer -Path ".\Modules\Module-YourModule.ps1"
 $results = & ".\Modules\Module-YourModule.ps1"
 $results | Format-Table
 
-# 4. Test with main orchestrator
+# 4. Validate result structure
+$results | ForEach-Object {
+    Write-Host "Checking: $($_.Message)"
+    Write-Host "  Module: $($_.Module)"
+    Write-Host "  Status: $($_.Status)"
+    Write-Host "  Has Category: $($null -ne $_.Category)"
+    Write-Host "  Has Details: $($null -ne $_.Details)"
+}
+
+# 5. Test with main orchestrator
 .\Windows-Security-Audit-Script.ps1 -Modules YourModule
 
-# 5. Verify all output formats
-# Check HTML report opens correctly
-# Check JSON is valid (Get-Content *.json | ConvertFrom-Json)
-# Check CSV opens in Excel
+# 6. Verify all output formats
+.\Windows-Security-Audit-Script.ps1 -Modules YourModule -OutputFormat CSV
+.\Windows-Security-Audit-Script.ps1 -Modules YourModule -OutputFormat JSON
+.\Windows-Security-Audit-Script.ps1 -Modules YourModule -OutputFormat XML
 ```
 
 ### Test on Multiple Systems
@@ -512,7 +686,6 @@ $results | Format-Table
 ### Unit Testing with Pester
 
 Create `Tests/Module-YourModule.Tests.ps1`:
-
 ```powershell
 Describe "Module-YourModule" {
     BeforeAll {
@@ -537,11 +710,122 @@ Describe "Module-YourModule" {
     It "Has at least 10 checks" {
         $results.Count | Should -BeGreaterOrEqual 10
     }
+    
+    It "All Status values are valid" {
+        $validStatuses = @("Pass", "Fail", "Warning", "Info", "Error")
+        foreach ($result in $results) {
+            $result.Status | Should -BeIn $validStatuses
+        }
+    }
 }
 
 # Run tests
 Invoke-Pester -Path ".\Tests\Module-YourModule.Tests.ps1"
 ```
+
+### Testing Remediation
+
+If your module includes remediation commands:
+```powershell
+# Test remediation in safe environment
+.\Windows-Security-Audit-Script.ps1 -Modules YourModule -RemediateIssues_Fail
+
+# Test auto-remediation workflow
+.\Windows-Security-Audit-Script.ps1 -Modules YourModule -RemediateIssues_Fail -AutoRemediate
+
+# Test with remediation file
+.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "test-remediation.json"
+```
+
+---
+
+## Remediation System
+
+### Overview
+
+Version 5.3 includes a comprehensive remediation system that can fix security issues automatically or interactively.
+
+### Remediation Modes
+
+**Interactive Mode:**
+```powershell
+# Prompt for each issue
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues
+
+# Remediate only failures
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+
+# Remediate only warnings
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Warning
+
+# Remediate specific types
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
+```
+
+**Automatic Mode:**
+```powershell
+# Auto-remediate all failures (requires double confirmation)
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -AutoRemediate
+```
+
+**Targeted Mode:**
+```powershell
+# Remediate specific issues from exported JSON
+.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "selected-issues.json"
+```
+
+### Remediation Workflow
+
+1. **Run Audit:**
+```powershell
+   .\Windows-Security-Audit-Script.ps1
+```
+
+2. **Review HTML Report** - Inspect findings and select issues to fix
+
+3. **Export Selected Issues** - Use "Export Selected" button to create JSON
+
+4. **Run Auto-Remediation:**
+```powershell
+   .\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+```
+
+### Writing Remediation Commands
+
+**Guidelines:**
+- Test remediation commands thoroughly before committing
+- Use idempotent commands when possible
+- Include error handling
+- Document any prerequisites or side effects
+- Consider system restart requirements
+
+**Example - Safe Remediation:**
+```powershell
+Add-Result -Category "Security" -Status "Fail" `
+    -Message "Screen saver timeout is too long" `
+    -Remediation "Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name ScreenSaveTimeOut -Value 900"
+```
+
+**Example - Complex Remediation:**
+```powershell
+Add-Result -Category "Security" -Status "Fail" `
+    -Message "BitLocker not enabled" `
+    -Remediation @"
+if ((Get-Tpm).TpmReady) {
+    Enable-BitLocker -MountPoint C: -EncryptionMethod XtsAes256 -TpmProtector
+} else {
+    Write-Host 'TPM not ready - enable in BIOS first' -ForegroundColor Yellow
+}
+"@
+```
+
+### Remediation Safety Features
+
+1. **Double Confirmation** - Auto-mode requires typing "YES" and "CONFIRM"
+2. **Remediation Logging** - All actions logged to JSON file
+3. **Execution Statistics** - Success/failure counts displayed
+4. **Error Handling** - Failed remediations logged, don't block others
+5. **Restart Prompt** - Optional restart after remediation
 
 ---
 
@@ -620,7 +904,7 @@ $value = Get-ItemProperty -Path "HKLM:\Path" -Name "Setting"
 # Stop on error (use in try/catch)
 Get-Service -Name "Service" -ErrorAction Stop
 
-# Continue silently
+# Continue silently (when failure is expected)
 Get-Service -Name "Optional" -ErrorAction SilentlyContinue
 
 # Inquire for user input
@@ -628,7 +912,6 @@ Remove-Item -Path "Important" -ErrorAction Inquire
 ```
 
 ### Status Level Guidelines
-
 ```powershell
 # Pass - Configuration meets requirement
 Add-Result -Status "Pass" -Message "UAC is enabled"
@@ -651,7 +934,6 @@ Add-Result -Status "Error" -Message "Failed to check BitLocker: Access denied"
 ## Debugging Techniques
 
 ### Debug Output
-
 ```powershell
 # Add debug statements
 Write-Debug "Checking registry path: HKLM:\Path"
@@ -662,7 +944,6 @@ Write-Debug "Retrieved value: $value"
 ```
 
 ### Verbose Output
-
 ```powershell
 # Add verbose statements
 Write-Verbose "Processing check 1 of 50"
@@ -707,9 +988,20 @@ return $results
 **Issue: Permission errors**
 ```powershell
 # Verify running as administrator
-([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
 # Some checks require admin
+```
+
+**Issue: Invalid Status values after validation**
+```powershell
+# Check for case sensitivity
+$result.Status = "pass"  # Wrong - will be normalized to "Pass"
+$result.Status = "Pass"  # Correct
+
+# Check spelling
+$result.Status = "Failed"  # Wrong - will become "Error"
+$result.Status = "Fail"    # Correct
 ```
 
 ---
@@ -756,8 +1048,18 @@ Get-Service "NonExistent"
 Get-Service "NonExistent" -ErrorAction SilentlyContinue
 ```
 
-### Measuring Performance
+**4. Batch Similar Operations**
+```powershell
+# Bad - Check services one at a time
+foreach ($svc in $serviceNames) {
+    $service = Get-Service -Name $svc
+}
 
+# Good - Get all at once
+$services = Get-Service -Name $serviceNames -ErrorAction SilentlyContinue
+```
+
+### Measuring Performance
 ```powershell
 # Time your module
 Measure-Command {
@@ -773,7 +1075,6 @@ Measure-Command {
 ## Documentation Requirements
 
 ### Module Header Documentation
-
 ```powershell
 <#
 .SYNOPSIS
@@ -795,11 +1096,19 @@ Measure-Command {
 .EXAMPLE
     & .\Modules\Module-YourModule.ps1
     
+    Runs all checks in the module
+    
+.EXAMPLE
+    $results = & .\Modules\Module-YourModule.ps1
+    $results | Where-Object { $_.Status -eq "Fail" }
+    
+    Gets only failed checks
+
 .NOTES
     Author: Your Name
-    Version: 5.0
+    Version: 5.3
     Based on: Framework Name Version 1.0
-    Last Updated: 2024-12-25
+    Last Updated: 2024-12-30
     
 .LINK
     https://framework-website.org/documentation
@@ -810,8 +1119,11 @@ Measure-Command {
 
 Each check should have:
 ```powershell
-# Control ID: Brief description
-# Framework reference
+# ============================================================================
+# Framework Reference: Control ID - Brief Description
+# ============================================================================
+
+# Control 1.1: Specific requirement description
 try {
     # Check logic
     Add-Result -Category "Framework - Control 1.1" -Status "Pass" `
@@ -823,14 +1135,34 @@ try {
 }
 ```
 
+### Inline Comments
+```powershell
+# Good - Explains why
+# Use SilentlyContinue because service may not exist on all systems
+$service = Get-Service "Optional" -ErrorAction SilentlyContinue
+
+# Bad - States the obvious
+# Get the service
+$service = Get-Service "Optional"
+
+# Good - Explains complex logic
+# Calculate password age in days, accounting for accounts that have never logged on
+$passwordAge = if ($user.PasswordLastSet) {
+    (Get-Date) - $user.PasswordLastSet
+} else {
+    [TimeSpan]::MaxValue
+}
+```
+
 ### Wiki Documentation
 
-When adding a new module, create wiki page:
+When adding a new module, create wiki page with:
 - Module overview
 - Check categories
 - Framework reference
 - Usage examples
 - When to use
+- Sample output
 
 ---
 
@@ -845,27 +1177,31 @@ Before submitting a pull request:
 - [ ] Proper error handling (try/catch)
 - [ ] Meaningful variable names
 - [ ] Comments explain complex logic
+- [ ] Uses Add-Result helper function
+- [ ] Status values are correct (Pass/Fail/Warning/Info/Error)
 
 ### Testing
 - [ ] Tested on Windows 10/11
 - [ ] Tested on Windows Server (if applicable)
 - [ ] Module runs independently
 - [ ] Integrates with main orchestrator
-- [ ] All output formats generate correctly
-- [ ] No performance regression
+- [ ] All output formats generate correctly (HTML/CSV/JSON/XML)
+- [ ] No performance regression (< 3 minutes)
+- [ ] Results pass validation (all required properties present)
+- [ ] Module statistics display correctly
 
 ### Documentation
 - [ ] Module header documentation complete
 - [ ] Each check properly documented
 - [ ] Framework references included
-- [ ] Remediation commands provided
+- [ ] Remediation commands provided and tested
 - [ ] Wiki page created/updated
 - [ ] CHANGELOG.md updated
 
 ### Git
 - [ ] Committed to feature branch
 - [ ] Descriptive commit messages
-- [ ] Branch name follows convention
+- [ ] Branch name follows convention (feature/module-name)
 - [ ] No merge conflicts with main
 - [ ] Squashed commits if needed
 
@@ -875,6 +1211,15 @@ Before submitting a pull request:
 - [ ] Screenshots if UI changes
 - [ ] Test results included
 - [ ] Reviewer assigned
+
+### Validation Checklist
+- [ ] All results have Module property
+- [ ] All results have Category property
+- [ ] All results have Message property
+- [ ] All results have Status property
+- [ ] Status values are one of: Pass, Fail, Warning, Info, Error
+- [ ] Remediation commands are safe and tested
+- [ ] No validation warnings in console output
 
 ---
 
@@ -888,7 +1233,26 @@ Before submitting a pull request:
 - [PowerShell Documentation](https://docs.microsoft.com/en-us/powershell/)
 - [PSScriptAnalyzer Rules](https://github.com/PowerShell/PSScriptAnalyzer)
 - [Pester Documentation](https://pester.dev/docs/quick-start)
+- [Project Wiki](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki)
 
 ---
 
-**Ready to contribute?** See [CONTRIBUTING.md](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/CONTRIBUTING.md) or the [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide) for submission process!
+## Version History
+
+**Version 5.3** (Current)
+- Added result validation and normalization system
+- Enhanced remediation with auto-mode and targeted fixing
+- Improved HTML report with dark mode and export options
+- Added XML export format for SIEM integration
+- Enhanced module statistics tracking
+- Better error handling and logging
+
+**Version 5.0**
+- Modular architecture introduced
+- Support for multiple frameworks
+- HTML report generation
+- Basic remediation support
+
+---
+
+**Ready to contribute?** See [CONTRIBUTING.md](../../CONTRIBUTING.md) for submission process!
