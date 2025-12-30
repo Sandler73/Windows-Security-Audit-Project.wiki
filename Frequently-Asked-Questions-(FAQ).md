@@ -1251,9 +1251,9 @@ Version 5.3 includes automatic validation. This message indicates some module re
 
 ## Still Have Questions?
 
-- 💬 **GitHub Discussions**: https://github.com/Sandler73/Windows-Security-Audit-Script/discussions
-- 🐛 **GitHub Issues**: https://github.com/Sandler73/Windows-Security-Audit-Script/issues
-- 📚 **Documentation**: https://github.com/Sandler73/Windows-Security-Audit-Script/wiki
+- 💬 **GitHub Discussions**: [Discussions](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions)
+- 🐛 **GitHub Issues**: [Issues](https://github.com/Sandler73/Windows-Security-Audit-Script/issues)
+- 📚 **Documentation**: [Wiki](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki)
 - 📖 **Quick Start**: [Quick Start Guide](Quick-Start-Guide)
 - 📘 **Usage Guide**: [Usage Guide](Usage-Guide)
 - 🛠️ **Development**: [Development Guide](Development-Guide)
