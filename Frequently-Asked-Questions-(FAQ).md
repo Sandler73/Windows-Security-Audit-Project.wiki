@@ -147,7 +147,7 @@ git pull origin main
 # 4. Keep your custom reports/data
 ```
 
-Check [CHANGELOG.md](../../CHANGELOG.md) for version history and changes.
+Check [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CHANGELOG.md) for version history and changes.
 
 ---
 
@@ -195,7 +195,7 @@ Invoke-Command -ComputerName SERVER01 -ScriptBlock {
 } -ArgumentList "STIG"
 ```
 
-See [Usage Guide](Usage-Guide#multi-system-auditing) for detailed examples.
+See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#multi-system-auditing) for detailed examples.
 
 ### Can I schedule this to run automatically?
 
@@ -893,7 +893,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 - Still blocks unsigned downloaded scripts
 - Scope limits to current user (no admin needed)
 
-See [Troubleshooting Guide](Troubleshooting#execution-issues) for details.
+See [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide#execution-issues) for details.
 
 ### "Module not found" error
 
@@ -1216,7 +1216,7 @@ Version 5.3 includes automatic validation. This message indicates some module re
    - Community may contribute
 
 3. **Contribute your own module**
-   - Follow [Development Guide](Development-Guide)
+   - Follow [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide)
    - Create custom module
    - Submit pull request
    - Help others with same need
