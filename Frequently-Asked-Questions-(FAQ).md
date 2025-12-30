@@ -9,6 +9,7 @@ Common questions and answers about the Windows Security Audit Script.
 - [Running the Script](#running-the-script)
 - [Understanding Results](#understanding-results)
 - [Remediation](#remediation)
+- [Reports and Exports](#reports-and-exports)
 - [Integration and Automation](#integration-and-automation)
 - [Troubleshooting](#troubleshooting)
 - [Security and Privacy](#security-and-privacy)
@@ -20,7 +21,16 @@ Common questions and answers about the Windows Security Audit Script.
 
 ### What is this tool?
 
-The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 7 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA guidance, CISA Performance Goals, Microsoft Baselines, and core security essentials). It performs 550+ automated checks and generates reports in HTML, JSON, and CSV formats.
+The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 7 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA guidance, CISA Performance Goals, Microsoft Baselines, and core security essentials). It performs 700+ automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
+
+**Key Features (v5.3):**
+- ✅ 700+ automated security checks across 7 frameworks
+- ✅ Interactive HTML reports with dark mode and live filtering
+- ✅ Advanced remediation system (interactive, automatic, and targeted)
+- ✅ Multiple export formats (HTML, JSON, CSV, XML, TXT)
+- ✅ Result validation and normalization
+- ✅ SIEM-ready XML output
+- ✅ Remediation logging and tracking
 
 ### Is this tool free to use?
 
@@ -28,21 +38,29 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 ### Does this tool make any changes to my system?
 
-**No.** The script is strictly **read-only**. It only checks configurations and generates reports. It does not:
+**By default, no.** The script is strictly **read-only** unless you explicitly use remediation features. It only checks configurations and generates reports.
+
+**With v5.3 remediation features:**
+- ❌ Does NOT auto-remediate by default
+- ✅ Requires explicit `-RemediateIssues` or `-AutoRemediate` flags
+- ✅ Interactive mode prompts for each fix
+- ✅ Auto mode requires double confirmation
+- ✅ All remediation actions are logged
+- ✅ You control which issues to fix
+
+**Without remediation flags, it does not:**
 - Modify registry settings
 - Change Group Policy
 - Enable/disable features
 - Install/uninstall software
 - Alter security settings
 
-The script provides remediation commands in reports, but you must execute them manually.
-
 ### How long does an audit take?
 
 **Typical execution times:**
 - Core module only: ~30 seconds
 - Single framework module: 1-2 minutes
-- All modules (550+ checks): 2-5 minutes
+- All modules (700+ checks): 2-5 minutes
 
 Factors affecting speed:
 - System performance
@@ -53,12 +71,24 @@ Factors affecting speed:
 ### Can I run this on production systems?
 
 **Yes**, but with considerations:
-- ✅ Read-only operation is safe
+- ✅ Read-only operation is safe (without remediation flags)
 - ✅ Low CPU/memory impact (typically < 10% CPU)
 - ✅ No service interruptions
 - ⚠️ May generate audit logs (expected behavior)
-- ⚠️ Some checks may briefly access sensitive info (credentials policies, etc.)
-- ⚠️ Test in dev/test first as best practice
+- ⚠️ Some checks briefly access sensitive info (credential policies, etc.)
+- ⚠️ Test remediation in dev/test first
+- ⚠️ Always review changes before applying
+
+### What's new in version 5.3?
+
+**Major enhancements:**
+- 🔧 **Enhanced Remediation System** - Interactive, automatic, and targeted modes
+- 🎨 **Improved HTML Reports** - Dark mode, live filtering, sortable columns
+- 📊 **Multiple Export Formats** - Export selected findings to CSV, Excel, JSON, XML, TXT
+- ✅ **Result Validation** - Automatic normalization of module outputs
+- 📝 **Remediation Logging** - Detailed logs of all remediation actions
+- 📄 **XML Export** - SIEM-ready structured output
+- 🔍 **Enhanced Statistics** - Per-module metrics and validation tracking
 
 ---
 
@@ -76,6 +106,7 @@ Factors affecting speed:
 - Windows 10/11 or Server 2019/2022
 - PowerShell 7.x
 - 200 MB free disk space
+- Administrator privileges
 
 ### Do I need to install anything?
 
@@ -96,19 +127,24 @@ Many security configurations can only be read with administrator rights:
 - Windows Defender settings
 - Service configurations
 - Some registry paths
+- Remediation requires admin privileges
 
-You can run without admin, but some checks will return "Error" status.
+You can run without admin, but:
+- Some checks will return "Error" status
+- Remediation will not work
+- Results will be incomplete
 
 ### How do I update the script to the latest version?
-
 ```powershell
 # If using Git
 cd Windows-Security-Audit-Script
 git pull origin main
 
 # If downloaded manually
-# Download latest release from GitHub
-# Extract and replace files
+# 1. Download latest release from GitHub
+# 2. Extract to temporary location
+# 3. Replace files in your installation directory
+# 4. Keep your custom reports/data
 ```
 
 Check [CHANGELOG.md](../../CHANGELOG.md) for version history and changes.
@@ -118,17 +154,15 @@ Check [CHANGELOG.md](../../CHANGELOG.md) for version history and changes.
 ## Running the Script
 
 ### How do I run all checks?
-
 ```powershell
 # Navigate to script directory
 cd C:\Path\To\Windows-Security-Audit-Script
 
-# Run with defaults (all modules, all output formats)
+# Run with defaults (all modules, HTML output)
 .\Windows-Security-Audit-Script.ps1
 ```
 
 ### How do I run specific modules only?
-
 ```powershell
 # Single module
 .\Windows-Security-Audit-Script.ps1 -Modules STIG
@@ -136,25 +170,29 @@ cd C:\Path\To\Windows-Security-Audit-Script
 # Multiple modules
 .\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST,CIS
 
-# All except one (run all minus MS)
+# All modules explicitly
+.\Windows-Security-Audit-Script.ps1 -Modules All
+
+# All except one (example: all but MS)
 .\Windows-Security-Audit-Script.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA
 ```
 
 ### Can I run this on multiple computers at once?
 
 **Yes, using PowerShell remoting:**
-
 ```powershell
 # Single remote system
-Invoke-Command -ComputerName SERVER01 -ScriptBlock {
-    C:\SecurityAudit\Windows-Security-Audit-Script.ps1
-}
+Invoke-Command -ComputerName SERVER01 -FilePath .\Windows-Security-Audit-Script.ps1
 
 # Multiple systems
 $computers = @("SERVER01", "SERVER02", "WORKSTATION01")
-Invoke-Command -ComputerName $computers -ScriptBlock {
-    C:\SecurityAudit\Windows-Security-Audit-Script.ps1
-}
+Invoke-Command -ComputerName $computers -FilePath .\Windows-Security-Audit-Script.ps1
+
+# With parameters
+Invoke-Command -ComputerName SERVER01 -ScriptBlock {
+    param($Module)
+    C:\SecurityAudit\Windows-Security-Audit-Script.ps1 -Modules $Module
+} -ArgumentList "STIG"
 ```
 
 See [Usage Guide](Usage-Guide#multi-system-auditing) for detailed examples.
@@ -162,7 +200,6 @@ See [Usage Guide](Usage-Guide#multi-system-auditing) for detailed examples.
 ### Can I schedule this to run automatically?
 
 **Yes, using Task Scheduler:**
-
 ```powershell
 # Create scheduled task (weekly on Mondays at 2 AM)
 $action = New-ScheduledTaskAction `
@@ -180,16 +217,18 @@ Register-ScheduledTask `
     -TaskName "Weekly Security Audit" `
     -Action $action `
     -Trigger $trigger `
-    -Principal $principal
+    -Principal $principal `
+    -Description "Automated Windows Security Audit"
 ```
 
-### Can I run this without console output?
-
+### How do I specify a custom output path?
 ```powershell
-# Silent mode (no console output)
-.\Windows-Security-Audit-Script.ps1 -NoConsoleOutput
+# Custom file path
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Security-Audit.html"
 
-# Useful for scheduled tasks and automation
+# Path with timestamp (recommended for scheduled tasks)
+$timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Audit-$timestamp.html"
 ```
 
 ---
@@ -198,31 +237,37 @@ Register-ScheduledTask `
 
 ### What do the different status levels mean?
 
-| Status | Meaning | Action Required |
-|--------|---------|-----------------|
-| **Pass** | Configuration meets requirement | None - compliant |
-| **Fail** | Security issue detected | Remediate immediately |
-| **Warning** | Potential issue or best practice deviation | Review and consider fixing |
-| **Info** | Informational, for awareness | Note for future reference |
-| **Error** | Check could not complete | Investigate why check failed |
+| Status | Meaning | Action Required | Priority |
+|--------|---------|-----------------|----------|
+| **Pass** | Configuration meets requirement | None - compliant | N/A |
+| **Fail** | Security issue detected | Remediate immediately | High |
+| **Warning** | Potential issue or best practice deviation | Review and consider fixing | Medium |
+| **Info** | Informational, for awareness | Note for future reference | Low |
+| **Error** | Check could not complete | Investigate why check failed | Review |
 
 ### What is a CAT I/II/III finding?
 
-These are STIG severity categories:
+These are STIG severity categories from DISA:
 
-- **CAT I (High)**: Critical vulnerabilities that provide immediate unauthorized access or control. Examples: Guest account enabled, UAC disabled, Firewall off.
-- **CAT II (Medium)**: Vulnerabilities that could provide significant unauthorized access. Examples: Weak passwords, inadequate logging.
-- **CAT III (Low)**: Vulnerabilities that degrade security posture. Examples: Non-critical configuration items.
+| Category | Severity | Description | Example |
+|----------|----------|-------------|---------|
+| **CAT I** | High | Critical vulnerabilities providing immediate unauthorized access | Guest account enabled, UAC disabled, Firewall off |
+| **CAT II** | Medium | Vulnerabilities that could provide significant unauthorized access | Weak passwords, inadequate logging, unpatched systems |
+| **CAT III** | Low | Vulnerabilities that degrade security posture | Non-critical configuration items, informational settings |
 
-**Priority:** Fix CAT I first, then CAT II, then CAT III.
+**Remediation Priority:** CAT I → CAT II → CAT III
 
 ### Why are there "Error" status results?
 
 Common reasons:
-- **Feature not available** - BitLocker on Windows 10 Home
-- **Service not running** - Third-party AV instead of Defender
-- **Insufficient permissions** - Not running as administrator
-- **System state** - Service disabled by policy
+
+| Reason | Example | Solution |
+|--------|---------|----------|
+| **Feature not available** | BitLocker on Windows 10 Home | Expected - document as N/A |
+| **Service not running** | Third-party AV instead of Defender | Expected - note alternative control |
+| **Insufficient permissions** | Not running as administrator | Run as admin |
+| **System state** | Service disabled by policy | Review if intentional |
+| **Module unavailable** | PowerShell module not installed | Install if needed |
 
 **Note:** Errors don't necessarily indicate security problems, just that the check couldn't complete.
 
@@ -232,8 +277,13 @@ Common reasons:
 - Potential issues to review
 - Deviations from strict best practices
 - Configuration that may be acceptable in your environment
+- Areas for improvement
 
-**Evaluate each warning** based on your risk tolerance and requirements.
+**Evaluate each warning** based on:
+- Your organization's risk tolerance
+- Operational requirements
+- Compensating controls
+- Cost/benefit of remediation
 
 ### What compliance percentage should I aim for?
 
@@ -243,7 +293,32 @@ Common reasons:
 - **85-95%**: Good security posture
 - **> 95%**: Excellent security posture
 
-**Remember:** Some "failures" may be acceptable based on your environment and risk acceptance.
+**Remember:** 
+- Some "failures" may be acceptable based on your environment
+- Document risk acceptance for items you won't fix
+- Focus on CAT I and high-impact failures first
+- Quality matters more than quantity
+
+### How does result validation work in v5.3?
+
+Version 5.3 includes automatic validation:
+
+**What it checks:**
+- Required properties present (Module, Category, Message, Status)
+- Status values are valid (Pass, Fail, Warning, Info, Error)
+- Proper data structure
+
+**What it does:**
+- Automatically repairs minor issues (case sensitivity, missing properties)
+- Normalizes Status values
+- Logs validation issues
+- Ensures report consistency
+
+**Benefits:**
+- Consistent reports across modules
+- Better error detection
+- Improved data quality
+- Easier integration with other tools
 
 ---
 
@@ -251,83 +326,325 @@ Common reasons:
 
 ### How do I fix failed checks?
 
-Each failure includes remediation guidance:
+Version 5.3 offers three remediation approaches:
 
-**Example:**
-```
-Category: STIG - V-220929 (CAT I)
-Message: Guest account is ENABLED
-Remediation: Disable-LocalUser -Name Guest
+**Approach 1: Manual Remediation**
+```powershell
+# 1. Review finding in HTML report
+# 2. Copy remediation command
+# Example: Disable-LocalUser -Name Guest
+# 3. Execute in PowerShell
+# 4. Re-run audit to verify
 ```
 
-**Steps:**
-1. Review the finding
-2. Understand the impact of the fix
-3. Test the remediation in dev/test first
-4. Execute the remediation command
-5. Re-run audit to verify fix
+**Approach 2: Interactive Remediation**
+```powershell
+# Prompt for each issue
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+
+# You'll see:
+# [*] Issue: Guest account is ENABLED
+#     Apply remediation? (Y/N/S=Skip remaining): _
+```
+
+**Approach 3: Automatic Remediation**
+```powershell
+# Auto-fix with safety confirmations
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -AutoRemediate
+
+# Requires:
+# 1. Type "YES" to confirm
+# 2. Type "CONFIRM" within 10 seconds
+# 3. All actions logged to JSON file
+```
+
+### What's the difference between RemediateIssues and AutoRemediate?
+
+| Parameter | Behavior | When to Use |
+|-----------|----------|-------------|
+| `-RemediateIssues` | Prompts for EACH issue (Y/N/Skip) | First-time remediation, careful review |
+| `-RemediateIssues_Fail` | Prompts only for failures | Focus on critical issues |
+| `-RemediateIssues_Warning` | Prompts only for warnings | Best practice improvements |
+| `-AutoRemediate` | Fixes automatically after confirmation | Bulk remediation, tested environments |
+| `-RemediationFile` | Fixes only selected issues from JSON | Targeted, controlled remediation |
+
+**Combinations:**
+```powershell
+# Interactive - failures only
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+
+# Interactive - failures and warnings
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
+
+# Automatic - all remediable items
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues -AutoRemediate
+
+# Targeted - specific issues only
+.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+```
+
+### How does targeted remediation work?
+
+**Workflow:**
+```powershell
+# Step 1: Run initial audit
+.\Windows-Security-Audit-Script.ps1
+
+# Step 2: Open HTML report and review findings
+# - Use filters to find specific issues
+# - Check boxes next to issues you want to fix
+# - Click "Export Selected" button
+# - Save as "Selected-Report.json"
+
+# Step 3: Auto-remediate only selected issues
+.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+
+# Step 4: Review remediation log
+Get-Content "Remediation-Log-*.json"
+```
+
+**Benefits:**
+- ✅ Precise control over what gets fixed
+- ✅ Review before bulk changes
+- ✅ Test subset of fixes first
+- ✅ Document exactly what was changed
 
 ### Are the remediation commands safe to run?
 
 **Generally yes**, but always:
-- ✅ Read and understand what the command does
-- ✅ Test in non-production first
-- ✅ Have rollback plan
-- ✅ Document changes
-- ⚠️ Some changes require reboot
-- ⚠️ Some may impact functionality
 
-**Never blindly copy-paste commands without understanding them.**
+**✅ DO:**
+- Read and understand what the command does
+- Test in dev/test environment first
+- Create system restore point
+- Have rollback plan
+- Document changes
+- Review remediation log after
 
-### Can the script fix issues automatically?
+**❌ DON'T:**
+- Blindly run auto-remediation in production
+- Skip confirmation prompts without reading
+- Remediate without backups
+- Ignore warnings about required reboots
+- Apply fixes you don't understand
 
-**No.** Auto-remediation is intentionally not included because:
-- Changes should be reviewed and approved
-- Some fixes may impact functionality
-- Environment-specific considerations exist
-- Compliance ≠ always applying every fix
-
-However, you can create your own remediation scripts using the provided commands.
+**Safety features in v5.3:**
+- Double confirmation for auto-mode
+- Per-issue prompts in interactive mode
+- Detailed remediation logging
+- Success/failure tracking
+- Optional restart prompt
 
 ### What if a fix breaks something?
 
 **Prevention:**
-1. Take System Restore point before changes
-2. Test in non-production first
-3. Document what you're changing
-4. Make changes one at a time
-5. Verify functionality after each change
+```powershell
+# 1. Create System Restore point
+Checkpoint-Computer -Description "Before Security Remediation" -RestorePointType MODIFY_SETTINGS
+
+# 2. Test in non-production first
+.\Windows-Security-Audit-Script.ps1 -Modules Core -RemediateIssues_Fail
+
+# 3. Make changes incrementally
+# Use targeted remediation to fix one category at a time
+
+# 4. Document everything
+# Keep remediation logs: Remediation-Log-*.json
+```
 
 **Rollback:**
 ```powershell
-# If you created a restore point
+# System Restore
 Get-ComputerRestorePoint
-Restore-Computer -RestorePoint X
+Restore-Computer -RestorePoint 1
 
-# If you documented registry changes
-Set-ItemProperty -Path "HKLM:\..." -Name "..." -Value OriginalValue
+# Manual registry rollback (if documented)
+Set-ItemProperty -Path "HKLM:\..." -Name "..." -Value $OriginalValue
+
+# Re-enable disabled services
+Set-Service -Name "ServiceName" -StartupType Automatic
+Start-Service -Name "ServiceName"
+```
+
+### Where are remediation actions logged?
+
+**Log Location:**
+```
+Remediation-Log-[timestamp].json
+```
+
+**Log Contains:**
+```json
+{
+  "Timestamp": "2024-12-30 14:30:25",
+  "Module": "STIG",
+  "Status": "Fail",
+  "Category": "STIG - V-220929 (CAT I)",
+  "Message": "Guest account is ENABLED",
+  "Remediation": "Disable-LocalUser -Name Guest",
+  "Result": "SUCCESS",
+  "Error": ""
+}
+```
+
+**View logs:**
+```powershell
+# View last remediation log
+Get-Content (Get-ChildItem "Remediation-Log-*.json" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName | ConvertFrom-Json | Format-Table
+
+# Count successes/failures
+$log = Get-Content "Remediation-Log-*.json" | ConvertFrom-Json
+$log | Group-Object Result | Select-Object Name, Count
 ```
 
 ### How do I track remediation progress?
 
-**Method 1: Baseline Comparison**
+**Method 1: Before/After Comparison**
 ```powershell
-# Run audit before remediation
-.\Windows-Security-Audit-Script.ps1 -OutputPath ".\Before"
+# Before remediation
+.\Windows-Security-Audit-Script.ps1 -OutputPath ".\Before-Remediation.html"
 
 # Perform remediation
+.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
 
-# Run audit after remediation
-.\Windows-Security-Audit-Script.ps1 -OutputPath ".\After"
+# After remediation
+.\Windows-Security-Audit-Script.ps1 -OutputPath ".\After-Remediation.html"
 
-# Compare CSV files in Excel
+# Compare in browser side-by-side
 ```
 
-**Method 2: Use CSV for Tracking**
-1. Export failures to CSV
-2. Add columns: "Assigned", "Status", "Due Date"
-3. Track remediation progress
-4. Re-audit periodically
+**Method 2: Tracking Spreadsheet**
+```powershell
+# Export findings to CSV
+.\Windows-Security-Audit-Script.ps1 -OutputFormat CSV
+
+# In Excel:
+# - Add columns: "Assigned", "Status", "Due Date", "Notes"
+# - Track remediation progress
+# - Re-export periodically to update
+```
+
+**Method 3: Remediation Dashboard**
+```powershell
+# Parse multiple remediation logs
+$allLogs = Get-ChildItem "Remediation-Log-*.json" | 
+    ForEach-Object { Get-Content $_.FullName | ConvertFrom-Json }
+
+$allLogs | Group-Object Result | 
+    Select-Object Name, Count, @{N='Percentage';E={($_.Count/$allLogs.Count*100).ToString("0.0")+'%'}}
+```
+
+---
+
+## Reports and Exports
+
+### What report formats are available?
+
+| Format | Use Case | Features |
+|--------|----------|----------|
+| **HTML** | Human review, presentations | Interactive, filterable, dark mode, exports |
+| **JSON** | Automation, SIEM integration | Structured data, programmatic access |
+| **CSV** | Excel analysis, tracking | Tabular, easy filtering, charts |
+| **XML** | SIEM ingestion, compliance tools | Standards-compliant, structured events |
+| **Console** | Quick checks, CI/CD | Terminal output only |
+
+### How do I export specific findings from the HTML report?
+
+**In the HTML report:**
+
+1. **Filter results** using search boxes in column headers
+2. **Select findings** by checking boxes in the first column
+3. **Click "Export Selected"** button
+4. **Choose format**: CSV, Excel, JSON, XML, or TXT
+5. **File downloads** automatically to your Downloads folder
+
+**Export options:**
+- **Export All** - All findings from all modules
+- **Export Selected** - Only checked findings
+- **Export Module** - All findings from one module
+- **Export Module Selected** - Checked findings from one module
+
+### Can I customize the HTML report appearance?
+
+**Yes, using browser features:**
+```
+✅ Dark Mode Toggle - Click button in top-right
+✅ Column Sorting - Click any column header
+✅ Live Filtering - Type in column search boxes
+✅ Expand/Collapse Modules - Click module headers
+✅ Select Individual Findings - Use checkboxes
+```
+
+**The HTML report includes:**
+- Responsive design (works on mobile)
+- Print-friendly layout
+- Embedded JavaScript (works offline)
+- No external dependencies
+- Persistent theme preference (dark mode remembered)
+
+### What's the best format for SIEM integration?
+
+**XML format (new in v5.3):**
+```powershell
+.\Windows-Security-Audit-Script.ps1 -OutputFormat XML
+```
+
+**XML Structure:**
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<security_audit>
+  <metadata>
+    <export_date>2024-12-30T14:30:25Z</export_date>
+    <computer_name>DESKTOP-ABC123</computer_name>
+    <total_checks>687</total_checks>
+    ...
+  </metadata>
+  <events>
+    <event>
+      <timestamp>2024-12-30T14:30:25Z</timestamp>
+      <module>STIG</module>
+      <status>Fail</status>
+      <category>STIG - V-220929 (CAT I)</category>
+      <message>Guest account is ENABLED</message>
+      ...
+    </event>
+  </events>
+</security_audit>
+```
+
+**Benefits for SIEM:**
+- Standards-compliant XML
+- Event-based structure
+- Timestamp on every event
+- Metadata for context
+- Easy to parse and index
+
+### How do I open old reports?
+
+**HTML reports are self-contained:**
+```powershell
+# Open in default browser
+Start-Process "Security-Audit-Report-20241230-143022.html"
+
+# Open in specific browser
+Start-Process chrome.exe "Security-Audit-Report-20241230-143022.html"
+
+# Open from network path
+Start-Process "\\server\share\Reports\Audit.html"
+```
+
+**JSON/CSV/XML reports:**
+```powershell
+# JSON - view in PowerShell
+Get-Content "Report.json" | ConvertFrom-Json | Format-Table
+
+# CSV - open in Excel
+Start-Process excel.exe "Report.csv"
+
+# XML - parse programmatically
+[xml]$report = Get-Content "Report.xml"
+$report.security_audit.events.event | Where-Object { $_.status -eq "Fail" }
+```
 
 ---
 
@@ -335,73 +652,229 @@ Set-ItemProperty -Path "HKLM:\..." -Name "..." -Value OriginalValue
 
 ### Can I integrate this with my SIEM?
 
-**Yes.** Use the JSON output:
+**Yes.** Best practices by platform:
 
 **Splunk:**
 ```conf
-[monitor://C:\SecurityAudit\Reports\*.json]
+# inputs.conf
+[monitor://C:\SecurityAudit\Reports\*.xml]
 sourcetype = windows:security:audit
 index = security
+disabled = false
+
+# props.conf
+[windows:security:audit]
+SHOULD_LINEMERGE = false
+KV_MODE = xml
 ```
 
-**ELK Stack:**
-Configure Filebeat to watch the Reports directory.
+**ELK Stack (Elasticsearch, Logstash, Kibana):**
+```yaml
+# Filebeat config
+filebeat.inputs:
+  - type: log
+    paths:
+      - C:\SecurityAudit\Reports\*.json
+    json.keys_under_root: true
+    json.add_error_key: true
+```
 
 **Microsoft Sentinel:**
-Use Log Analytics agent or custom connector.
-
-### Can I create tickets from audit results?
-
-**Yes.** Parse the JSON output:
-
 ```powershell
-$report = Get-Content ".\Reports\*.json" | ConvertFrom-Json
+# Use Data Collection API or Log Analytics agent
+# Configure custom log ingestion
+# Parse JSON format for KQL queries
+```
+
+**QRadar, ArcSight, etc.:**
+- Use XML format for best compatibility
+- Configure file monitoring
+- Parse events from `<event>` nodes
+
+### Can I create tickets automatically from audit results?
+
+**Yes.** Example with ServiceNow:
+```powershell
+# Run audit and get JSON
+.\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+$report = Get-Content "Security-Audit-Report-*.json" | ConvertFrom-Json
+
+# Get failures only
 $failures = $report.AllResults | Where-Object { $_.Status -eq "Fail" }
 
-foreach ($fail in $failures) {
-    # Create ticket in your system
-    New-ServiceNowIncident -Title $fail.Message -Description $fail.Details
+# Create incidents
+foreach ($failure in $failures) {
+    $body = @{
+        short_description = $failure.Message
+        description = "$($failure.Details)`n`nRemediation: $($failure.Remediation)"
+        category = "Security"
+        subcategory = $failure.Module
+        urgency = if ($failure.Category -match "CAT I") { 1 } else { 2 }
+        assignment_group = "Security Team"
+    } | ConvertTo-Json
+
+    Invoke-RestMethod -Uri "https://instance.service-now.com/api/now/table/incident" `
+        -Method Post -Body $body -ContentType "application/json" `
+        -Headers @{Authorization = "Basic $encodedCredentials"}
 }
 ```
 
 ### Can I send email reports automatically?
 
 **Yes:**
-
 ```powershell
 # Run audit
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Audit.html"
 
-# Get latest HTML report
-$report = Get-ChildItem ".\Reports\*.html" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+# Send email with attachment
+$params = @{
+    To = "security-team@company.com"
+    From = "audit@company.com"
+    Subject = "Security Audit - $env:COMPUTERNAME - $(Get-Date -Format 'yyyy-MM-dd')"
+    Body = @"
+Automated security audit completed.
 
-# Send email
-Send-MailMessage `
-    -To "security-team@company.com" `
-    -From "audit@company.com" `
-    -Subject "Security Audit - $env:COMPUTERNAME" `
-    -Body "See attached audit report" `
-    -Attachments $report.FullName `
-    -SmtpServer "smtp.company.com"
+Summary:
+- Total Checks: 687
+- Failures: Check attached report
+- Report: Audit.html
+
+Review the attached HTML report for details.
+"@
+    Attachments = "C:\Reports\Audit.html"
+    SmtpServer = "smtp.company.com"
+    Priority = "High"
+}
+
+Send-MailMessage @params
 ```
 
 ### Can I use this in CI/CD pipelines?
 
-**Yes:**
+**Yes, multiple examples:**
 
+**Azure DevOps:**
 ```yaml
-# Azure DevOps example
+# azure-pipelines.yml
+trigger:
+  - main
+
+pool:
+  vmImage: 'windows-latest'
+
 steps:
 - task: PowerShell@2
+  displayName: 'Run Security Audit'
   inputs:
     targetType: 'filePath'
     filePath: 'Windows-Security-Audit-Script.ps1'
-    arguments: '-OutputFormats JSON -NoConsoleOutput'
+    arguments: '-Modules Core,MS -OutputFormat JSON'
     
 - task: PublishBuildArtifacts@1
+  displayName: 'Publish Audit Report'
   inputs:
-    PathtoPublish: '$(Build.SourcesDirectory)\Reports'
+    PathtoPublish: '$(Build.SourcesDirectory)'
     ArtifactName: 'SecurityAudit'
+    
+- task: PowerShell@2
+  displayName: 'Check Compliance'
+  inputs:
+    targetType: 'inline'
+    script: |
+      $report = Get-Content "Security-Audit-Report-*.json" | ConvertFrom-Json
+      $failures = @($report.AllResults | Where-Object { $_.Status -eq "Fail" })
+      if ($failures.Count -gt 10) {
+        Write-Error "Too many failures: $($failures.Count)"
+        exit 1
+      }
+```
+
+**GitHub Actions:**
+```yaml
+# .github/workflows/security-audit.yml
+name: Security Audit
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'  # Weekly on Mondays at 2 AM
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v2
+      
+      - name: Run Security Audit
+        shell: powershell
+        run: |
+          .\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+          
+      - name: Upload Report
+        uses: actions/upload-artifact@v2
+        with:
+          name: security-audit-report
+          path: Security-Audit-Report-*.json
+```
+
+**Jenkins:**
+```groovy
+pipeline {
+    agent { label 'windows' }
+    
+    triggers {
+        cron('0 2 * * 1')  // Weekly
+    }
+    
+    stages {
+        stage('Security Audit') {
+            steps {
+                powershell '''
+                    .\\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+                '''
+            }
+        }
+        
+        stage('Archive Report') {
+            steps {
+                archiveArtifacts artifacts: 'Security-Audit-Report-*.json'
+            }
+        }
+        
+        stage('Check Compliance') {
+            steps {
+                powershell '''
+                    $report = Get-Content Security-Audit-Report-*.json | ConvertFrom-Json
+                    $catI = @($report.AllResults | Where-Object { $_.Category -match "CAT I" -and $_.Status -eq "Fail" })
+                    if ($catI.Count -gt 0) {
+                        Write-Error "CAT I failures detected: $($catI.Count)"
+                        exit 1
+                    }
+                '''
+            }
+        }
+    }
+}
+```
+
+### Can I compare audit results over time?
+
+**Yes, using JSON format:**
+```powershell
+# Compare two audit reports
+$before = Get-Content "Before.json" | ConvertFrom-Json
+$after = Get-Content "After.json" | ConvertFrom-Json
+
+# New failures
+$newFailures = Compare-Object -ReferenceObject $before.AllResults -DifferenceObject $after.AllResults -Property Message, Status |
+    Where-Object { $_.SideIndicator -eq "=>" -and $_.Status -eq "Fail" }
+
+# Fixed issues
+$fixed = Compare-Object -ReferenceObject $before.AllResults -DifferenceObject $after.AllResults -Property Message, Status |
+    Where-Object { $_.SideIndicator -eq "=>" -and $_.Status -eq "Pass" }
+
+Write-Host "New Failures: $($newFailures.Count)"
+Write-Host "Fixed Issues: $($fixed.Count)"
 ```
 
 ---
@@ -415,46 +888,131 @@ steps:
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
+**What this does:**
+- Allows locally-created scripts to run
+- Still blocks unsigned downloaded scripts
+- Scope limits to current user (no admin needed)
+
 See [Troubleshooting Guide](Troubleshooting#execution-issues) for details.
 
 ### "Module not found" error
 
 **Solutions:**
-1. Verify you're in the correct directory
-2. Check `Modules` folder exists
-3. Verify module files are present
-
 ```powershell
-# Check
-Test-Path ".\Modules\Module-STIG.ps1"
+# 1. Verify you're in correct directory
+Get-Location
+# Should show: C:\...\Windows-Security-Audit-Script
+
+# 2. Check Modules folder exists
+Test-Path ".\Modules\"
 Get-ChildItem ".\Modules\"
+
+# 3. Verify specific module exists
+Test-Path ".\Modules\Module-STIG.ps1"
+
+# 4. Check file isn't blocked (if downloaded)
+Get-ChildItem ".\Modules\*.ps1" | Unblock-File
 ```
 
 ### Script takes longer than 10 minutes
 
 **Normal duration:** 2-5 minutes for all modules
 
-**If excessive:**
-- Check Windows Update service isn't hung
-- Event logs may be very large (>2 GB)
+**If excessive (>10 minutes):**
+```powershell
+# 1. Test individual modules to isolate
+Measure-Command { .\Windows-Security-Audit-Script.ps1 -Modules Core }
+Measure-Command { .\Windows-Security-Audit-Script.ps1 -Modules STIG }
+
+# 2. Check event log sizes
+Get-WinEvent -ListLog * | Where-Object { $_.RecordCount -gt 100000 } | 
+    Select-Object LogName, RecordCount, FileSize
+
+# 3. Check Windows Update service
+Get-Service wuauserv
+
+# 4. Run with verbose output to see where it hangs
+.\Windows-Security-Audit-Script.ps1 -Verbose
+```
+
+**Common causes:**
+- Very large event logs (>2 GB)
+- Windows Update service hung
 - Network timeouts on domain checks
-- Try running single modules to isolate
+- Antivirus scanning interference
 
 ### Many checks return "Error" status
 
 **Common causes:**
-- Not running as administrator
-- Feature not available (BitLocker on Home edition)
-- Third-party software (alternative AV instead of Defender)
 
-**Review error messages** to determine if these are expected for your environment.
+| Scenario | Expected Errors | Solution |
+|----------|----------------|----------|
+| Not Administrator | BitLocker, Audit Policies | Run as Administrator |
+| Windows Home Edition | BitLocker, Domain features | Expected - document |
+| Third-party AV | Windows Defender checks | Expected - note alternative |
+| Server Core | Some GUI features | Expected for Server Core |
+
+**Check error details:**
+```powershell
+# View all errors from JSON report
+$report = Get-Content "Report.json" | ConvertFrom-Json
+$errors = $report.AllResults | Where-Object { $_.Status -eq "Error" }
+$errors | Select-Object Module, Message, Details | Format-Table -Wrap
+```
 
 ### HTML report won't open or looks broken
 
 **Solutions:**
-1. Open with specific browser: `Start-Process chrome.exe report.html`
-2. Copy to different location (may be browser security)
-3. Check file isn't corrupted (should be 200-500 KB)
+```powershell
+# 1. Try different browser
+Start-Process chrome.exe "Report.html"
+Start-Process firefox.exe "Report.html"
+Start-Process msedge.exe "Report.html"
+
+# 2. Check file size (should be 200-800 KB)
+Get-ChildItem "Report.html" | Select-Object Name, Length
+
+# 3. Verify file isn't blocked
+Unblock-File "Report.html"
+
+# 4. Copy to different location
+Copy-Item "Report.html" -Destination "$env:USERPROFILE\Desktop\"
+Start-Process "$env:USERPROFILE\Desktop\Report.html"
+
+# 5. Check browser console for JavaScript errors (F12)
+```
+
+### Remediation fails with "Access Denied"
+
+**Causes and solutions:**
+```powershell
+# 1. Not running as Administrator
+# Solution: Right-click PowerShell > Run as Administrator
+
+# 2. Group Policy override
+# Solution: Check for conflicting GPO settings
+gpresult /h gpresult.html
+
+# 3. File/registry in use
+# Solution: Close applications, try in Safe Mode
+
+# 4. Insufficient permissions
+# Solution: Check account has necessary rights
+whoami /priv
+```
+
+### "Validation issues detected" message
+
+**What it means:**
+Version 5.3 includes automatic validation. This message indicates some module results had minor issues that were automatically corrected.
+
+**Check validation log:**
+```powershell
+# View validation statistics in console output
+# Or check detailed log if created
+```
+
+**Usually not a concern** - the system auto-corrected the issues. If persistent, report as a bug.
 
 ---
 
@@ -463,16 +1021,21 @@ Get-ChildItem ".\Modules\"
 ### Is it safe to run this script from the internet?
 
 **Always review scripts before running:**
-1. Download from official GitHub repository only
-2. Review code (it's open source!)
-3. Check file hashes match official release
-4. Scan with antivirus
-5. Test in isolated environment first
 
-**Never:**
+✅ **DO:**
+1. Download from official GitHub repository only: https://github.com/Sandler73/Windows-Security-Audit-Script
+2. Review code (it's open source - read it!)
+3. Check file hashes against official release
+4. Scan with antivirus
+5. Test in isolated/non-production environment first
+6. Verify digital signatures (if provided)
+
+❌ **DON'T:**
 - Run scripts from untrusted sources
-- Execute without reviewing
+- Execute without reviewing code
 - Disable antivirus to run scripts
+- Skip verification steps
+- Trust "it worked for me" testimonials
 
 ### Does this script collect or transmit data?
 
@@ -482,30 +1045,74 @@ Get-ChildItem ".\Modules\"
 - ✅ Does not connect to external servers
 - ✅ Does not send data anywhere
 - ✅ Does not use analytics or telemetry
+- ✅ Does not phone home
+- ✅ No tracking or data collection
+
+**You can verify:**
+- Review source code (open source)
+- Monitor network traffic during execution
+- Run in air-gapped environment
 
 ### Are the reports sensitive?
 
 **Yes.** Reports contain:
 - System configuration details
-- Security settings
-- Installed software
+- Security settings and policies
+- Installed software inventory
 - User account information
 - Network configuration
+- Service configurations
+- Potential vulnerabilities
 
 **Secure your reports:**
-- Store in protected location
-- Limit access to security team
-- Encrypt if sending via email
-- Don't commit to public repositories
+- ✅ Store in protected location with access controls
+- ✅ Limit access to security team only
+- ✅ Encrypt if sending via email
+- ✅ Don't commit to public repositories
+- ✅ Include in data classification (typically Confidential/Internal)
+- ✅ Follow data retention policies
+- ✅ Secure delete when no longer needed
 
 ### Can I use this on classified systems?
 
 **Maybe.** Considerations:
+
+**Check with your security office first:**
 - Script is unclassified and open source
-- Read-only operation
+- Read-only operation (without remediation)
 - No external communications
-- Check with your security office
 - May require air-gap testing/approval
+- May need security review board approval
+
+**For classified systems:**
+1. Review with ISSO/ISSM
+2. Test in isolated environment
+3. Review all code
+4. Document approval
+5. Follow classification handling procedures
+6. Secure reports at appropriate level
+
+### What data does the script access?
+
+**Read access to:**
+- Registry (HKLM, HKCU)
+- Group Policy settings
+- Service configurations
+- Windows Event Logs
+- BitLocker status
+- Firewall settings
+- User account details
+- Installed software
+- Network configuration
+- Security policies
+
+**Does NOT access:**
+- Passwords or credentials
+- File contents (except policies)
+- Email or personal data
+- Browser history
+- Application data
+- Network traffic
 
 ---
 
@@ -515,62 +1122,142 @@ Get-ChildItem ".\Modules\"
 
 **Depends on your requirements:**
 
-- **Federal agencies**: NIST, STIG, CISA (required)
-- **DoD/Contractors**: STIG (required), NIST
-- **Critical infrastructure**: CISA, NSA, NIST
-- **General enterprise**: CIS, MS (best practices)
-- **High-security**: All frameworks
+| Organization Type | Recommended Modules | Priority |
+|-------------------|---------------------|----------|
+| **Federal agencies** | NIST, STIG, CISA | Required |
+| **DoD/Contractors** | STIG, NIST | Required (STIG mandatory) |
+| **Critical infrastructure** | CISA, NSA, NIST | High importance |
+| **Financial services** | CIS, NIST, MS | Regulatory compliance |
+| **Healthcare** | NIST, CIS, MS | HIPAA alignment |
+| **General enterprise** | CIS, MS | Best practices |
+| **High-security** | All modules | Comprehensive coverage |
+| **Small business** | Core, CIS | Essential security |
 
 ### Do I need to pass all checks to be compliant?
 
-**No.** Compliance considerations:
-- Some checks may not apply to your environment
-- Risk-based approach allows exceptions
-- Compensating controls may be acceptable
-- Document rationale for deviations
+**No.** Compliance is more nuanced:
 
-**Compliance = Meeting requirements, not necessarily 100% pass rate**
+**Compliance = Meeting requirements, not 100% pass rate**
+
+**Acceptable reasons for non-100%:**
+- ✅ Risk acceptance with documented rationale
+- ✅ Compensating controls in place
+- ✅ Environment-specific exceptions
+- ✅ Temporary deviations with remediation plan
+- ✅ Technical limitations (feature not available)
+- ✅ Operational requirements override
+
+**Document everything:**
+- Why check doesn't apply
+- Alternative control in place
+- Risk acceptance approval
+- Remediation timeline if applicable
 
 ### Can this replace a formal compliance audit?
 
 **No.** This tool:
+
+**What it DOES:**
 - ✅ Identifies technical configuration issues
 - ✅ Provides compliance evidence
 - ✅ Supports audit preparation
-- ❌ Does not replace human auditor judgment
-- ❌ Does not assess process/procedures
-- ❌ Does not provide certification
+- ✅ Tracks remediation progress
+- ✅ Generates audit artifacts
 
-Use this as part of your compliance program, not as a replacement for formal audits.
+**What it DOESN'T do:**
+- ❌ Replace human auditor judgment
+- ❌ Assess process/procedures
+- ❌ Evaluate documentation
+- ❌ Provide certification
+- ❌ Review policies and procedures
+- ❌ Assess organizational controls
+
+**Use as part of compliance program:**
+- Continuous monitoring
+- Pre-audit assessment
+- Gap analysis
+- Remediation tracking
+- Evidence collection
 
 ### Are these the official framework checklists?
 
-**No.** This tool:
-- Implements many (not all) framework requirements
-- Focuses on Windows configuration checks
-- Provides substantial coverage
-- Should not be considered exhaustive
+**No, but substantial coverage.** This tool:
+- ✅ Implements many (not all) framework requirements
+- ✅ Focuses on technical Windows configuration
+- ✅ Provides substantial compliance coverage
+- ✅ Based on official documentation
+- ❌ Not exhaustive of entire framework
+- ❌ Not officially certified by framework organizations
 
-For official compliance, reference:
-- Official STIG checklists from DISA
-- CIS-CAT tool for CIS Benchmarks
-- Framework documentation directly
+**For official compliance:**
+- **STIG**: Use DISA STIG Viewer for complete checklists
+- **CIS**: Use CIS-CAT tool for official benchmarks
+- **NIST**: Reference SP 800-53 directly for all controls
+- **Others**: Consult official framework documentation
+
+**This tool complements official tools:**
+- Faster automated checks
+- Combined framework view
+- Easier remediation tracking
+- Custom reporting
 
 ### What if my framework isn't included?
 
 **Options:**
-1. Use similar framework (CIS covers most best practices)
-2. Request feature [GitHub Issues](https://github.com/Sandler73/Windows-Security-Audit-Script/issues)
-3. Contribute your own module ([Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide/Development-Guide))
+
+1. **Use similar framework**
+   - CIS covers most general best practices
+   - NIST provides broad security controls
+   - Core module covers essentials
+
+2. **Request feature**
+   - Open GitHub Issue
+   - Describe framework and requirements
+   - Community may contribute
+
+3. **Contribute your own module**
+   - Follow [Development Guide](Development-Guide)
+   - Create custom module
+   - Submit pull request
+   - Help others with same need
+
+4. **Custom integration**
+   - Parse JSON output
+   - Map to your framework
+   - Build custom dashboards
+
+### How often should I run audits?
+
+**Recommended frequency:**
+
+| Environment | Frequency | Rationale |
+|-------------|-----------|-----------|
+| **Production servers** | Weekly | Detect drift, meet requirements |
+| **Workstations** | Monthly | Balance overhead vs. detection |
+| **Development/Test** | After changes | Validate configurations |
+| **High-security** | Daily | Critical systems need constant monitoring |
+| **Compliance deadline** | Weekly before audit | Ensure readiness |
+| **Post-incident** | Immediately | Verify integrity |
+
+**Also run after:**
+- Windows updates
+- Configuration changes
+- New deployments
+- Security incidents
+- Policy updates
+- Software installations
 
 ---
 
 ## Still Have Questions?
 
-- **GitHub Discussions**: https://github.com/Sandler73/Windows-Security-Audit-Script/discussions
-- **GitHub Issues**: https://github.com/Sandler73/Windows-Security-Audit-Script/issues
-- **Documentation**: https://github.com/Sandler73/Windows-Security-Audit-Script/wiki
+- 💬 **GitHub Discussions**: https://github.com/Sandler73/Windows-Security-Audit-Script/discussions
+- 🐛 **GitHub Issues**: https://github.com/Sandler73/Windows-Security-Audit-Script/issues
+- 📚 **Documentation**: https://github.com/Sandler73/Windows-Security-Audit-Script/wiki
+- 📖 **Quick Start**: [Quick Start Guide](Quick-Start-Guide)
+- 📘 **Usage Guide**: [Usage Guide](Usage-Guide)
+- 🛠️ **Development**: [Development Guide](Development-Guide)
 
 ---
 
-**Can't find your question?** [Open a discussion on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions/new)
+**Can't find your question?** [Open a discussion on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions/new) - the community is here to help!
