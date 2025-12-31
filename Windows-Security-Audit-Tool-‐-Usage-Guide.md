@@ -7,6 +7,8 @@ Comprehensive guide to using the Windows Security Audit Script for various secur
 - [Command-Line Parameters](#command-line-parameters)
 - [Module Selection](#module-selection)
 - [Output Configuration](#output-configuration)
+- [Remediation Features](#remediation-features)
+- [Export Options](#export-options)
 - [Common Use Cases](#common-use-cases)
 - [Interpreting Results](#interpreting-results)
 - [Remediation Workflow](#remediation-workflow)
@@ -16,29 +18,32 @@ Comprehensive guide to using the Windows Security Audit Script for various secur
 ## Command-Line Parameters
 
 ### Full Syntax
-
 ```powershell
-.\Windows-Security-Audit-Script.ps1 
+.\Windows-Security-Audit.ps1 
     [-Modules <String[]>]
     [-OutputPath <String>]
-    [-OutputFormats <String[]>]
-    [-NoConsoleOutput]
-    [-Verbose]
-    [-Debug]
-    [-WhatIf]
+    [-OutputFormat <String>]
+    [-RemediateIssues]
+    [-RemediateIssues_Fail]
+    [-RemediateIssues_Warning]
+    [-RemediateIssues_Info]
+    [-AutoRemediate]
+    [-RemediationFile <String>]
 ```
 
 ### Parameter Details
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `-Modules` | String[] | All | Modules to execute (Core, STIG, NIST, CIS, NSA, CISA, MS) |
-| `-OutputPath` | String | `.\Reports` | Directory for report files |
-| `-OutputFormats` | String[] | HTML,JSON,CSV | Report formats to generate |
-| `-NoConsoleOutput` | Switch | False | Suppress real-time console output |
-| `-Verbose` | Switch | False | Show detailed progress information |
-| `-Debug` | Switch | False | Show debug information for troubleshooting |
-| `-WhatIf` | Switch | False | Show what would be checked without running |
+| `-Modules` | String[] | All | Modules to execute (Core, STIG, NIST, CIS, NSA, CISA, MS, All) |
+| `-OutputPath` | String | `.\Security-Audit-Report-[timestamp].[ext]` | Path for output file |
+| `-OutputFormat` | String | HTML | Report format (HTML, JSON, CSV, XML, Console) |
+| `-RemediateIssues` | Switch | False | Interactively remediate all issues (Fail, Warning, Info) |
+| `-RemediateIssues_Fail` | Switch | False | Remediate only FAIL status issues |
+| `-RemediateIssues_Warning` | Switch | False | Remediate only WARNING status issues |
+| `-RemediateIssues_Info` | Switch | False | Remediate only INFO status issues |
+| `-AutoRemediate` | Switch | False | Automatically remediate without prompting (requires confirmation) |
+| `-RemediationFile` | String | "" | JSON file containing specific issues to remediate (exported from HTML report) |
 
 ## Module Selection
 
@@ -58,51 +63,55 @@ Comprehensive guide to using the Windows Security Audit Script for various secur
 
 **Run all modules (comprehensive audit):**
 ```powershell
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit.ps1
 # OR explicitly:
-.\Windows-Security-Audit-Script.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA,MS
+.\Windows-Security-Audit.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA,MS
 ```
 
 **Government/Federal systems:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST,CISA
+.\Windows-Security-Audit.ps1 -Modules STIG,NIST,CISA
 ```
 
 **Enterprise best practices:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -Modules CIS,MS
+.\Windows-Security-Audit.ps1 -Modules CIS,MS
 ```
 
 **Quick security check:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -Modules Core
+.\Windows-Security-Audit.ps1 -Modules Core
 ```
 
 **Critical infrastructure:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -Modules CISA,NSA
+.\Windows-Security-Audit.ps1 -Modules CISA,NSA
 ```
 
 **Multiple specific modules:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -Modules STIG,CIS,MS
+.\Windows-Security-Audit.ps1 -Modules STIG,CIS,MS
 ```
 
 ## Output Configuration
 
 ### Output Formats
 
-**HTML Report (Interactive, Human-Readable)**
+**HTML Report (Interactive, Human-Readable)** ⭐ **RECOMMENDED**
 - Best for manual review and reporting
-- Color-coded findings with searchable content
+- Color-coded findings with interactive filtering
+- Dark mode support
 - Executive summary dashboard
+- Built-in export functionality
 - Detailed remediation guidance
+- Row selection and targeted exports
 
 **JSON Report (Machine-Readable, API-Friendly)**
 - Structured data for automation
 - SIEM integration
 - Ticketing system import
 - Custom analysis tools
+- Remediation file format (can be used with `-RemediationFile` parameter)
 
 **CSV Report (Spreadsheet-Compatible)**
 - Excel import/analysis
@@ -110,60 +119,332 @@ Comprehensive guide to using the Windows Security Audit Script for various secur
 - Dashboard creation
 - Trend analysis over time
 
+**XML Report (SIEM-Optimized)**
+- Standards-compliant format
+- SIEM ingestion
+- Security event management
+- Compliance reporting systems
+
+**Console Output**
+- Real-time feedback
+- Script debugging
+- Quick status checks
+
 ### Format Selection Examples
 
-**Generate all formats (default):**
+**Generate HTML report (default):**
 ```powershell
-.\Windows-Security-Audit-Script.ps1
-```
-
-**HTML only (management reporting):**
-```powershell
-.\Windows-Security-Audit-Script.ps1 -OutputFormats HTML
+.\Windows-Security-Audit.ps1
 ```
 
 **JSON only (automation):**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -OutputFormats JSON
+.\Windows-Security-Audit.ps1 -OutputFormat JSON
 ```
 
 **CSV only (Excel analysis):**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -OutputFormats CSV
+.\Windows-Security-Audit.ps1 -OutputFormat CSV
 ```
 
-**HTML and JSON:**
+**XML for SIEM ingestion:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -OutputFormats HTML,JSON
+.\Windows-Security-Audit.ps1 -OutputFormat XML
+```
+
+**Console output only (no file):**
+```powershell
+.\Windows-Security-Audit.ps1 -OutputFormat Console
 ```
 
 ### Custom Output Directory
 
 **Specify custom output path:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\SecurityAudits\$(Get-Date -Format 'yyyy-MM')"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\SecurityAudits\$(Get-Date -Format 'yyyy-MM')\report.html"
 ```
 
 **Network share:**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -OutputPath "\\FileServer\AuditReports\$env:COMPUTERNAME"
+.\Windows-Security-Audit.ps1 -OutputPath "\\FileServer\AuditReports\$env:COMPUTERNAME\report.html"
 ```
 
 **Create timestamped folders:**
 ```powershell
-$timestamp = Get-Date -Format "yyyyMMdd"
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\$timestamp"
+$timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Audits\$timestamp\SecurityAudit.html"
 ```
+
+## Remediation Features
+
+### Remediation Modes
+
+The script offers multiple remediation modes to address security findings:
+
+#### 1. Interactive Remediation (Manual Approval)
+
+**Remediate all issues with prompts:**
+```powershell
+.\Windows-Security-Audit.ps1 -RemediateIssues
+```
+- Prompts for each remediation (Y/N/S=Skip remaining)
+- Allows review before applying changes
+- Generates remediation log
+- Safest option for initial remediations
+
+**Remediate only critical failures:**
+```powershell
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
+```
+- Only addresses FAIL status findings
+- Best for focusing on critical issues
+- Still prompts for confirmation
+
+**Remediate warnings only:**
+```powershell
+.\Windows-Security-Audit.ps1 -RemediateIssues_Warning
+```
+- Addresses WARNING status findings
+- Useful for incremental improvements
+
+**Remediate informational items:**
+```powershell
+.\Windows-Security-Audit.ps1 -RemediateIssues_Info
+```
+- Addresses INFO status findings
+- For optimizing configurations
+
+#### 2. Automatic Remediation (Batch Processing)
+
+**Auto-remediate with safety confirmations:**
+```powershell
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail -AutoRemediate
+```
+
+⚠️ **IMPORTANT SAFETY FEATURES:**
+- Requires TWO confirmations before proceeding
+- First: Type 'YES' to continue
+- Second: Type 'CONFIRM' within 10 seconds
+- Shows list of all changes to be made
+- Creates detailed remediation log
+- Cannot be bypassed or scripted
+
+**Example Auto-Remediation Session:**
+```
++--------------------------------------------------------------------------------------------------+
+|                                    WARNING - AUTO-REMEDIATION                                     |
++--------------------------------------------------------------------------------------------------+
+|                                                                                                  |
+| This will automatically apply 15 remediation(s) WITHOUT prompting for each one.                 |
+|                                                                                                  |
+| RISKS:                                                                                           |
+| - System configuration will be modified automatically                                            |
+| - Changes may affect system functionality or applications                                        |
+| - Some changes may require system restart                                                        |
+|                                                                                                  |
++--------------------------------------------------------------------------------------------------+
+
+Issues to be remediated:
+  - [Fail] STIG - Guest account is enabled
+  - [Fail] Core - SMBv1 protocol is enabled
+  ...
+
+Do you want to proceed with AUTO-REMEDIATION? YES
+Final confirmation required. Type 'CONFIRM' within 10 seconds to proceed: CONFIRM
+
+[AUTO] Applying remediations...
+```
+
+#### 3. Targeted Remediation (JSON File)
+
+**Step 1: Generate audit and review HTML report**
+```powershell
+.\Windows-Security-Audit.ps1
+```
+
+**Step 2: Select specific issues in HTML report**
+- Check boxes next to findings you want to remediate
+- Click "Export Selected" button
+- Choose "JSON" format
+- Save as `Selected-Issues.json`
+
+**Step 3: Apply targeted remediations**
+```powershell
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "Selected-Issues.json"
+```
+
+**Benefits:**
+- Surgical precision - only fixes what you selected
+- Review and approve specific changes
+- Perfect for phased remediation
+- Ideal for production environments
+- Audit trail of exactly what was changed
+
+### Remediation Workflow Best Practices
+
+**Recommended Approach:**
+
+1. **Initial Audit** - Run without remediation
+```powershell
+   .\Windows-Security-Audit.ps1
+```
+
+2. **Review HTML Report** - Examine all findings carefully
+   - Sort by severity (Status column)
+   - Filter by module or category
+   - Read details and remediation commands
+
+3. **Test Environment First** - Start with non-production
+```powershell
+   .\Windows-Security-Audit.ps1 -RemediateIssues_Fail
+```
+
+4. **Verify Changes** - Run audit again to confirm
+```powershell
+   .\Windows-Security-Audit.ps1
+```
+
+5. **Production Deployment** - Use targeted approach
+```powershell
+   # Export selected issues from HTML
+   .\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "Approved-Changes.json"
+```
+
+### Remediation Logging
+
+All remediation operations create a detailed log file:
+
+**Log Location:**
+```
+.\Remediation-Log-[timestamp].json
+```
+
+**Log Contents:**
+- Timestamp of each remediation attempt
+- Module, status, category, and message
+- Remediation command executed
+- Success or failure status
+- Error messages (if failed)
+
+**Example Log Entry:**
+```json
+{
+  "Timestamp": "2024-12-30 14:30:45",
+  "Module": "STIG",
+  "Status": "Fail",
+  "Category": "STIG - V-220929 (CAT I)",
+  "Message": "Guest account is ENABLED",
+  "Remediation": "Disable-LocalUser -Name Guest",
+  "Result": "SUCCESS",
+  "Error": ""
+}
+```
+
+## Export Options
+
+### HTML Report Export Features
+
+The interactive HTML report includes comprehensive export functionality:
+
+#### Global Export Options
+
+Located at the top of the results section:
+
+**Export All**
+- Exports all findings from all modules
+- Includes all visible (non-filtered) results
+- Supports all export formats
+
+**Export Selected**
+- Exports only checked rows across all modules
+- Perfect for creating targeted reports
+- Can be used for remediation planning
+
+#### Module-Level Exports
+
+Each module section has its own export buttons:
+
+**Export Module**
+- Exports all findings from that specific module
+- Respects current filters
+- Includes module statistics
+
+**Export Selected from Module**
+- Exports only checked rows from that module
+- Useful for module-specific reporting
+
+#### Available Export Formats
+
+When you click any export button, a modal dialog appears with format options:
+
+| Format | Use Case | Features |
+|--------|----------|----------|
+| **CSV** | Excel import, data analysis | Tab/comma delimited, preserves line breaks |
+| **Excel** | Formatted reports | Styled tables, colored headers, HTML formatting |
+| **JSON** | Automation, remediation | Machine-readable, can be used with `-RemediationFile` |
+| **XML** | SIEM integration | Standards-compliant, hierarchical structure |
+| **TXT** | Plain text reports | Fixed-width columns, human-readable |
+
+#### Export Workflow Examples
+
+**Scenario 1: Export Failed Checks for Management**
+1. Open HTML report
+2. Click "Status" column header to sort
+3. Use filter to show only "Fail" status
+4. Click "Export All" → "Excel"
+5. Result: Formatted Excel report with only failures
+
+**Scenario 2: Create Remediation File**
+1. Open HTML report
+2. Review findings
+3. Check boxes for issues you want to fix
+4. Click "Export Selected" → "JSON"
+5. Save as `remediation-plan.json`
+6. Run: `.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "remediation-plan.json"`
+
+**Scenario 3: SIEM Integration**
+1. Run audit: `.\Windows-Security-Audit.ps1 -OutputFormat XML`
+2. Or from HTML: Click "Export All" → "XML"
+3. Import XML into SIEM platform
+4. Create correlation rules and alerts
+
+### HTML Report Interactive Features
+
+#### Dark Mode
+- Toggle button in top-right corner
+- Preference saved in browser
+- Easy on the eyes for long review sessions
+
+#### Sorting
+- Click any column header to sort
+- Click again to reverse sort
+- Visual indicators (arrows) show sort direction
+
+#### Filtering
+- Type in filter boxes under each column header
+- Real-time filtering as you type
+- Case-insensitive search
+- Works across all data fields
+
+#### Row Selection
+- Checkboxes for individual rows
+- "Select All" checkbox in header
+- Select across filtered results
+- Selected rows highlighted
+
+#### Collapsible Modules
+- Click module header to collapse/expand
+- Arrow icon indicates state
+- Makes navigation easier in large reports
 
 ## Common Use Cases
 
 ### 1. Initial Security Assessment
 
 **Scenario:** New system or never-audited environment
-
 ```powershell
 # Run comprehensive audit
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit.ps1
 
 # Review HTML report
 # Focus on FAIL status items
@@ -179,57 +460,71 @@ $timestamp = Get-Date -Format "yyyyMMdd"
 ### 2. Compliance Validation
 
 **Scenario:** NIST 800-53 compliance assessment
-
 ```powershell
 # Run NIST module
-.\Windows-Security-Audit-Script.ps1 -Modules NIST -OutputFormats HTML,JSON
+.\Windows-Security-Audit.ps1 -Modules NIST -OutputFormat HTML,JSON
 
 # Generate evidence package
 $date = Get-Date -Format "yyyy-MM-dd"
-Compress-Archive -Path ".\Reports\*" -DestinationPath "NIST_Compliance_$date.zip"
+Compress-Archive -Path ".\Security-Audit-Report-*.html", ".\Security-Audit-Report-*.json" -DestinationPath "NIST_Compliance_$date.zip"
 ```
 
 **For different frameworks:**
 ```powershell
 # DISA STIG compliance
-.\Windows-Security-Audit-Script.ps1 -Modules STIG
+.\Windows-Security-Audit.ps1 -Modules STIG
 
 # CIS Benchmarks compliance
-.\Windows-Security-Audit-Script.ps1 -Modules CIS
+.\Windows-Security-Audit.ps1 -Modules CIS
 
 # CISA Performance Goals
-.\Windows-Security-Audit-Script.ps1 -Modules CISA
+.\Windows-Security-Audit.ps1 -Modules CISA
 ```
 
 ### 3. Pre-Deployment Validation
 
 **Scenario:** Validate gold image or template before deployment
-
 ```powershell
 # Run all modules for comprehensive validation
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit.ps1
 
-# Verify no FAIL status items
-$results = Get-Content ".\Reports\SecurityAudit_Report_*.json" | ConvertFrom-Json
-$failures = $results.AllResults | Where-Object { $_.Status -eq "Fail" }
+# Open HTML report and review findings
+# Export only failed checks
+# Create remediation plan
+
+# Apply remediations interactively
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
+
+# Verify all checks pass
+.\Windows-Security-Audit.ps1
+```
+
+**Automated validation script:**
+```powershell
+# Audit and check for failures
+.\Windows-Security-Audit.ps1 -OutputFormat JSON -OutputPath ".\audit-result.json"
+
+$results = Get-Content ".\audit-result.json" | ConvertFrom-Json
+$failures = $results.Results | Where-Object { $_.Status -eq "Fail" }
 
 if ($failures.Count -eq 0) {
     Write-Host "✓ Gold image passed all security checks" -ForegroundColor Green
+    exit 0
 } else {
     Write-Host "✗ $($failures.Count) security issues found" -ForegroundColor Red
     $failures | Format-Table Module, Category, Message
+    exit 1
 }
 ```
 
 ### 4. Continuous Monitoring
 
 **Scenario:** Weekly security posture monitoring
-
 ```powershell
 # Create scheduled task
 $action = New-ScheduledTaskAction `
     -Execute "PowerShell.exe" `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit-Script.ps1 -OutputPath C:\AuditReports -OutputFormats HTML,JSON"
+    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit.ps1 -OutputFormat HTML,JSON -OutputPath C:\AuditReports\Weekly-Report.html"
 
 $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 2AM
 
@@ -249,22 +544,25 @@ Register-ScheduledTask `
 ### 5. Remediation Verification
 
 **Scenario:** Verify fixes after remediation
-
 ```powershell
 # Run audit before remediation (baseline)
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\Before"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Audits\Before\audit.html"
 
-# Perform remediation actions...
+# Review report and select issues to fix
+# Export selected issues to JSON
+
+# Apply targeted remediation
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "C:\Audits\selected-issues.json"
 
 # Run audit after remediation
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\After"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Audits\After\audit.html"
 
 # Compare results
-$before = Get-Content "C:\Audits\Before\SecurityAudit_Report_*.json" | ConvertFrom-Json
-$after = Get-Content "C:\Audits\After\SecurityAudit_Report_*.json" | ConvertFrom-Json
+$before = Get-Content "C:\Audits\Before\audit.json" | ConvertFrom-Json
+$after = Get-Content "C:\Audits\After\audit.json" | ConvertFrom-Json
 
-$beforeFail = ($before.AllResults | Where-Object { $_.Status -eq "Fail" }).Count
-$afterFail = ($after.AllResults | Where-Object { $_.Status -eq "Fail" }).Count
+$beforeFail = ($before.Results | Where-Object { $_.Status -eq "Fail" }).Count
+$afterFail = ($after.Results | Where-Object { $_.Status -eq "Fail" }).Count
 
 Write-Host "Failed checks before: $beforeFail"
 Write-Host "Failed checks after: $afterFail"
@@ -274,13 +572,11 @@ Write-Host "Improvement: $($beforeFail - $afterFail) issues resolved"
 ### 6. Incident Response
 
 **Scenario:** Assess compromised or suspicious system
-
 ```powershell
 # Quick focused assessment
-.\Windows-Security-Audit-Script.ps1 `
+.\Windows-Security-Audit.ps1 `
     -Modules Core,STIG,NSA `
-    -OutputPath "C:\IR\$env:COMPUTERNAME" `
-    -Verbose
+    -OutputPath "C:\IR\$env:COMPUTERNAME\forensic-audit.html"
 
 # Look for:
 # - Disabled security features (Defender, Firewall, UAC)
@@ -288,30 +584,45 @@ Write-Host "Improvement: $($beforeFail - $afterFail) issues resolved"
 # - Logging disabled
 # - Unauthorized accounts
 # - Suspicious service configurations
+
+# Export all findings to JSON for analysis
+# From HTML report: Export All → JSON
 ```
 
 ### 7. SIEM Integration
 
 **Scenario:** Send audit results to SIEM
-
 ```powershell
-# Generate JSON output only
-.\Windows-Security-Audit-Script.ps1 `
-    -OutputFormats JSON `
-    -NoConsoleOutput `
-    -OutputPath "C:\SIEM\Ingest"
+# Generate XML output for SIEM ingestion
+.\Windows-Security-Audit.ps1 `
+    -OutputFormat XML `
+    -OutputPath "C:\SIEM\Ingest\security-audit-$env:COMPUTERNAME.xml"
 
-# JSON can be ingested by:
-# - Splunk (via HTTP Event Collector)
+# XML can be ingested by:
+# - Splunk (via HTTP Event Collector or file monitoring)
 # - ELK Stack (via Filebeat)
 # - Microsoft Sentinel (via Log Analytics)
 # - QRadar (via Universal REST API)
+# - Any SIEM supporting XML ingestion
+```
+
+**Automated SIEM forwarding:**
+```powershell
+# Run audit and forward to SIEM
+.\Windows-Security-Audit.ps1 -OutputFormat XML -OutputPath ".\audit.xml"
+
+# Upload to SIEM (example using REST API)
+$xmlContent = Get-Content ".\audit.xml" -Raw
+$headers = @{
+    "Content-Type" = "application/xml"
+    "Authorization" = "Bearer $SIEMToken"
+}
+Invoke-RestMethod -Uri "https://siem.company.com/api/ingest" -Method Post -Headers $headers -Body $xmlContent
 ```
 
 ### 8. Multi-System Auditing
 
 **Scenario:** Audit multiple systems and aggregate results
-
 ```powershell
 # Create audit script for remote execution
 $systems = @("Server01", "Server02", "Workstation01")
@@ -322,22 +633,85 @@ foreach ($system in $systems) {
     
     # Copy script to remote system
     $session = New-PSSession -ComputerName $system
-    Copy-Item -ToSession $session -Path ".\Windows-Security-Audit-Script.ps1" -Destination "C:\Temp\"
+    Copy-Item -ToSession $session -Path ".\Windows-Security-Audit.ps1" -Destination "C:\Temp\"
     Copy-Item -ToSession $session -Path ".\Modules" -Destination "C:\Temp\" -Recurse
     
     # Run audit remotely
     Invoke-Command -Session $session -ScriptBlock {
         Set-Location C:\Temp
-        .\Windows-Security-Audit-Script.ps1 -OutputFormats JSON
+        .\Windows-Security-Audit.ps1 -OutputFormat JSON -OutputPath "C:\Temp\audit-result.json"
     }
     
     # Retrieve results
-    Copy-Item -FromSession $session -Path "C:\Temp\Reports\*.json" -Destination ".\AggregatedReports\$system\"
+    Copy-Item -FromSession $session -Path "C:\Temp\audit-result.json" -Destination ".\Reports\$system-audit.json"
     
+    # Cleanup
+    Invoke-Command -Session $session -ScriptBlock { Remove-Item C:\Temp\*.ps1, C:\Temp\Modules -Recurse -Force }
     Remove-PSSession $session
 }
 
-Write-Host "All audits complete. Results in .\AggregatedReports\"
+Write-Host "All audits complete. Results in .\Reports\"
+
+# Generate consolidated report
+$allResults = Get-ChildItem ".\Reports\*-audit.json" | ForEach-Object {
+    $data = Get-Content $_.FullName | ConvertFrom-Json
+    $data.Results | Add-Member -NotePropertyName "ComputerName" -NotePropertyValue $data.ExecutionInfo.ComputerName -PassThru
+}
+
+$allResults | Export-Csv ".\Reports\Consolidated-Audit-$(Get-Date -Format 'yyyyMMdd').csv" -NoTypeInformation
+```
+
+### 9. Phased Remediation Project
+
+**Scenario:** Large-scale remediation across multiple systems
+
+**Phase 1: Discovery and Planning**
+```powershell
+# Audit all systems
+.\Windows-Security-Audit.ps1
+
+# Review HTML report
+# Group issues by:
+# - Severity (Fail, Warning, Info)
+# - Impact (requires restart, affects applications, etc.)
+# - Module (STIG, CIS, etc.)
+
+# Export critical failures to JSON
+# From HTML: Filter Status=Fail, Export Selected → JSON
+```
+
+**Phase 2: Test Environment**
+```powershell
+# Apply remediations in test
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "critical-fixes.json"
+
+# Test for 1-2 weeks
+# Monitor for issues
+# Run audit again to verify
+.\Windows-Security-Audit.ps1
+```
+
+**Phase 3: Production Pilot**
+```powershell
+# Select pilot systems
+$pilotSystems = @("PROD-WEB01", "PROD-APP01")
+
+foreach ($system in $pilotSystems) {
+    # Run on pilot system
+    Invoke-Command -ComputerName $system -FilePath ".\Windows-Security-Audit.ps1" -ArgumentList "-AutoRemediate", "-RemediationFile critical-fixes.json"
+    
+    # Verify
+    Invoke-Command -ComputerName $system -FilePath ".\Windows-Security-Audit.ps1" -ArgumentList "-OutputFormat JSON"
+}
+```
+
+**Phase 4: Full Deployment**
+```powershell
+# Deploy to all production systems
+# Use Configuration Management tools:
+# - GPO for registry/policy changes
+# - SCCM/Intune for system configurations
+# - Puppet/Chef/Ansible for server fleets
 ```
 
 ## Interpreting Results
@@ -366,28 +740,47 @@ Write-Host "All audits complete. Results in .\AggregatedReports\"
 - Overall compliance percentage
 - Total checks run vs. passed
 - Module-by-module statistics
-- Trend indicators (if historical data available)
-
-**Module Results:**
-- Organized by framework (STIG, NIST, CIS, etc.)
-- Color-coded status indicators
-- Expandable detail sections
-- Remediation commands
+- Visual status breakdown
 
 **System Information:**
 - Computer name and domain
 - Windows version and build
 - Last boot time
 - Audit timestamp
+- Execution duration
+
+**Module Results:**
+- Organized by framework (STIG, NIST, CIS, etc.)
+- Color-coded status indicators
+- Expandable detail sections
+- Inline remediation commands
+- Interactive filtering and sorting
+
+**Export Options:**
+- Global exports (all data)
+- Module-specific exports
+- Selected row exports
+- Multiple format support
 
 ### Reading the JSON Output
 
+**Standard JSON Structure:**
 ```json
 {
-  "AuditDate": "2024-12-25T14:30:22",
-  "ComputerName": "WORKSTATION01",
-  "SystemInfo": { ... },
-  "AllResults": [
+  "ExecutionInfo": {
+    "ComputerName": "WORKSTATION01",
+    "OSVersion": "Microsoft Windows 10 Pro",
+    "ScanDate": "2024-12-30 14:30:22",
+    "Duration": "00:05:34",
+    "ModulesRun": ["Core", "STIG", "NIST"],
+    "TotalChecks": 550,
+    "PassCount": 487,
+    "FailCount": 34,
+    "WarningCount": 21,
+    "InfoCount": 5,
+    "ErrorCount": 3
+  },
+  "Results": [
     {
       "Module": "STIG",
       "Category": "STIG - V-220929 (CAT I)",
@@ -395,21 +788,64 @@ Write-Host "All audits complete. Results in .\AggregatedReports\"
       "Message": "Guest account is ENABLED",
       "Details": "STIG CAT I: Guest account must be disabled...",
       "Remediation": "Disable-LocalUser -Name Guest",
-      "Timestamp": "2024-12-25 14:30:25"
+      "Timestamp": "2024-12-30 14:30:25"
     }
-  ],
-  "Summary": {
-    "TotalChecks": 550,
-    "PassedChecks": 487,
-    "FailedChecks": 34
-  }
+  ]
 }
+```
+
+**Remediation File JSON Structure:**
+```json
+{
+  "exportDate": "2024-12-30T14:30:22Z",
+  "modules": [
+    {
+      "moduleName": "STIG",
+      "results": [
+        {
+          "Status": "Fail",
+          "Category": "STIG - V-220929 (CAT I)",
+          "Finding": "Guest account is ENABLED"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### XML Report Structure
+
+**SIEM-Optimized Format:**
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<security_audit>
+  <metadata>
+    <export_date>2024-12-30T14:30:22Z</export_date>
+    <computer_name>WORKSTATION01</computer_name>
+    <operating_system>Microsoft Windows 10 Pro</operating_system>
+    <scan_date>2024-12-30 14:30:22</scan_date>
+    <duration>00:05:34</duration>
+    <total_checks>550</total_checks>
+    <pass_count>487</pass_count>
+    <fail_count>34</fail_count>
+  </metadata>
+  <events>
+    <event>
+      <timestamp>2024-12-30T14:30:25Z</timestamp>
+      <module>STIG</module>
+      <status>Fail</status>
+      <category>STIG - V-220929 (CAT I)</category>
+      <message>Guest account is ENABLED</message>
+      <details>STIG CAT I: Guest account must be disabled...</details>
+      <remediation>Disable-LocalUser -Name Guest</remediation>
+    </event>
+  </events>
+</security_audit>
 ```
 
 ## Remediation Workflow
 
 ### 1. Prioritize Findings
-
 ```
 High Priority (Fix Immediately):
   1. CAT I STIG findings
@@ -433,51 +869,133 @@ Low Priority (Address Over Time):
 
 ### 2. Execute Remediation
 
-Most findings include PowerShell remediation commands:
-
+#### Option A: Interactive Remediation (Recommended for First Time)
 ```powershell
-# Example: Disable Guest account (CAT I finding)
-Disable-LocalUser -Name Guest
+# Start interactive remediation for failures
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
 
-# Example: Enable Windows Firewall
-Set-NetFirewallProfile -Name Domain,Private,Public -Enabled True
-
-# Example: Require SMB signing
-Set-SmbServerConfiguration -RequireSecuritySignature $true -Force
+# Review each finding
+# Press Y to apply, N to skip, S to skip all remaining
+# System will prompt before each change
 ```
 
-For Group Policy remediation:
-1. Note the GPO path provided in Details
-2. Open `gpedit.msc` (or GPMC for domain)
-3. Navigate to specified path
-4. Configure as recommended
+#### Option B: Targeted Remediation (Recommended for Production)
+```powershell
+# Step 1: Generate audit
+.\Windows-Security-Audit.ps1
+
+# Step 2: Review HTML report
+# - Check boxes next to issues you want to fix
+# - Click "Export Selected"
+# - Choose JSON format
+# - Save as "approved-fixes.json"
+
+# Step 3: Apply selected remediations
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "approved-fixes.json"
+
+# Requires two confirmations before proceeding
+```
+
+#### Option C: Fully Automated (Use with Caution)
+```powershell
+# Auto-remediate critical failures
+# Requires two confirmations
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail -AutoRemediate
+
+# This will:
+# 1. Show all changes to be made
+# 2. Require typing 'YES' to proceed
+# 3. Require typing 'CONFIRM' within 10 seconds
+# 4. Apply all remediations automatically
+# 5. Generate detailed log file
+```
 
 ### 3. Verify Fixes
-
 ```powershell
-# Re-run audit on specific module
-.\Windows-Security-Audit-Script.ps1 -Modules STIG
+# Re-run audit to verify remediations
+.\Windows-Security-Audit.ps1
 
-# Check if specific finding is resolved
-$results = Get-Content ".\Reports\SecurityAudit_Report_*.json" | ConvertFrom-Json
-$guestCheck = $results.AllResults | Where-Object { $_.Category -like "*V-220929*" }
-$guestCheck.Status  # Should now be "Pass"
+# Check specific findings in HTML report
+# Compare before/after statistics
+
+# Or programmatically:
+$results = Get-Content ".\Security-Audit-Report-*.json" | ConvertFrom-Json
+$remainingFails = ($results.Results | Where-Object { $_.Status -eq "Fail" }).Count
+Write-Host "Remaining failures: $remainingFails"
 ```
 
 ### 4. Document Changes
 
-Create remediation log:
+**Review Remediation Log:**
 ```powershell
-$remediationLog = @"
+# Remediation log is automatically created
+Get-Content ".\Remediation-Log-*.json" | ConvertFrom-Json | Format-Table
+
+# Create change report
+$log = Get-Content ".\Remediation-Log-*.json" | ConvertFrom-Json
+$log | Where-Object { $_.Result -eq "SUCCESS" } | Export-Csv "Changes-Applied.csv" -NoTypeInformation
+```
+
+**Create Change Ticket:**
+```powershell
+$changeLog = @"
+CHANGE RECORD
+=============
 Date: $(Get-Date)
 System: $env:COMPUTERNAME
-Finding: V-220929 - Guest account enabled
-Action Taken: Disabled-LocalUser -Name Guest
-Verified: $(Get-Date)
-Result: PASS
+Performed By: $env:USERNAME
+
+Changes Applied:
+$(Get-Content ".\Remediation-Log-*.json" | ConvertFrom-Json | 
+  Where-Object { $_.Result -eq "SUCCESS" } | 
+  ForEach-Object { "- [$($_.Module)] $($_.Message)" })
+
+Verification:
+- Re-ran security audit
+- Confirmed all changes successful
+- No system issues detected
+
+Restart Required: [YES/NO]
 "@
 
-Add-Content -Path "C:\AuditReports\RemediationLog.txt" -Value $remediationLog
+$changeLog | Out-File "Change-Record-$(Get-Date -Format 'yyyyMMdd').txt"
+```
+
+### 5. Remediation Rollback
+
+If remediation causes issues, you can roll back changes:
+
+**For Registry Changes:**
+```powershell
+# Export registry before remediation
+reg export "HKLM\SYSTEM\CurrentControlSet" ".\Backup\system-before.reg"
+
+# If rollback needed
+reg import ".\Backup\system-before.reg"
+```
+
+**For Service Changes:**
+```powershell
+# Document original service states before remediation
+Get-Service | Select-Object Name, Status, StartType | 
+  Export-Csv ".\Backup\services-before.csv"
+
+# Restore if needed
+$original = Import-Csv ".\Backup\services-before.csv"
+foreach ($svc in $original) {
+    Set-Service -Name $svc.Name -StartupType $svc.StartType
+}
+```
+
+**System Restore:**
+```powershell
+# Create restore point before major changes
+Checkpoint-Computer -Description "Before Security Remediation" -RestorePointType "MODIFY_SETTINGS"
+
+# Restore if needed
+# Use System Restore UI or:
+Get-ComputerRestorePoint | Format-Table
+Restore-Computer -RestorePoint <SequenceNumber>
 ```
 
 ## Automation and Scheduling
@@ -490,16 +1008,16 @@ Add-Content -Path "C:\AuditReports\RemediationLog.txt" -Value $remediationLog
 4. Trigger: Weekly (Monday, 2:00 AM)
 5. Action: Start a program
    - Program: `PowerShell.exe`
-   - Arguments: `-NoProfile -ExecutionPolicy Bypass -File "C:\SecurityAudit\Windows-Security-Audit-Script.ps1"`
+   - Arguments: `-NoProfile -ExecutionPolicy Bypass -File "C:\SecurityAudit\Windows-Security-Audit.ps1" -OutputFormat HTML`
 6. Run with highest privileges
 
 ### Task Scheduler (PowerShell Method)
 
+**Weekly Audit:**
 ```powershell
-# Weekly audit
 $action = New-ScheduledTaskAction `
     -Execute "PowerShell.exe" `
-    -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\SecurityAudit\Windows-Security-Audit-Script.ps1" -OutputFormats HTML,JSON'
+    -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\SecurityAudit\Windows-Security-Audit.ps1" -OutputFormat HTML,JSON'
 
 $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 2AM
 
@@ -520,21 +1038,81 @@ Register-ScheduledTask `
     -Settings $settings
 ```
 
+**Daily Quick Check:**
+```powershell
+$action = New-ScheduledTaskAction `
+    -Execute "PowerShell.exe" `
+    -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\SecurityAudit\Windows-Security-Audit.ps1" -Modules Core -OutputFormat JSON'
+
+$trigger = New-ScheduledTaskTrigger -Daily -At 6AM
+
+Register-ScheduledTask `
+    -TaskName "Daily Security Check" `
+    -Action $action `
+    -Trigger $trigger `
+    -Principal (New-ScheduledTaskPrincipal -UserId "SYSTEM" -RunLevel Highest)
+```
+
 ### Email Notifications
 
+**Send Results via Email:**
 ```powershell
-# Run audit and email results
-.\Windows-Security-Audit-Script.ps1
+# Run audit
+.\Windows-Security-Audit.ps1
 
-$reportPath = Get-ChildItem ".\Reports\SecurityAudit_Report_*.html" | Select-Object -First 1
+# Get latest report
+$report = Get-ChildItem ".\Security-Audit-Report-*.html" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+
+# Read summary from JSON
+$json = Get-ChildItem ".\Security-Audit-Report-*.json" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$summary = Get-Content $json.FullName | ConvertFrom-Json
+
+$emailBody = @"
+Security Audit Report for $env:COMPUTERNAME
+
+Summary:
+- Total Checks: $($summary.ExecutionInfo.TotalChecks)
+- Passed: $($summary.ExecutionInfo.PassCount)
+- Failed: $($summary.ExecutionInfo.FailCount)
+- Warnings: $($summary.ExecutionInfo.WarningCount)
+
+Full report attached.
+"@
 
 Send-MailMessage `
     -To "security-team@company.com" `
-    -From "security-audit@company.com" `
-    -Subject "Security Audit - $env:COMPUTERNAME" `
-    -Body "See attached security audit report" `
-    -Attachments $reportPath.FullName `
+    -From "security-audit@$env:COMPUTERNAME" `
+    -Subject "Security Audit - $env:COMPUTERNAME - $(Get-Date -Format 'yyyy-MM-dd')" `
+    -Body $emailBody `
+    -Attachments $report.FullName `
     -SmtpServer "smtp.company.com"
+```
+
+### SIEM Integration
+
+**Automated XML Export to SIEM:**
+```powershell
+# Generate XML for SIEM
+.\Windows-Security-Audit.ps1 -OutputFormat XML -OutputPath "C:\SIEM\Ingest\audit-$env:COMPUTERNAME.xml"
+
+# Upload to SIEM (example - adjust for your SIEM)
+$xml = Get-Content "C:\SIEM\Ingest\audit-$env:COMPUTERNAME.xml" -Raw
+Invoke-RestMethod -Uri "https://siem.company.com/api/ingest" -Method Post -Body $xml -ContentType "application/xml"
+```
+
+**Scheduled SIEM Forwarding:**
+```powershell
+$action = New-ScheduledTaskAction `
+    -Execute "PowerShell.exe" `
+    -Argument '-NoProfile -ExecutionPolicy Bypass -Command "& { .\Windows-Security-Audit.ps1 -OutputFormat XML -OutputPath temp.xml; Invoke-RestMethod -Uri https://siem/api/ingest -Method Post -Body (Get-Content temp.xml -Raw) -ContentType application/xml }"'
+
+$trigger = New-ScheduledTaskTrigger -Daily -At 3AM
+
+Register-ScheduledTask `
+    -TaskName "SIEM Security Audit Feed" `
+    -Action $action `
+    -Trigger $trigger `
+    -Principal (New-ScheduledTaskPrincipal -UserId "SYSTEM" -RunLevel Highest)
 ```
 
 ## Best Practices
@@ -543,51 +1121,184 @@ Send-MailMessage `
 - **Weekly**: Critical production systems
 - **Monthly**: Standard workstations and servers
 - **Quarterly**: Low-risk systems
-- **After changes**: System updates, configuration changes
+- **After changes**: System updates, configuration changes, patches
 
 ### 2. Baseline and Track
-```powershell
-# Establish baseline
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Baseline\$(Get-Date -Format 'yyyy-MM-dd')"
 
-# Monthly comparisons
-# Track trends: Are we improving or degrading?
+**Establish Initial Baseline:**
+```powershell
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Baseline\Baseline-$(Get-Date -Format 'yyyy-MM-dd').html"
+```
+
+**Monthly Comparisons:**
+```powershell
+# Track trends over time
+# Create folder structure: C:\Audits\2024-01, 2024-02, etc.
+# Compare month-over-month improvements
+
+# Example comparison script:
+$thisMonth = Import-Csv ".\Audits\2024-12\audit.csv"
+$lastMonth = Import-Csv ".\Audits\2024-11\audit.csv"
+
+$improvement = ($lastMonth | Where-Object Status -eq "Fail").Count - ($thisMonth | Where-Object Status -eq "Fail").Count
+Write-Host "Month-over-month improvement: $improvement fewer failures"
 ```
 
 ### 3. Integrate with Change Management
-- Audit before and after changes
-- Include audit results in change records
-- Require passing audit for production promotion
+
+**Pre-Change Audit:**
+```powershell
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Changes\CHG001-Before.html"
+```
+
+**Post-Change Verification:**
+```powershell
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Changes\CHG001-After.html"
+# Compare to ensure no security regressions
+```
 
 ### 4. Secure Audit Reports
-- Reports contain sensitive system information
-- Store in secured location with access controls
-- Consider encrypting reports:
-  ```powershell
-  Protect-CmsMessage -To "CN=SecurityTeam" -Path ".\Reports\*.html" -OutFile ".\Reports\Encrypted.cms"
-  ```
+
+**Encrypt Sensitive Reports:**
+```powershell
+# Reports contain sensitive system information
+# Store in secured location with access controls
+
+# Option 1: EFS encryption
+cipher /e ".\Reports"
+
+# Option 2: CMS encryption
+$report = Get-Item ".\Security-Audit-Report-*.html"
+Protect-CmsMessage -To "CN=SecurityTeam" -Path $report.FullName -OutFile "$($report.FullName).cms"
+
+# Option 3: ZIP with password
+Compress-Archive -Path ".\Reports\*" -DestinationPath "Audit-$(Get-Date -Format 'yyyyMMdd').zip"
+# Then use 7-Zip or similar to add password
+```
 
 ### 5. Review with Security Team
+
 - Don't rely solely on automated results
 - Review findings with qualified personnel
 - Consider context and business requirements
 - Some "failures" may be acceptable risks
+- Document exceptions and approvals
 
-### 6. Test Remediation
-- Never remediate directly in production
-- Test fixes in dev/test environment first
-- Verify no adverse impacts
-- Document rollback procedures
+### 6. Test Remediation First
 
-### 7. Keep Script Updated
-- Check GitHub for updates regularly
-- Review changelog for new checks
-- Test updates in non-production first
-- Contribute improvements back to project
+**Always test in non-production:**
+```powershell
+# Test environment
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
+
+# Monitor for 24-48 hours
+# Test applications
+# Verify no adverse impacts
+
+# Then proceed to production with targeted approach
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "approved-changes.json"
+```
+
+### 7. Maintain Audit Trail
+
+**Keep Historical Records:**
+```powershell
+# Archive old reports
+$archivePath = "\\FileServer\AuditArchive\$env:COMPUTERNAME"
+Copy-Item ".\Security-Audit-Report-*.html" -Destination $archivePath
+
+# Maintain for compliance periods:
+# - SOX: 7 years
+# - HIPAA: 6 years
+# - GDPR: Varies by data type
+# - PCI DSS: 1 year (3 months immediately available)
+```
+
+### 8. Keep Script Updated
+```powershell
+# Check for updates on GitHub
+# https://github.com/Sandler73/Windows-Security-Audit-Script
+
+# Review changelog for new features
+# Test updates in non-production first
+# Update scheduled tasks with new version
+```
+
+### 9. Document Your Process
+
+**Create Runbook:**
+```
+SECURITY AUDIT RUNBOOK
+=====================
+
+1. Schedule:
+   - Weekly: Production servers (Monday 2 AM)
+   - Monthly: Workstations (First Sunday 1 AM)
+   
+2. Review Process:
+   - Open HTML report
+   - Review failed checks
+   - Create remediation plan
+   - Get approvals
+   
+3. Remediation:
+   - Test in lab environment
+   - Apply to pilot group
+   - Roll out to production
+   
+4. Verification:
+   - Re-run audit
+   - Compare results
+   - Document changes
+   
+5. Reporting:
+   - Email summary to security team
+   - Export to compliance management system
+   - Archive reports
+
+6. Escalation:
+   - CAT I failures: Immediate notification
+   - New vulnerabilities: Emergency change process
+```
+
+### 10. Integration with Security Stack
+
+**Combine with Other Tools:**
+```powershell
+# Run security audit
+.\Windows-Security-Audit.ps1 -OutputFormat JSON
+
+# Import into vulnerability management
+Import-SecurityFindings -Source ".\audit.json" -System "VulnMgmt"
+
+# Create tickets for failures
+$findings = Get-Content ".\audit.json" | ConvertFrom-Json
+$findings.Results | Where-Object Status -eq "Fail" | ForEach-Object {
+    New-ServiceNowTicket -Title $_.Message -Description $_.Details -Priority "High"
+}
+
+# Update CMDB
+Update-CMDBSecurityPosture -System $env:COMPUTERNAME -Audit $findings
+```
 
 ---
 
-**Next Steps:**
-- 📖 [Framework Reference](Framework-Reference) - Understand security frameworks in detail
-- 🛠️ [Troubleshooting](Troubleshooting) - Solve common issues
-- 📚 [Module Documentation](Module-Documentation) - Deep dive into specific modules
+## Additional Resources
+
+### Documentation
+- 📖 [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Framework-Reference) - Detailed framework information
+- 🛠️ [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide) - Common issues and solutions
+- 📚 [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation) - Deep dive into each module
+- 👨‍💻 [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide) - Contribute to the project
+
+### Support
+- 🐛 [Report Issues](https://github.com/Sandler73/Windows-Security-Audit-Script/issues)
+- 💡 [Feature Requests](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions)
+- ⭐ [GitHub Repository](https://github.com/Sandler73/Windows-Security-Audit-Script)
+
+### Compliance Resources
+- [DISA STIGs](https://public.cyber.mil/stigs/)
+- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks/)
+- [NSA Cybersecurity Guidance](https://www.nsa.gov/cybersecurity-guidance/)
+- [CISA Resources](https://www.cisa.gov/cybersecurity)
