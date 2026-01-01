@@ -8,6 +8,7 @@ Comprehensive guide to understanding and using the audit report outputs.
 - [HTML Report](#html-report)
 - [JSON Report](#json-report)
 - [CSV Report](#csv-report)
+- [XML Report](#xml-report)
 - [Console Output](#console-output)
 - [Report Locations](#report-locations)
 - [Parsing and Integration](#parsing-and-integration)
@@ -17,30 +18,31 @@ Comprehensive guide to understanding and using the audit report outputs.
 
 ## Output Formats Overview
 
-The Windows Security Audit Script generates reports in three formats, plus real-time console output:
+The Windows Security Audit Script generates reports in multiple formats, plus real-time console output:
 
 | Format | Best For | File Extension | Typical Size |
 |--------|----------|----------------|--------------|
-| **HTML** | Human review, management reporting | `.html` | 200-500 KB |
-| **JSON** | Automation, SIEM integration, APIs | `.json` | 100-300 KB |
+| **HTML** | Human review, management reporting, interactive analysis | `.html` | 300-600 KB |
+| **JSON** | Automation, remediation files, API integration | `.json` | 100-300 KB |
 | **CSV** | Excel analysis, tracking, dashboards | `.csv` | 50-150 KB |
+| **XML** | SIEM integration, compliance systems | `.xml` | 150-400 KB |
 | **Console** | Real-time monitoring, quick checks | N/A | N/A |
 
 ### File Naming Convention
-
 ```
-SecurityAudit_Report_YYYYMMDD_HHMMSS.{html|json|csv}
+Security-Audit-Report-YYYYMMDD-HHMMSS.{html|json|csv|xml}
 
 Examples:
-SecurityAudit_Report_20241225_143022.html
-SecurityAudit_Report_20241225_143022.json
-SecurityAudit_Report_20241225_143022.csv
+Security-Audit-Report-20241230-143022.html
+Security-Audit-Report-20241230-143022.json
+Security-Audit-Report-20241230-143022.csv
+Security-Audit-Report-20241230-143022.xml
 ```
 
 **Naming Pattern:**
 - `YYYYMMDD` - Date (Year, Month, Day)
 - `HHMMSS` - Time (Hour, Minute, Second in 24-hour format)
-- Same timestamp for all three formats from single run
+- Same timestamp for all formats from single execution
 
 ---
 
@@ -48,162 +50,375 @@ SecurityAudit_Report_20241225_143022.csv
 
 ### Overview
 
-The HTML report is a **self-contained, interactive web page** designed for human consumption. It requires no external resources and opens in any modern web browser.
+The HTML report is a **self-contained, interactive web application** designed for human consumption. It requires no external resources and opens in any modern web browser with advanced features for analysis and export.
+
+### Key Features (New in v5.3)
+
+✨ **Interactive Features:**
+- 🌙 Dark mode toggle with persistent preference
+- 🔍 Per-column filtering (real-time search)
+- ↕️ Column sorting (click headers)
+- ☑️ Row selection for targeted exports
+- 📊 Collapsible module sections
+- 📤 Built-in export functionality (5 formats)
+- 🎨 Color-coded status indicators
 
 ### Opening the HTML Report
 
-**Method 1: Double-click**
-- Navigate to Reports folder
-- Double-click the `.html` file
-- Opens in default browser
+**Method 1: Automatic (Default)**
+- Script automatically opens report in default browser after completion
+- Skip with: `.\Windows-Security-Audit.ps1 -OutputFormat JSON` (or other non-HTML format)
 
-**Method 2: Specify Browser**
+**Method 2: Manual**
 ```powershell
-# Chrome
-Start-Process "chrome.exe" ".\Reports\SecurityAudit_Report_*.html"
+# Double-click the .html file in file explorer
 
-# Edge
-Start-Process "msedge.exe" ".\Reports\SecurityAudit_Report_*.html"
+# Or open via PowerShell
+Start-Process ".\Security-Audit-Report-*.html"
 
-# Firefox
-Start-Process "firefox.exe" ".\Reports\SecurityAudit_Report_*.html"
+# Specify browser
+Start-Process "chrome.exe" ".\Security-Audit-Report-*.html"
+Start-Process "msedge.exe" ".\Security-Audit-Report-*.html"
+Start-Process "firefox.exe" ".\Security-Audit-Report-*.html"
 ```
 
 ### HTML Report Structure
 
-#### 1. Executive Summary (Top Section)
+#### 1. Header Section
 
-**System Information Card:**
+**Banner:**
 ```
-Computer Name: WORKSTATION01
-Domain: CORP.LOCAL
-Windows Version: Windows 11 Pro (Build 22631)
-Last Boot: 2024-12-20 08:15:32
-Report Generated: 2024-12-25 14:30:22
-```
-
-**Compliance Statistics:**
-```
-Overall Results:
-├─ Total Checks: 550
-├─ Passed: 487 (88.5%)
-├─ Failed: 34 (6.2%)
-├─ Warnings: 18 (3.3%)
-├─ Info: 9 (1.6%)
-└─ Errors: 2 (0.4%)
+========================================================================================================
+                        Windows Security Audit Report
+                   Comprehensive Multi-Framework Security Assessment
+========================================================================================================
 ```
 
-**Module Breakdown Table:**
-| Module | Total | Pass | Fail | Warning | Info | Error |
-|--------|-------|------|------|---------|------|-------|
-| Core   | 42    | 38   | 2    | 1       | 1    | 0     |
-| STIG   | 92    | 78   | 8    | 4       | 2    | 0     |
-| ...    | ...   | ...  | ...  | ...     | ...  | ...   |
+**Dark Mode Toggle:**
+- Located in top-right corner
+- Click to switch between light and dark themes
+- Preference saved in browser's local storage
 
-#### 2. Module Results (Main Content)
-
-**Each module section contains:**
-- Module header with check count
-- Color-coded results table
-- Expandable detail sections
-
-**Result Row Format:**
+#### 2. System Information Panel
 ```
-Status | Category | Message | Details | Remediation
-───────┼──────────┼─────────┼─────────┼────────────
-  ✅   | STIG - V-220929 (CAT I) | Guest account is disabled | ... | ...
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Computer Name      │ WORKSTATION01                                          │
+│ Operating System   │ Microsoft Windows 11 Pro (Build 22631)                 │
+│ Scan Date          │ 2024-12-30 14:30:22                                    │
+│ Duration           │ 00:05:34                                                │
+│ Modules Executed   │ Core, STIG, NIST, CIS, NSA, CISA, MS                   │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+#### 3. Executive Summary Dashboard
+
+**Visual Status Cards:**
+```
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│     550      │  │     487      │  │      34      │  │      18      │
+│ Total Checks │  │    Passed    │  │    Failed    │  │   Warnings   │
+└──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
+
+┌──────────────┐  ┌──────────────┐
+│      9       │  │      2       │
+│     Info     │  │    Errors    │
+└──────────────┘  └──────────────┘
 ```
 
 **Color Coding:**
-- 🟢 **Green** (Pass) - Check passed, compliant
-- 🔴 **Red** (Fail) - Check failed, needs remediation
-- 🟡 **Yellow** (Warning) - Potential issue or deviation
-- 🔵 **Blue** (Info) - Informational only
-- 🟣 **Purple** (Error) - Check could not complete
+- **Blue** - Total Checks
+- **Green** - Passed (success)
+- **Red** - Failed (critical)
+- **Yellow/Orange** - Warnings
+- **Cyan** - Informational
+- **Purple** - Errors
 
-#### 3. Details Sections (Expandable)
+#### 4. Global Export Options (New)
 
-Click any row to expand details:
-
+Located below the summary dashboard:
 ```
-┌─────────────────────────────────────────────────┐
-│ STIG - V-220718 (CAT II)                       │
-│ Minimum password length: 14 characters          │
-├─────────────────────────────────────────────────┤
-│ Details:                                        │
-│ STIG CAT II: Passwords must be at least 14     │
-│ characters to resist brute force attacks.       │
-│                                                 │
-│ Remediation:                                    │
-│ net accounts /minpwlen:14                       │
-│                                                 │
-│ Timestamp: 2024-12-25 14:30:25                 │
-└─────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────┐
+│              Global Export Options                             │
+│  [Export All]  [Export Selected]                               │
+└────────────────────────────────────────────────────────────────┘
 ```
 
-### Using the HTML Report
+**Export All** - Exports all findings across all modules
+**Export Selected** - Exports only checked rows from all modules
 
-#### Filtering by Status
+#### 5. Module Results Sections
 
-The HTML report includes interactive filtering (if implemented):
-```javascript
-// Filter to show only failures
-Click "Fail" filter button
+Each module section includes:
 
-// Show only CAT I findings
-Search for "CAT I"
+**Module Header (Collapsible):**
+```
+┌────────────────────────────────────────────────────────────────┐
+│ MODULE: STIG                    Pass: 78 | Fail: 8 | Warning: 4 | Info: 2   ▼│
+└────────────────────────────────────────────────────────────────┘
+```
+- Click header to collapse/expand section
+- Arrow indicator (▼/▶) shows current state
 
-// Show specific module
-Scroll to module section
+**Results Table:**
+```
+┌───┬────────┬─────────────────────────┬──────────────────────────────────┐
+│ ☑ │ Status │ Category                │ Finding                          │
+├───┼────────┼─────────────────────────┼──────────────────────────────────┤
+│ ☐ │ FAIL   │ STIG - V-220929 (CAT I) │ Guest account is ENABLED         │
+│ ☐ │ PASS   │ STIG - V-220718 (CAT II)│ Minimum password length: 14 chars│
+│ ☐ │ WARN   │ STIG - V-220930 (CAT II)│ Administrator account not renamed│
+└───┴────────┴─────────────────────────┴──────────────────────────────────┘
+
+Filter boxes under each column header:
+┌───┬────────┬─────────────────────────┬──────────────────────────────────┐
+│   │[Filter]│[Filter]                 │[Filter]                          │
+└───┴────────┴─────────────────────────┴──────────────────────────────────┘
 ```
 
-#### Searching
-
-Use browser's built-in search (Ctrl+F / Cmd+F):
-- Search for "Fail" to find all failures
-- Search for "CAT I" for critical STIG findings
-- Search for specific V-IDs: "V-220929"
-- Search for technology: "BitLocker", "Firewall", "UAC"
-
-#### Printing/Exporting
-
-**Print to PDF:**
+**Expandable Details:**
+Click any row to expand inline details:
 ```
-File → Print → Save as PDF
-or
-Ctrl+P → Destination: Save as PDF
+┌────────────────────────────────────────────────────────────────────────┐
+│ STIG - V-220929 (CAT I)                                                  │
+│ Guest account is ENABLED                                                 │
+├────────────────────────────────────────────────────────────────────────┤
+│ Details:                                                                 │
+│ STIG CAT I: Guest account must be disabled to prevent anonymous access. │
+│ This is a critical security control.                                    │
+│                                                                          │
+│ REMEDIATION:                                                             │
+│ Disable-LocalUser -Name Guest                                           │
+│                                                                          │
+│ Timestamp: 2024-12-25 14:30:25                                          │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Copy specific sections:**
-- Select text in browser
-- Right-click → Copy
-- Paste into Word, email, ticket, etc.
+**Module Export Buttons:**
+Each module section has its own export options:
+- **[Export Module]** - Export all findings from this module
+- **[Export Selected from Module]** - Export checked rows from this module
 
-#### Sharing
+### Interactive Features Guide
 
-**Email:**
-- Attach HTML file to email
-- Recipient can open directly in browser
-- No external dependencies needed
+#### Dark Mode
 
-**Teams/Slack:**
-- Upload HTML file
-- Others can download and view
-- Or copy/paste relevant sections
+**Activation:**
+1. Click "Toggle Dark Mode" button (top-right)
+2. Page theme switches instantly
+3. Preference saved automatically
 
-### HTML Report Tips
+**Benefits:**
+- Easier on eyes during long review sessions
+- Reduces eye strain
+- Professional appearance for presentations
+
+#### Column Filtering
+
+**Real-Time Search:**
+1. Type in filter box under any column header
+2. Results filter instantly as you type
+3. Case-insensitive matching
+4. Multiple filters work together (AND logic)
+
+**Example Use Cases:**
+```
+Status filter: "fail" → Shows only failures
+Category filter: "CAT I" → Shows only Category I findings
+Finding filter: "password" → Shows all password-related findings
+```
+
+#### Sorting
+
+**How to Sort:**
+1. Click any column header
+2. First click: Ascending sort
+3. Second click: Descending sort
+4. Visual arrow indicator (↑/↓) shows sort direction
+
+**Recommended Sorting:**
+- Sort by Status to group Pass/Fail/Warning
+- Sort by Category to group by compliance framework
+- Sort by Finding to alphabetically organize results
+
+#### Row Selection
+
+**Selecting Rows:**
+- ☐ Click checkbox to select individual row
+- ☑ Click "Select All" checkbox in header to select all visible rows
+- Works with filters (selects only filtered results)
+
+**Use Cases:**
+1. Select specific findings to remediate
+2. Export subset of results
+3. Create targeted reports for specific teams
+
+#### Export Modal (New Feature)
+
+**Workflow:**
+1. Click any Export button (Global or Module-level)
+2. Modal dialog appears with format options
+3. Click desired format
+4. File downloads automatically
+
+**Available Export Formats:**
+
+| Format | Description | Best For |
+|--------|-------------|----------|
+| **CSV** | Comma-delimited spreadsheet | Excel analysis, pivot tables |
+| **Excel** | Formatted HTML table (`.xls`) | Presentations, formatted reports |
+| **JSON** | Machine-readable data | Remediation files, automation |
+| **XML** | Standards-compliant structure | SIEM ingestion, compliance systems |
+| **TXT** | Fixed-width plain text | Documentation, email, tickets |
+
+### Export Workflows
+
+#### Workflow 1: Export All Failures
+
+**Steps:**
+1. Open HTML report
+2. Click "Status" column header to sort
+3. Use Status filter box, type: "fail"
+4. Click "Export All" button
+5. Select "Excel" format
+6. Send to management
+
+**Result:** Formatted Excel report with only failed checks
+
+#### Workflow 2: Create Remediation Plan
+
+**Steps:**
+1. Open HTML report
+2. Review findings carefully
+3. Check boxes next to issues you want to fix
+4. Click "Export Selected" button
+5. Select "JSON" format
+6. Save as `remediation-plan.json`
+
+**Use Remediation File:**
+```powershell
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "remediation-plan.json"
+```
+
+**Result:** Only selected issues are remediated
+
+#### Workflow 3: Module-Specific Report
+
+**Steps:**
+1. Navigate to STIG module section
+2. Click "Export Module" button
+3. Select "TXT" format
+4. Include in compliance documentation
+
+**Result:** Clean text report of all STIG findings
+
+#### Workflow 4: Selected Issues from Module
+
+**Steps:**
+1. Filter STIG module to show "CAT I" findings
+2. Select all filtered results (checkboxes)
+3. Click "Export Selected from Module"
+4. Select "CSV"
+5. Import to project tracking tool
+
+**Result:** CSV of only critical STIG findings
+
+### HTML Report Tips and Tricks
+
+#### Browser Compatibility
+
+✅ **Fully Supported:**
+- Google Chrome (v90+)
+- Microsoft Edge (v90+)
+- Mozilla Firefox (v88+)
+- Safari (v14+)
+
+⚠️ **Limited Support:**
+- Internet Explorer (not recommended, lacks modern features)
+- Older browsers (may lack dark mode, export features)
+
+#### Keyboard Shortcuts
+```
+Ctrl+F (Cmd+F on Mac) - Browser's find function
+Ctrl+P (Cmd+P on Mac) - Print dialog (save to PDF)
+Ctrl+S (Cmd+S on Mac) - Save HTML file
+Ctrl+Click - Open link in new tab (if external links present)
+```
+
+#### Advanced Searching
+
+**Browser Find (Ctrl+F) Use Cases:**
+```
+Search: "CAT I"      → Find all Category I STIG findings
+Search: "Fail"       → Jump through all failures
+Search: "BitLocker"  → Find encryption-related findings
+Search: "V-220929"   → Find specific STIG V-ID
+Search: "password"   → Find all password-related checks
+```
+
+#### Printing to PDF
+
+**High-Quality PDF Export:**
+```
+1. Open HTML report
+2. Press Ctrl+P (Cmd+P on Mac)
+3. Destination: "Save as PDF"
+4. Settings:
+   - Layout: Portrait
+   - Margins: Default
+   - Scale: 100%
+   - Background graphics: On (for colors)
+5. Click "Save"
+```
+
+**Result:** Professional PDF with full formatting, colors, and tables
+
+#### Sharing Reports
+
+**Best Practices:**
 
 ✅ **Do:**
-- Open in modern browser (Chrome, Edge, Firefox)
-- Use Ctrl+F to search within report
-- Print to PDF for archival
-- Share file directly (self-contained)
+- Share complete HTML file (self-contained)
+- Use secure file transfer methods
+- Add date/context in email subject
+- Include summary of key findings
+- Encrypt if sending externally
 
 ❌ **Don't:**
-- Edit HTML manually (regenerate instead)
-- Open from untrusted sources (security risk)
-- Rely solely on HTML for automation
-- Expect real-time updates (point-in-time snapshot)
+- Email to untrusted recipients
+- Post to public file shares
+- Modify HTML manually (regenerate instead)
+- Share without management approval
+- Include in public repositories
+
+**Secure Sharing Example:**
+```powershell
+# Compress report with password
+Compress-Archive -Path "Security-Audit-Report-*.html" -DestinationPath "Audit-Report.zip"
+# Use 7-Zip or similar to add password protection
+
+# Send via secure email
+Send-MailMessage `
+    -To "security-team@company.com" `
+    -From "auditor@company.com" `
+    -Subject "Security Audit - $env:COMPUTERNAME - $(Get-Date -Format 'yyyy-MM-dd')" `
+    -Body "Please find attached security audit report. Password will be sent separately." `
+    -Attachments "Audit-Report.zip" `
+    -Priority High
+```
+
+### Accessibility Features
+
+**Screen Reader Support:**
+- Semantic HTML structure
+- ARIA labels on interactive elements
+- Keyboard navigation support
+- High contrast in dark mode
+
+**Keyboard Navigation:**
+- Tab through interactive elements
+- Enter to activate buttons
+- Space to toggle checkboxes
+- Arrow keys in filter boxes
 
 ---
 
@@ -211,41 +426,25 @@ Ctrl+P → Destination: Save as PDF
 
 ### Overview
 
-The JSON report contains **structured, machine-readable data** designed for automation, integration, and programmatic analysis.
+The JSON report contains **structured, machine-readable data** designed for automation, integration, and programmatic analysis. It can also be used as a remediation file with the `-RemediationFile` parameter.
 
-### JSON Structure
-
+### JSON Structure (v5.3)
 ```json
 {
-  "AuditMetadata": {
-    "ScriptVersion": "5.0",
-    "AuditDate": "2024-12-25T14:30:22",
-    "Hostname": "WORKSTATION01",
-    "ExecutionTime": "00:02:34"
-  },
-  "SystemInfo": {
+  "ExecutionInfo": {
     "ComputerName": "WORKSTATION01",
-    "Domain": "CORP.LOCAL",
-    "WindowsVersion": "Windows 11 Pro",
-    "BuildNumber": "22631",
-    "LastBootTime": "2024-12-20T08:15:32",
-    "TimeZone": "Eastern Standard Time"
+    "OSVersion": "Microsoft Windows 11 Pro",
+    "ScanDate": "2024-12-30 14:30:22",
+    "Duration": "00:05:34",
+    "ModulesRun": ["Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS"],
+    "TotalChecks": 550,
+    "PassCount": 487,
+    "FailCount": 34,
+    "WarningCount": 18,
+    "InfoCount": 9,
+    "ErrorCount": 2
   },
-  "Modules": [
-    {
-      "Name": "STIG",
-      "ExecutionTime": "00:00:45",
-      "TotalChecks": 92,
-      "Summary": {
-        "Pass": 78,
-        "Fail": 8,
-        "Warning": 4,
-        "Info": 2,
-        "Error": 0
-      }
-    }
-  ],
-  "AllResults": [
+  "Results": [
     {
       "Module": "STIG",
       "Category": "STIG - V-220929 (CAT I)",
@@ -253,164 +452,426 @@ The JSON report contains **structured, machine-readable data** designed for auto
       "Message": "Guest account is ENABLED",
       "Details": "STIG CAT I: Guest account must be disabled to prevent anonymous access",
       "Remediation": "Disable-LocalUser -Name Guest",
-      "Timestamp": "2024-12-25T14:30:25"
+      "Timestamp": "2024-12-30 14:30:25"
+    },
+    {
+      "Module": "STIG",
+      "Category": "STIG - V-220718 (CAT II)",
+      "Status": "Pass",
+      "Message": "Minimum password length: 14 characters",
+      "Details": "STIG: Passwords must be at least 14 characters to resist brute force",
+      "Remediation": "",
+      "Timestamp": "2024-12-30 14:30:25"
     }
-  ],
-  "Summary": {
-    "TotalChecks": 550,
-    "PassedChecks": 487,
-    "FailedChecks": 34,
-    "Warnings": 18,
-    "Informational": 9,
-    "Errors": 2,
-    "CompliancePercentage": 88.5
-  }
+  ]
 }
+```
+
+### Remediation File Format (Exported from HTML)
+
+When you export selected issues from the HTML report, the JSON structure is optimized for use with `-RemediationFile`:
+```json
+{
+  "exportDate": "2024-12-30T14:30:22Z",
+  "modules": [
+    {
+      "moduleName": "STIG",
+      "results": [
+        {
+          "Status": "Fail",
+          "Category": "STIG - V-220929 (CAT I)",
+          "Finding": "Guest account is ENABLED"
+        },
+        {
+          "Status": "Fail",
+          "Category": "STIG - V-220968 (CAT II)",
+          "Finding": "SMBv1 protocol is ENABLED"
+        }
+      ]
+    },
+    {
+      "moduleName": "CIS",
+      "results": [
+        {
+          "Status": "Fail",
+          "Category": "CIS - Account Policy",
+          "Finding": "Minimum password length is 8 characters"
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Usage:**
+```powershell
+# Export selected issues from HTML report to JSON
+# Then use for targeted remediation:
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "selected-issues.json"
 ```
 
 ### Reading JSON in PowerShell
 
+#### Basic Analysis
 ```powershell
 # Load JSON file
-$report = Get-Content ".\Reports\SecurityAudit_Report_*.json" | ConvertFrom-Json
+$report = Get-Content ".\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
 
-# Access properties
-$report.Summary.TotalChecks
-$report.Summary.FailedChecks
+# Access execution information
+$report.ExecutionInfo.ComputerName
+$report.ExecutionInfo.TotalChecks
+$report.ExecutionInfo.FailCount
 
-# Get all failures
-$failures = $report.AllResults | Where-Object { $_.Status -eq "Fail" }
-$failures | Format-Table Module, Category, Message
+# Get all results
+$report.Results
 
+# Filter by status
+$failures = $report.Results | Where-Object { $_.Status -eq "Fail" }
+$warnings = $report.Results | Where-Object { $_.Status -eq "Warning" }
+
+# Display failures
+$failures | Format-Table Module, Category, Message -AutoSize
+```
+
+#### Advanced Filtering
+```powershell
 # Get CAT I STIG findings
-$catI = $report.AllResults | Where-Object { $_.Category -like "*CAT I*" }
+$catI = $report.Results | Where-Object { $_.Category -like "*CAT I*" }
+
+# Get all password-related findings
+$passwordIssues = $report.Results | Where-Object { 
+    $_.Message -like "*password*" -or $_.Category -like "*password*"
+}
 
 # Filter by module
-$stigResults = $report.AllResults | Where-Object { $_.Module -eq "STIG" }
+$stigResults = $report.Results | Where-Object { $_.Module -eq "STIG" }
+$cisResults = $report.Results | Where-Object { $_.Module -eq "CIS" }
 
-# Count by status
-$report.AllResults | Group-Object Status | Format-Table Count, Name
+# Get findings with remediation available
+$remediable = $report.Results | Where-Object { 
+    $_.Status -eq "Fail" -and $_.Remediation -ne ""
+}
 
-# Export specific findings
-$failures | Select-Object Module, Message, Remediation | Export-Csv "Failures.csv"
+# Count findings by module and status
+$report.Results | 
+    Group-Object Module, Status | 
+    Select-Object Count, Name | 
+    Sort-Object Name
+```
+
+#### Statistical Analysis
+```powershell
+# Calculate compliance rate
+$totalChecks = $report.ExecutionInfo.TotalChecks
+$passCount = $report.ExecutionInfo.PassCount
+$complianceRate = [math]::Round(($passCount / $totalChecks) * 100, 2)
+
+Write-Host "Compliance Rate: $complianceRate%"
+
+# Status distribution
+$statusCounts = $report.Results | Group-Object Status
+foreach ($status in $statusCounts) {
+    $percentage = [math]::Round(($status.Count / $totalChecks) * 100, 1)
+    Write-Host "$($status.Name): $($status.Count) ($percentage%)"
+}
+
+# Module performance
+$moduleStats = $report.Results | Group-Object Module | ForEach-Object {
+    $moduleName = $_.Name
+    $total = $_.Count
+    $pass = ($_.Group | Where-Object Status -eq "Pass").Count
+    $fail = ($_.Group | Where-Object Status -eq "Fail").Count
+    $compliance = [math]::Round(($pass / $total) * 100, 1)
+    
+    [PSCustomObject]@{
+        Module = $moduleName
+        Total = $total
+        Pass = $pass
+        Fail = $fail
+        Compliance = "$compliance%"
+    }
+}
+$moduleStats | Format-Table -AutoSize
+```
+
+#### Export and Transform
+```powershell
+# Export failures to CSV for tracking
+$failures | 
+    Select-Object Module, Category, Message, Remediation |
+    Export-Csv "Failures-ToRemediate.csv" -NoTypeInformation
+
+# Create remediation checklist
+$failures | ForEach-Object {
+    [PSCustomObject]@{
+        Priority = if ($_.Category -like "*CAT I*") { "HIGH" } 
+                   elseif ($_.Category -like "*CAT II*") { "MEDIUM" } 
+                   else { "LOW" }
+        Module = $_.Module
+        Issue = $_.Message
+        Remediation = $_.Remediation
+        AssignedTo = ""
+        Status = "Open"
+        DueDate = (Get-Date).AddDays(7).ToString("yyyy-MM-dd")
+    }
+} | Export-Csv "Remediation-Checklist.csv" -NoTypeInformation
+
+# Generate executive summary
+$summary = @"
+Security Audit Summary - $($report.ExecutionInfo.ComputerName)
+Date: $($report.ExecutionInfo.ScanDate)
+
+Overall Compliance: $complianceRate%
+
+Critical Issues (Fail): $($report.ExecutionInfo.FailCount)
+Warnings: $($report.ExecutionInfo.WarningCount)
+
+Top Issues:
+$($failures | Select-Object -First 5 | ForEach-Object { "- $($_.Message)" } | Out-String)
+
+Full report: Security-Audit-Report-$(Get-Date -Format 'yyyyMMdd-HHmmss').html
+"@
+
+$summary | Out-File "Executive-Summary.txt"
 ```
 
 ### JSON in Python
-
 ```python
 import json
+from datetime import datetime
 
 # Load JSON
-with open('SecurityAudit_Report_20241225_143022.json', 'r') as f:
+with open('Security-Audit-Report-20241230-143022.json', 'r') as f:
     report = json.load(f)
 
 # Access data
-print(f"Total Checks: {report['Summary']['TotalChecks']}")
-print(f"Failed: {report['Summary']['FailedChecks']}")
+exec_info = report['ExecutionInfo']
+print(f"Computer: {exec_info['ComputerName']}")
+print(f"Total Checks: {exec_info['TotalChecks']}")
+print(f"Failures: {exec_info['FailCount']}")
+print(f"Compliance: {(exec_info['PassCount']/exec_info['TotalChecks']*100):.1f}%")
 
 # Filter failures
-failures = [r for r in report['AllResults'] if r['Status'] == 'Fail']
+failures = [r for r in report['Results'] if r['Status'] == 'Fail']
+print(f"\nFailures ({len(failures)}):")
 for fail in failures:
-    print(f"{fail['Category']}: {fail['Message']}")
+    print(f"  [{fail['Module']}] {fail['Message']}")
 
 # Group by module
 from collections import defaultdict
-by_module = defaultdict(list)
-for result in report['AllResults']:
-    by_module[result['Module']].append(result)
+by_module = defaultdict(lambda: {'total': 0, 'pass': 0, 'fail': 0})
+
+for result in report['Results']:
+    module = result['Module']
+    by_module[module]['total'] += 1
+    if result['Status'] == 'Pass':
+        by_module[module]['pass'] += 1
+    elif result['Status'] == 'Fail':
+        by_module[module]['fail'] += 1
+
+print("\nModule Summary:")
+for module, stats in by_module.items():
+    compliance = (stats['pass'] / stats['total'] * 100)
+    print(f"  {module}: {compliance:.1f}% ({stats['pass']}/{stats['total']})")
+
+# Create remediation list
+remediation_list = [
+    {
+        'priority': 'HIGH' if 'CAT I' in r['Category'] else 'MEDIUM',
+        'module': r['Module'],
+        'issue': r['Message'],
+        'remediation': r['Remediation']
+    }
+    for r in failures if r['Remediation']
+]
+
+# Export to JSON
+with open('remediation-plan.json', 'w') as f:
+    json.dump(remediation_list, f, indent=2)
 ```
 
-### JSON Schema (TypeScript/JavaScript)
+### JSON in JavaScript/Node.js
+```javascript
+const fs = require('fs');
 
-```typescript
-interface AuditReport {
-  AuditMetadata: {
-    ScriptVersion: string;
-    AuditDate: string;
-    Hostname: string;
-    ExecutionTime: string;
-  };
-  SystemInfo: {
-    ComputerName: string;
-    Domain: string;
-    WindowsVersion: string;
-    BuildNumber: string;
-    LastBootTime: string;
-    TimeZone: string;
-  };
-  Modules: Module[];
-  AllResults: Result[];
-  Summary: {
-    TotalChecks: number;
-    PassedChecks: number;
-    FailedChecks: number;
-    Warnings: number;
-    Informational: number;
-    Errors: number;
-    CompliancePercentage: number;
-  };
-}
+// Load JSON
+const report = JSON.parse(
+  fs.readFileSync('Security-Audit-Report-20241230-143022.json', 'utf8')
+);
 
-interface Result {
-  Module: string;
-  Category: string;
-  Status: "Pass" | "Fail" | "Warning" | "Info" | "Error";
-  Message: string;
-  Details: string;
-  Remediation: string;
-  Timestamp: string;
-}
+// Access data
+const { ExecutionInfo, Results } = report;
+console.log(`Computer: ${ExecutionInfo.ComputerName}`);
+console.log(`Total Checks: ${ExecutionInfo.TotalChecks}`);
+console.log(`Failures: ${ExecutionInfo.FailCount}`);
+
+// Calculate compliance
+const compliance = ((ExecutionInfo.PassCount / ExecutionInfo.TotalChecks) * 100).toFixed(1);
+console.log(`Compliance: ${compliance}%`);
+
+// Filter and group
+const failures = Results.filter(r => r.Status === 'Fail');
+const byModule = Results.reduce((acc, r) => {
+  if (!acc[r.Module]) {
+    acc[r.Module] = { total: 0, pass: 0, fail: 0 };
+  }
+  acc[r.Module].total++;
+  if (r.Status === 'Pass') acc[r.Module].pass++;
+  if (r.Status === 'Fail') acc[r.Module].fail++;
+  return acc;
+}, {});
+
+console.log('\nModule Summary:');
+Object.entries(byModule).forEach(([module, stats]) => {
+  const moduleCompliance = ((stats.pass / stats.total) * 100).toFixed(1);
+  console.log(`  ${module}: ${moduleCompliance}% (${stats.pass}/${stats.total})`);
+});
+
+// Create issue tickets
+const tickets = failures.map(f => ({
+  title: f.Message,
+  description: f.Details,
+  priority: f.Category.includes('CAT I') ? 'Critical' : 'High',
+  category: f.Category,
+  remediation: f.Remediation,
+  module: f.Module
+}));
+
+// Export
+fs.writeFileSync('tickets.json', JSON.stringify(tickets, null, 2));
 ```
 
 ### JSON Use Cases
 
-**1. SIEM Integration (Splunk)**
+#### 1. SIEM Integration (Splunk)
 ```bash
 # Index JSON files
-/opt/splunk/bin/splunk add oneshot /path/to/reports/*.json -sourcetype windows:security:audit
+/opt/splunk/bin/splunk add oneshot /path/to/reports/*.json \
+  -sourcetype windows:security:audit \
+  -index security
 ```
 
-**2. Ticketing System (ServiceNow)**
+**Splunk Search Queries:**
+```spl
+# Find all failures
+sourcetype="windows:security:audit" ExecutionInfo.FailCount>0
+| table ExecutionInfo.ComputerName, ExecutionInfo.FailCount
+
+# Track compliance over time
+sourcetype="windows:security:audit"
+| eval compliance=(ExecutionInfo.PassCount/ExecutionInfo.TotalChecks)*100
+| timechart avg(compliance) by ExecutionInfo.ComputerName
+
+# Alert on critical failures
+sourcetype="windows:security:audit" Results{}.Status="Fail" Results{}.Category="*CAT I*"
+| table ExecutionInfo.ComputerName, Results{}.Message
+```
+
+#### 2. Ticketing System (ServiceNow)
 ```javascript
 // Create incidents from failures
-const failures = report.AllResults.filter(r => r.Status === 'Fail');
+const report = require('./Security-Audit-Report-20241230.json');
+const failures = report.Results.filter(r => r.Status === 'Fail');
+
 failures.forEach(fail => {
+  const priority = fail.Category.includes('CAT I') ? '1' : 
+                   fail.Category.includes('CAT II') ? '2' : '3';
+  
   createIncident({
-    short_description: fail.Message,
+    short_description: `[${fail.Module}] ${fail.Message}`,
     description: fail.Details,
-    work_notes: fail.Remediation,
-    priority: getCategoryPriority(fail.Category)
+    work_notes: `Remediation: ${fail.Remediation}`,
+    priority: priority,
+    category: 'Security',
+    subcategory: fail.Module,
+    assigned_to: 'security-team',
+    configuration_item: report.ExecutionInfo.ComputerName
   });
 });
 ```
 
-**3. Dashboard/Metrics (Grafana)**
-```sql
--- Store in database for trending
-INSERT INTO audit_results (date, module, status, count)
-SELECT 
-  '2024-12-25',
-  Module,
-  Status,
-  COUNT(*)
-FROM json_extract(report_data)
-GROUP BY Module, Status;
+#### 3. Dashboard/Metrics (Grafana/InfluxDB)
+```python
+from influxdb import InfluxDBClient
+import json
+
+client = InfluxDBClient(host='localhost', port=8086, database='security_metrics')
+
+with open('Security-Audit-Report-20241230.json') as f:
+    report = json.load(f)
+
+# Write metrics to InfluxDB
+points = [{
+    "measurement": "security_audit",
+    "tags": {
+        "hostname": report['ExecutionInfo']['ComputerName'],
+        "os_version": report['ExecutionInfo']['OSVersion']
+    },
+    "time": report['ExecutionInfo']['ScanDate'],
+    "fields": {
+        "total_checks": report['ExecutionInfo']['TotalChecks'],
+        "pass_count": report['ExecutionInfo']['PassCount'],
+        "fail_count": report['ExecutionInfo']['FailCount'],
+        "warning_count": report['ExecutionInfo']['WarningCount'],
+        "compliance_rate": (report['ExecutionInfo']['PassCount'] / 
+                           report['ExecutionInfo']['TotalChecks'] * 100)
+    }
+}]
+
+# Add per-module metrics
+for module in set(r['Module'] for r in report['Results']):
+    module_results = [r for r in report['Results'] if r['Module'] == module]
+    pass_count = sum(1 for r in module_results if r['Status'] == 'Pass')
+    
+    points.append({
+        "measurement": "security_audit_module",
+        "tags": {
+            "hostname": report['ExecutionInfo']['ComputerName'],
+            "module": module
+        },
+        "time": report['ExecutionInfo']['ScanDate'],
+        "fields": {
+            "total": len(module_results),
+            "pass": pass_count,
+            "compliance": (pass_count / len(module_results) * 100)
+        }
+    })
+
+client.write_points(points)
 ```
 
-**4. Email Notifications**
+#### 4. Email Alerts
 ```powershell
-$report = Get-Content ".\Reports\*.json" | ConvertFrom-Json
-$failures = $report.AllResults | Where-Object { $_.Status -eq "Fail" }
+$report = Get-Content ".\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
+$failures = $report.Results | Where-Object { $_.Status -eq "Fail" }
 
-if ($failures.Count -gt 0) {
-    $body = "Security audit found $($failures.Count) failures:`n`n"
-    $failures | ForEach-Object {
-        $body += "$($_.Category): $($_.Message)`n"
-    }
-    
-    Send-MailMessage -To "security@company.com" `
-        -Subject "Security Audit Failures - $($report.SystemInfo.ComputerName)" `
-        -Body $body
+# Alert on critical failures
+$criticalFailures = $failures | Where-Object { $_.Category -like "*CAT I*" }
+
+if ($criticalFailures.Count -gt 0) {
+    $body = @"
+CRITICAL SECURITY ALERT
+=======================
+
+System: $($report.ExecutionInfo.ComputerName)
+Date: $($report.ExecutionInfo.ScanDate)
+
+Critical Failures ($($criticalFailures.Count)):
+
+$(foreach ($fail in $criticalFailures) {
+    "• [$($fail.Module)] $($fail.Message)`n  Remediation: $($fail.Remediation)`n"
+})
+
+Full Report: \\FileServer\Security\Audits\$($report.ExecutionInfo.ComputerName)\
+"@
+
+    Send-MailMessage `
+        -To "security-team@company.com", "manager@company.com" `
+        -From "security-audit@company.com" `
+        -Subject "🚨 CRITICAL: Security Failures on $($report.ExecutionInfo.ComputerName)" `
+        -Body $body `
+        -Priority High `
+        -SmtpServer "smtp.company.com"
 }
 ```
 
@@ -423,138 +884,529 @@ if ($failures.Count -gt 0) {
 The CSV report provides **tabular data** optimized for spreadsheet analysis, tracking remediation over time, and creating dashboards.
 
 ### CSV Structure
-
 ```csv
 Module,Category,Status,Message,Details,Remediation,Timestamp
-STIG,STIG - V-220929 (CAT I),Fail,Guest account is ENABLED,"STIG CAT I: Guest account must be disabled to prevent anonymous access",Disable-LocalUser -Name Guest,2024-12-25 14:30:25
-STIG,STIG - V-220718 (CAT II),Pass,Minimum password length: 14 characters,"STIG: Passwords must be at least 14 characters",,2024-12-25 14:30:25
+STIG,"STIG - V-220929 (CAT I)",Fail,Guest account is ENABLED,"STIG CAT I: Guest account must be disabled to prevent anonymous access",Disable-LocalUser -Name Guest,2024-12-30 14:30:25
+STIG,"STIG - V-220718 (CAT II)",Pass,Minimum password length: 14 characters,"STIG: Passwords must be at least 14 characters to resist brute force",,2024-12-30 14:30:25
+CIS,"CIS - Account Policy",Fail,Minimum password length is 8 characters,"CIS Benchmark: Set minimum password length to 14 or more characters",net accounts /minpwlen:14,2024-12-30 14:30:26
 ```
+
+**Field Descriptions:**
+- **Module** - Framework name (Core, STIG, NIST, CIS, NSA, CISA, MS)
+- **Category** - Specific control or requirement ID
+- **Status** - Result status (Pass, Fail, Warning, Info, Error)
+- **Message** - Brief description of the finding
+- **Details** - Extended information about the check
+- **Remediation** - PowerShell command or instructions to fix
+- **Timestamp** - When the check was performed
 
 ### Opening in Excel
 
-**Method 1: Double-click**
-- File opens directly in Excel
-- Auto-detects columns
+#### Method 1: Double-Click
+- Navigate to CSV file
+- Double-click to open in Excel
+- Columns auto-detected
 
-**Method 2: Import Data**
+#### Method 2: Import Data Wizard
 ```
 Excel → Data → From Text/CSV
 → Select file
 → Delimiter: Comma
-→ Text qualifier: "
-→ Load
+→ Text qualifier: " (double quote)
+→ Click "Load"
+```
+
+#### Method 3: Power Query
+```
+Excel → Data → Get Data → From File → From Text/CSV
+→ Select file
+→ Click "Transform Data" for advanced options
+→ Data Types detected automatically
+→ Click "Close & Load"
 ```
 
 ### Excel Analysis Examples
 
-#### 1. Filter by Status
+#### 1. Filter and Sort
 
+**Show Only Failures:**
 ```
-1. Select data range
+1. Select data range (Ctrl+A)
 2. Data → Filter
 3. Click Status column dropdown
-4. Select "Fail" only
+4. Uncheck all except "Fail"
+5. Click OK
 ```
 
-#### 2. Count by Module
-
+**Sort by Priority:**
 ```
-1. Insert → PivotTable
-2. Rows: Module
-3. Values: Count of Status
-4. Filters: Status (select specific)
+1. Add helper column: Priority
+2. Formula: =IF(ISNUMBER(SEARCH("CAT I",B2)),"Critical",IF(ISNUMBER(SEARCH("CAT II",B2)),"High","Medium"))
+3. Sort by Priority column (Critical → High → Medium)
 ```
 
-#### 3. Create Compliance Dashboard
+#### 2. PivotTable Analysis
 
+**Create Status Summary by Module:**
 ```
-1. Calculate pass rate: =COUNTIF(Status,"Pass")/COUNTA(Status)
-2. Create charts:
-   - Pie chart: Status distribution
-   - Bar chart: Failures by module
-   - Line chart: Trend over time (if multiple audits)
+1. Select data range
+2. Insert → PivotTable
+3. Drag "Module" to Rows
+4. Drag "Status" to Columns
+5. Drag "Status" to Values (Count)
+6. Result: Cross-tab showing Pass/Fail/Warning counts per module
 ```
 
-#### 4. Conditional Formatting
+**Compliance Percentage Calculation:**
+```
+1. In PivotTable
+2. Add Calculated Field: Compliance
+3. Formula: =Pass/(Pass+Fail+Warning)*100
+4. Format as percentage
+```
 
+#### 3. Conditional Formatting
+
+**Color-Code Status Column:**
 ```
 1. Select Status column
-2. Home → Conditional Formatting → Highlight Cell Rules
-3. Text that Contains "Fail" → Red fill
-4. Text that Contains "Pass" → Green fill
-5. Text that Contains "Warning" → Yellow fill
+2. Home → Conditional Formatting → New Rule
+3. Format cells that contain:
+   - "Fail" → Red background, white text
+   - "Pass" → Green background, white text
+   - "Warning" → Yellow background, black text
+   - "Info" → Blue background, white text
+4. Apply to range
 ```
+
+**Highlight Priority Issues:**
+```
+1. Select Category column
+2. Conditional Formatting → Highlight Cell Rules → Text that Contains
+3. Enter "CAT I" → Red fill with dark red text
+4. Repeat for "CAT II" → Orange fill
+```
+
+#### 4. Dashboard Creation
+
+**Compliance Dashboard Template:**
+```
+A1: Security Audit Dashboard
+A2: System: [=B2]
+A3: Date: [=B3]
+
+A5: Overall Statistics
+A6: Total Checks: [=COUNTA(Status column)]
+A7: Passed: [=COUNTIF(Status,"Pass")]
+A8: Failed: [=COUNTIF(Status,"Fail")]
+A9: Compliance Rate: [=A7/A6] (format as %)
+
+A11: [Pie Chart: Status Distribution]
+A20: [Bar Chart: Failures by Module]
+A30: [Line Chart: Trend over time (if multiple audits)]
+
+B5: Top 5 Critical Issues
+B6: [Table filtered to CAT I failures, top 5]
+```
+
+**Charts to Create:**
+1. **Pie Chart** - Status distribution (Pass/Fail/Warning/Info/Error)
+2. **Bar Chart** - Count of failures by module
+3. **Stacked Bar** - Pass/Fail/Warning per module
+4. **Line Chart** - Compliance trend over time (requires multiple audit files)
 
 ### Tracking Remediation Progress
 
-**Workflow:**
-1. Run initial audit → Save as `Baseline_YYYYMMDD.csv`
-2. Filter to show failures → Export to `Remediation_List.xlsx`
-3. Add columns: "Assigned To", "Due Date", "Status", "Completion Date"
-4. After remediation, run audit again → Save as `Post_Remediation_YYYYMMDD.csv`
-5. Compare baseline vs post-remediation
+#### Initial Setup
 
-**Comparison Formula:**
+**Step 1: Run Baseline Audit**
+```powershell
+.\Windows-Security-Audit.ps1 -OutputFormat CSV
+```
+
+**Step 2: Create Tracking Spreadsheet**
 ```excel
-=VLOOKUP(A2, Baseline!A:C, 3, FALSE)
-// Shows original status from baseline
+1. Open baseline CSV in Excel
+2. Filter to show only "Fail" status
+3. Copy filtered results to new sheet: "Remediation Tracking"
+4. Add columns:
+   - Column H: Assigned To
+   - Column I: Priority (High/Medium/Low)
+   - Column J: Due Date
+   - Column K: Status (Open/In Progress/Complete)
+   - Column L: Completion Date
+   - Column M: Notes
+5. Save as "Remediation-Tracker-2024-12.xlsx"
+```
+
+#### Tracking Workflow
+```
+Week 1: Assign issues
+  - Assign critical (CAT I) to security team
+  - Set due dates (7 days for critical, 30 for others)
+  - Status: Open
+
+Week 2: Begin remediation
+  - Update Status to "In Progress"
+  - Add notes on progress/blockers
+
+Week 3: Verify fixes
+  - Run new audit
+  - Compare results
+  - Mark items "Complete" with completion date
+
+Week 4: Management report
+  - Generate summary metrics
+  - Show improvement trend
+  - Identify remaining issues
+```
+
+#### Comparison Formula
+
+**Compare Current vs Baseline:**
+```excel
+// In current audit sheet, add column:
+=VLOOKUP(B2,Baseline!B:C,2,FALSE)
+// Returns status from baseline for same finding
+
+// Conditional format:
+// If previous = "Fail" AND current = "Pass" → Green (Fixed)
+// If previous = "Fail" AND current = "Fail" → Red (Not Fixed)
+```
+
+#### Progress Metrics
+```excel
+// Overall improvement
+Total Issues (Baseline): [=COUNTIF(Baseline!C:C,"Fail")]
+Resolved Issues: [=COUNTIF(Current!C:C,"Pass")-COUNTIF(Baseline!C:C,"Pass")]
+Remaining Issues: [=COUNTIF(Current!C:C,"Fail")]
+Resolution Rate: [=Resolved/Total*100]%
+
+// By module
+Module: STIG
+Baseline Failures: [=COUNTIFS(Baseline!A:A,"STIG",Baseline!C:C,"Fail")]
+Current Failures: [=COUNTIFS(Current!A:A,"STIG",Current!C:C,"Fail")]
+Improvement: [=Baseline-Current]
 ```
 
 ### CSV in PowerShell
-
 ```powershell
 # Import CSV
-$audit = Import-Csv ".\Reports\SecurityAudit_Report_*.csv"
+$audit = Import-Csv ".\Security-Audit-Report-*.csv"
 
-# Count by status
-$audit | Group-Object Status | Format-Table Count, Name
+# Basic statistics
+$total = $audit.Count
+$pass = ($audit | Where-Object Status -eq "Pass").Count
+$fail = ($audit | Where-Object Status -eq "Fail").Count
+$compliance = [math]::Round(($pass / $total) * 100, 1)
 
-# Get failures
+Write-Host "Compliance: $compliance% ($pass/$total)"
+
+# Group by module
+$byModule = $audit | Group-Object Module | ForEach-Object {
+    $moduleTotal = $_.Count
+    $modulePass = ($_.Group | Where-Object Status -eq "Pass").Count
+    $moduleCompliance = [math]::Round(($modulePass / $moduleTotal) * 100, 1)
+    
+    [PSCustomObject]@{
+        Module = $_.Name
+        Total = $moduleTotal
+        Pass = $modulePass
+        Fail = ($_.Group | Where-Object Status -eq "Fail").Count
+        Compliance = "$moduleCompliance%"
+    }
+}
+
+$byModule | Format-Table -AutoSize
+
+# Export failures for remediation
 $failures = $audit | Where-Object { $_.Status -eq "Fail" }
-
-# Export filtered results
-$failures | Export-Csv "Failures_Only.csv" -NoTypeInformation
+$failures | Select-Object Module, Category, Message, Remediation |
+    Export-Csv "Remediation-List.csv" -NoTypeInformation
 
 # Create summary report
-$summary = $audit | Group-Object Module | Select-Object Name, Count
-$summary | Export-Csv "Summary_by_Module.csv" -NoTypeInformation
+$summary = @"
+Security Audit Summary
+Date: $(Get-Date -Format 'yyyy-MM-dd')
+
+Overall: $compliance% compliant
+- Total: $total
+- Pass: $pass
+- Fail: $fail
+
+By Module:
+$($byModule | Format-Table -AutoSize | Out-String)
+"@
+
+$summary | Out-File "Summary-Report.txt"
 ```
 
 ### CSV Use Cases
 
-**1. Remediation Tracking Database**
+#### 1. SQL Database Import
 ```sql
--- Import to SQL database
+-- Create table
+CREATE TABLE audit_results (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    audit_date DATE,
+    hostname VARCHAR(50),
+    module VARCHAR(50),
+    category VARCHAR(100),
+    status VARCHAR(20),
+    message VARCHAR(500),
+    details TEXT,
+    remediation VARCHAR(500),
+    timestamp DATETIME
+);
+
+-- Bulk import CSV
 BULK INSERT audit_results
-FROM 'C:\Reports\SecurityAudit_Report_20241225.csv'
-WITH (FORMAT = 'CSV', FIRSTROW = 2);
+FROM 'C:\Audits\Security-Audit-Report-20241230.csv'
+WITH (
+    FORMAT = 'CSV',
+    FIRSTROW = 2,
+    FIELDTERMINATOR = ',',
+    ROWTERMINATOR = '\n'
+);
 
--- Track changes over time
-SELECT Module, Status, COUNT(*)
+-- Query compliance trend
+SELECT 
+    audit_date,
+    COUNT(*) as total_checks,
+    SUM(CASE WHEN status = 'Pass' THEN 1 ELSE 0 END) as passed,
+    SUM(CASE WHEN status = 'Fail' THEN 1 ELSE 0 END) as failed,
+    CAST(SUM(CASE WHEN status = 'Pass' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) as compliance_rate
 FROM audit_results
-WHERE AuditDate = '2024-12-25'
-GROUP BY Module, Status;
+GROUP BY audit_date
+ORDER BY audit_date;
 ```
 
-**2. PowerBI Dashboard**
+#### 2. PowerBI Dashboard
+
+**Setup:**
 ```
-1. PowerBI Desktop → Get Data → CSV
-2. Load CSV file
-3. Create visualizations:
-   - Card: Total Failures
-   - Donut: Status distribution
-   - Bar: Failures by module
-   - Table: Detailed findings
+1. Open PowerBI Desktop
+2. Get Data → CSV
+3. Select Security-Audit-Report-*.csv
+4. Transform Data:
+   - Set data types (Module=Text, Status=Text, etc.)
+   - Add calculated column: Priority
+     = IF([Category] CONTAINS "CAT I", "Critical", 
+          IF([Category] CONTAINS "CAT II", "High", "Medium"))
+5. Load data
+
+6. Create visualizations:
+   - Card: Total Checks, Pass Count, Fail Count, Compliance %
+   - Donut Chart: Status distribution
+   - Bar Chart: Failures by module
+   - Table: Top 10 critical failures
+   - Line Chart: Compliance trend (requires multiple imports over time)
 ```
 
-**3. Compliance Tracking**
-```excel
-// Track compliance trend
-Date       | Total | Pass | Fail | Compliance %
------------|-------|------|------|-------------
-2024-11-25 | 550   | 450  | 100  | 81.8%
-2024-12-25 | 550   | 487  | 63   | 88.5%
-2025-01-25 | 550   | 520  | 30   | 94.5%
+**DAX Measures:**
+```dax
+Compliance Rate = 
+    DIVIDE(
+        CALCULATE(COUNT('audit'[Status]), 'audit'[Status] = "Pass"),
+        COUNT('audit'[Status])
+    )
+
+Critical Failures = 
+    CALCULATE(
+        COUNT('audit'[Status]),
+        'audit'[Status] = "Fail",
+        'audit'[Priority] = "Critical"
+    )
+```
+
+#### 3. Compliance Tracking Database
+```powershell
+# Create tracking database
+$trackingData = Import-Csv ".\Security-Audit-Report-*.csv" | 
+    Where-Object { $_.Status -eq "Fail" } |
+    Select-Object @{N='AuditDate';E={Get-Date -Format 'yyyy-MM-dd'}},
+                  @{N='Hostname';E={$env:COMPUTERNAME}},
+                  Module,
+                  Category,
+                  Message,
+                  @{N='Priority';E={
+                      if ($_.Category -like "*CAT I*") { "Critical" }
+                      elseif ($_.Category -like "*CAT II*") { "High" }
+                      else { "Medium" }
+                  }},
+                  @{N='AssignedTo';E={''}},
+                  @{N='DueDate';E={(Get-Date).AddDays(7).ToString('yyyy-MM-dd')}},
+                  @{N='Status';E={'Open'}},
+                  @{N='CompletionDate';E={''}},
+                  @{N='Notes';E={''}}
+
+$trackingData | Export-Csv "Remediation-Tracking-$(Get-Date -Format 'yyyyMMdd').csv" -NoTypeInformation
+```
+
+---
+
+## XML Report
+
+### Overview
+
+The XML report provides **standards-compliant, hierarchical data** specifically optimized for SIEM ingestion, compliance management systems, and enterprise security tools.
+
+### XML Structure (New in v5.3)
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<security_audit>
+  <metadata>
+    <export_date>2024-12-30T14:30:22Z</export_date>
+    <computer_name>WORKSTATION01</computer_name>
+    <operating_system>Microsoft Windows 11 Pro</operating_system>
+    <scan_date>2024-12-30 14:30:22</scan_date>
+    <duration>00:05:34</duration>
+    <total_checks>550</total_checks>
+    <pass_count>487</pass_count>
+    <fail_count>34</fail_count>
+    <warning_count>18</warning_count>
+    <info_count>9</info_count>
+    <error_count>2</error_count>
+  </metadata>
+  <events>
+    <event>
+      <timestamp>2024-12-30T14:30:25Z</timestamp>
+      <module>STIG</module>
+      <status>Fail</status>
+      <category>STIG - V-220929 (CAT I)</category>
+      <message>Guest account is ENABLED</message>
+      <details>STIG CAT I: Guest account must be disabled to prevent anonymous access</details>
+      <remediation>Disable-LocalUser -Name Guest</remediation>
+    </event>
+    <event>
+      <timestamp>2024-12-30T14:30:25Z</timestamp>
+      <module>STIG</module>
+      <status>Pass</status>
+      <category>STIG - V-220718 (CAT II)</category>
+      <message>Minimum password length: 14 characters</message>
+      <details>STIG: Passwords must be at least 14 characters to resist brute force</details>
+      <remediation></remediation>
+    </event>
+  </events>
+</security_audit>
+```
+
+### XML Features
+
+**Benefits:**
+- ✅ Standards-compliant format
+- ✅ Hierarchical structure for complex data
+- ✅ Wide SIEM compatibility
+- ✅ XPath query support
+- ✅ Schema validation capable
+- ✅ Direct ingestion by security tools
+
+### Reading XML in PowerShell
+```powershell
+# Load XML
+[xml]$report = Get-Content ".\Security-Audit-Report-*.xml"
+
+# Access metadata
+$report.security_audit.metadata.computer_name
+$report.security_audit.metadata.total_checks
+$report.security_audit.metadata.fail_count
+
+# Get all events
+$events = $report.security_audit.events.event
+
+# Filter failures
+$failures = $events | Where-Object { $_.status -eq "Fail" }
+
+# Display failures
+$failures | ForEach-Object {
+    Write-Host "[$($_.module)] $($_.message)" -ForegroundColor Red
+    Write-Host "  Remediation: $($_.remediation)" -ForegroundColor Yellow
+}
+
+# Count by status
+$events | Group-Object status | Format-Table Count, Name -AutoSize
+
+# Get critical findings
+$critical = $events | Where-Object { 
+    $_.status -eq "Fail" -and $_.category -like "*CAT I*" 
+}
+
+Write-Host "`nCritical Failures: $($critical.Count)" -ForegroundColor Red
+$critical | ForEach-Object {
+    Write-Host "- $($_.message)" -ForegroundColor Red
+}
+```
+
+### XML Parsing in Python
+```python
+import xml.etree.ElementTree as ET
+
+# Parse XML
+tree = ET.parse('Security-Audit-Report-20241230-143022.xml')
+root = tree.getroot()
+
+# Access metadata
+metadata = root.find('metadata')
+computer = metadata.find('computer_name').text
+total = int(metadata.find('total_checks').text)
+failed = int(metadata.find('fail_count').text)
+compliance = ((total - failed) / total * 100)
+
+print(f"Computer: {computer}")
+print(f"Total Checks: {total}")
+print(f"Failed: {failed}")
+print(f"Compliance: {compliance:.1f}%")
+
+# Parse events
+events = root.find('events')
+failures = []
+
+for event in events.findall('event'):
+    if event.find('status').text == 'Fail':
+        failures.append({
+            'module': event.find('module').text,
+            'category': event.find('category').text,
+            'message': event.find('message').text,
+            'remediation': event.find('remediation').text
+        })
+
+print(f"\nFailures ({len(failures)}):")
+for fail in failures:
+    print(f"  [{fail['module']}] {fail['message']}")
+```
+
+### XML Use Cases
+
+#### 1. SIEM Integration (Splunk)
+```xml
+<!-- inputs.conf -->
+<monitor>
+  <path>C:\SecurityAudits\Reports\*.xml</path>
+  <sourcetype>windows:security:audit:xml</sourcetype>
+  <index>security</index>
+</monitor>
+```
+
+**Splunk Search Queries:**
+```spl
+sourcetype="windows:security:audit:xml"
+| xmlkv
+| table computer_name, fail_count, compliance_rate
+
+sourcetype="windows:security:audit:xml" status="Fail"
+| stats count by module, category
+```
+
+#### 2. ArcSight Integration
+```xml
+<!-- Import XML reports directly into ArcSight -->
+<!-- Configure XML FlexConnector to parse security_audit format -->
+```
+
+#### 3. QRadar Integration
+```bash
+# Configure log source to parse XML
+# Map fields: module → category, status → severity
 ```
 
 ---
@@ -568,9 +1420,9 @@ Real-time progress display during script execution with color-coded status indic
 ### Console Output Format
 
 ```
-[MAIN] Starting Windows Security Audit Script v5.0
-[MAIN] Output Directory: C:\SecurityAudit\Reports
-[MAIN] Running Modules: Core, STIG, NIST, CIS, NSA, CISA, MS
+[*] Starting Windows Security Audit Script v5.3
+[*] Output Directory: C:\SecurityAudit\Reports
+[*] Running Modules: Core, STIG, NIST, CIS, NSA, CISA, MS
 
 [Core] Starting Core security baseline checks...
 [Core] Checking User Accounts...
@@ -597,20 +1449,21 @@ Real-time progress display during script execution with color-coded status indic
 
 ...
 
-[MAIN] ========================================
-[MAIN] Audit Complete!
-[MAIN] ========================================
-[MAIN] Total Checks: 550
-[MAIN] Passed: 487 (88.5%)
-[MAIN] Failed: 34 (6.2%)
-[MAIN] Warnings: 18 (3.3%)
-[MAIN] Info: 9 (1.6%)
-[MAIN] Errors: 2 (0.4%)
-[MAIN] 
-[MAIN] Reports generated:
-[MAIN]   HTML: C:\SecurityAudit\Reports\SecurityAudit_Report_20241225_143022.html
-[MAIN]   JSON: C:\SecurityAudit\Reports\SecurityAudit_Report_20241225_143022.json
-[MAIN]   CSV:  C:\SecurityAudit\Reports\SecurityAudit_Report_20241225_143022.csv
+[*] ========================================
+[*] Audit Complete!
+[*] ========================================
+[*] Total Checks: 550
+[*] Passed: 487 (88.5%)
+[*] Failed: 34 (6.2%)
+[*] Warnings: 18 (3.3%)
+[*] Info: 9 (1.6%)
+[*] Errors: 2 (0.4%)
+[*] 
+[*] Reports generated:
+[*]   HTML: C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.html
+[*]   JSON: C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.json
+[*]   CSV:  C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.csv
+[*]   XML:  C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.xml
 ```
 
 ### Color Coding
@@ -622,33 +1475,25 @@ Real-time progress display during script execution with color-coded status indic
 - **Magenta** - Module completion summaries
 - **White** - Neutral information
 
-### Suppressing Console Output
+### Capturing Console Output
 
 ```powershell
-# Run silently
-.\Windows-Security-Audit-Script.ps1 -NoConsoleOutput
-
 # Redirect to file
-.\Windows-Security-Audit-Script.ps1 > audit_log.txt 2>&1
+.\Windows-Security-Audit.ps1 > audit_log.txt 2>&1
+
+# Save transcript
+Start-Transcript -Path "audit_transcript.txt"
+.\Windows-Security-Audit.ps1
+Stop-Transcript
 
 # Run in background job
 Start-Job -ScriptBlock { 
-    C:\SecurityAudit\Windows-Security-Audit-Script.ps1 
+    C:\SecurityAudit\Windows-Security-Audit.ps1 
 }
-```
-
-### Verbose Output
-
-```powershell
-# Detailed progress information
-.\Windows-Security-Audit-Script.ps1 -Verbose
-
-# Shows:
-# - Each check as it executes
-# - Registry paths accessed
-# - WMI queries executed
-# - Error details
-# - Timing information
+# Check job status
+Get-Job | Format-Table -AutoSize
+# Retrieve job output
+Receive-Job -Id 1
 ```
 
 ---
@@ -658,45 +1503,48 @@ Start-Job -ScriptBlock {
 ### Default Output Directory
 
 ```
-.\Reports\
+.\
 
-Full path example:
-C:\SecurityAudit\Reports\
+Current directory where script is executed
+
+Example:
+C:\SecurityAudit\Security-Audit-Report-20241230-143022.html
 ```
 
 ### Custom Output Directory
 
 ```powershell
 # Specify custom location
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\AuditReports"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\AuditReports\Report.html"
 
 # Network share
-.\Windows-Security-Audit-Script.ps1 -OutputPath "\\FileServer\Security\Audits"
+.\Windows-Security-Audit.ps1 -OutputPath "\\FileServer\Security\Audits\Report.html"
 
 # Timestamped folders
 $date = Get-Date -Format "yyyy-MM-dd"
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\$date"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Audits\$date\Report.html"
 
 # Per-computer folders
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Audits\$env:COMPUTERNAME"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Audits\$env:COMPUTERNAME\Report.html"
 ```
 
 ### Finding Reports
 
 ```powershell
-# List recent reports
-Get-ChildItem ".\Reports\SecurityAudit_Report_*.html" | 
+# List recent HTML reports
+Get-ChildItem ".\Security-Audit-Report-*.html" | 
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 5
 
 # Find today's reports
 $today = Get-Date -Format "yyyyMMdd"
-Get-ChildItem ".\Reports\SecurityAudit_Report_$today*.html"
+Get-ChildItem ".\Security-Audit-Report-$today*.html"
 
 # Find all reports
-Get-ChildItem ".\Reports\*.html"
-Get-ChildItem ".\Reports\*.json"
-Get-ChildItem ".\Reports\*.csv"
+Get-ChildItem ".\Security-Audit-Report-*.html"
+Get-ChildItem ".\Security-Audit-Report-*.json"
+Get-ChildItem ".\Security-Audit-Report-*.csv"
+Get-ChildItem ".\Security-Audit-Report-*.xml"
 ```
 
 ---
@@ -707,15 +1555,15 @@ Get-ChildItem ".\Reports\*.csv"
 
 ```powershell
 # Load and analyze JSON
-$report = Get-Content ".\Reports\*.json" | ConvertFrom-Json
+$report = Get-Content ".\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
 
 # Extract key metrics
 $metrics = @{
-    Hostname = $report.SystemInfo.ComputerName
-    TotalChecks = $report.Summary.TotalChecks
-    Failures = $report.Summary.FailedChecks
-    ComplianceRate = $report.Summary.CompliancePercentage
-    AuditDate = $report.AuditMetadata.AuditDate
+    Hostname = $report.ExecutionInfo.ComputerName
+    TotalChecks = $report.ExecutionInfo.TotalChecks
+    Failures = $report.ExecutionInfo.FailCount
+    ComplianceRate = [math]::Round(($report.ExecutionInfo.PassCount / $report.ExecutionInfo.TotalChecks * 100), 1)
+    AuditDate = $report.ExecutionInfo.ScanDate
 }
 
 # Store in database
@@ -735,15 +1583,15 @@ const app = express();
 
 // Endpoint to retrieve audit results
 app.get('/api/audit/:hostname', (req, res) => {
-  const reportPath = `./Reports/SecurityAudit_Report_*.json`;
+  const reportPath = `./Reports/Security-Audit-Report-*.json`;
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   
-  if (report.SystemInfo.ComputerName === req.params.hostname) {
+  if (report.ExecutionInfo.ComputerName === req.params.hostname) {
     res.json({
-      hostname: report.SystemInfo.ComputerName,
-      date: report.AuditMetadata.AuditDate,
-      compliance: report.Summary.CompliancePercentage,
-      failures: report.AllResults.filter(r => r.Status === 'Fail')
+      hostname: report.ExecutionInfo.ComputerName,
+      date: report.ExecutionInfo.ScanDate,
+      compliance: (report.ExecutionInfo.PassCount / report.ExecutionInfo.TotalChecks * 100).toFixed(1),
+      failures: report.Results.filter(r => r.Status === 'Fail')
     });
   } else {
     res.status(404).send('Report not found');
@@ -751,22 +1599,6 @@ app.get('/api/audit/:hostname', (req, res) => {
 });
 
 app.listen(3000);
-```
-
-### Splunk Integration
-
-```conf
-# inputs.conf
-[monitor://C:\SecurityAudit\Reports\*.json]
-sourcetype = windows:security:audit
-index = security
-
-# props.conf
-[windows:security:audit]
-SHOULD_LINEMERGE = false
-KV_MODE = json
-TIME_PREFIX = "AuditDate"\s*:\s*"
-TIME_FORMAT = %Y-%m-%dT%H:%M:%S
 ```
 
 ### Elasticsearch Ingestion
@@ -777,17 +1609,23 @@ import json
 
 es = Elasticsearch(['http://localhost:9200'])
 
-with open('SecurityAudit_Report_20241225.json') as f:
+with open('Security-Audit-Report-20241230.json') as f:
     report = json.load(f)
     
 # Index document
 es.index(
     index='security-audits',
     document={
-        'hostname': report['SystemInfo']['ComputerName'],
-        'audit_date': report['AuditMetadata']['AuditDate'],
-        'results': report['AllResults'],
-        'summary': report['Summary']
+        'hostname': report['ExecutionInfo']['ComputerName'],
+        'audit_date': report['ExecutionInfo']['ScanDate'],
+        'results': report['Results'],
+        'summary': {
+            'total': report['ExecutionInfo']['TotalChecks'],
+            'pass': report['ExecutionInfo']['PassCount'],
+            'fail': report['ExecutionInfo']['FailCount'],
+            'compliance': (report['ExecutionInfo']['PassCount'] / 
+                          report['ExecutionInfo']['TotalChecks'] * 100)
+        }
     }
 )
 ```
@@ -809,7 +1647,7 @@ es.index(
 
 ```powershell
 # Compress old reports (>90 days)
-$oldReports = Get-ChildItem ".\Reports\*" | 
+$oldReports = Get-ChildItem ".\Security-Audit-Report-*" | 
     Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-90) }
 
 $archiveName = "SecurityAudits_Archive_$(Get-Date -Format 'yyyyMM').zip"
@@ -824,10 +1662,11 @@ if (Test-Path ".\Archives\$archiveName") {
 ### Storage Requirements
 
 **Typical sizes per audit:**
-- HTML: 200-500 KB
+- HTML: 300-600 KB
 - JSON: 100-300 KB
 - CSV: 50-150 KB
-- Total: ~500 KB - 1 MB
+- XML: 150-400 KB
+- Total: ~600 KB - 1.6 MB
 
 **Annual storage (weekly audits):**
 - 52 weeks × ~1 MB = ~52 MB per system
@@ -866,24 +1705,26 @@ Reports/
 
 ```powershell
 # Automated weekly report generation and archival
-$scriptPath = "C:\SecurityAudit\Windows-Security-Audit-Script.ps1"
+$scriptPath = "C:\SecurityAudit\Windows-Security-Audit.ps1"
 $outputPath = "\\FileServer\Security\Audits\$env:COMPUTERNAME"
 
 # Run audit
-& $scriptPath -OutputPath $outputPath
+& $scriptPath -OutputPath "$outputPath\Report.html"
 
 # Copy to monthly snapshot if first week of month
 if ((Get-Date).Day -le 7) {
     $monthlyPath = "\\FileServer\Security\Monthly\$env:COMPUTERNAME"
-    Copy-Item "$outputPath\*.html" -Destination $monthlyPath
+    New-Item -ItemType Directory -Force -Path $monthlyPath | Out-Null
+    Copy-Item "$outputPath\Security-Audit-Report-*.html" -Destination $monthlyPath
 }
 
 # Email summary to security team
-$report = Get-Content "$outputPath\*.json" | ConvertFrom-Json
-if ($report.Summary.FailedChecks -gt 10) {
+$report = Get-Content "$outputPath\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
+if ($report.ExecutionInfo.FailCount -gt 10) {
     Send-MailMessage -To "security@company.com" `
         -Subject "Security Audit Alert - $env:COMPUTERNAME" `
-        -Body "Audit found $($report.Summary.FailedChecks) failures"
+        -Body "Audit found $($report.ExecutionInfo.FailCount) failures" `
+        -SmtpServer "smtp.company.com"
 }
 ```
 
