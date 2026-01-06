@@ -32,12 +32,12 @@ $PSVersionTable.PSVersion
 **Option A: Using Git (Recommended)**
 ```powershell
 # Clone the repository
-git clone https://github.com/Sandler73/Windows-Security-Audit-Script.git
-cd Windows-Security-Audit-Script
+git clone https://github.com/Sandler73/Windows-Security-Audit-Project.git
+cd Windows-Security-Audit-Project
 ```
 
 **Option B: Manual Download**
-1. Visit https://github.com/Sandler73/Windows-Security-Audit-Script
+1. Visit https://github.com/Sandler73/Windows-Security-Audit-Project
 2. Click **Code** → **Download ZIP**
 3. Extract to a folder (e.g., `C:\SecurityAudit`)
 4. Open PowerShell as Administrator
@@ -61,10 +61,10 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ### Step 3: Run Your First Audit
 ```powershell
 # Navigate to the script directory
-cd C:\Path\To\Windows-Security-Audit-Script
+cd C:\Path\To\Windows-Security-Audit-Project
 
 # Run the audit with all default settings
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 **What happens next:**
@@ -102,19 +102,19 @@ Security-Audit-Report-20241230-143022.html
 You can generate reports in different formats:
 ```powershell
 # HTML (default) - Interactive browser report
-.\Windows-Security-Audit-Script.ps1 -OutputFormat HTML
+.\Windows-Security-Audit-Project.ps1 -OutputFormat HTML
 
 # CSV - For Excel analysis
-.\Windows-Security-Audit-Script.ps1 -OutputFormat CSV
+.\Windows-Security-Audit-Project.ps1 -OutputFormat CSV
 
 # JSON - For automation and SIEM integration
-.\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+.\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
 
 # XML - For SIEM ingestion and structured data
-.\Windows-Security-Audit-Script.ps1 -OutputFormat XML
+.\Windows-Security-Audit-Project.ps1 -OutputFormat XML
 
 # Console only - No file output
-.\Windows-Security-Audit-Script.ps1 -OutputFormat Console
+.\Windows-Security-Audit-Project.ps1 -OutputFormat Console
 ```
 
 ### 📋 JSON Report
@@ -175,7 +175,7 @@ The script includes 7 security framework modules:
 ### Scenario 1: "I want to see what's wrong with my system"
 ```powershell
 # Run with all modules (default)
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 Look for **❌ Fail** items in the HTML report - these are security issues that need attention.
@@ -183,7 +183,7 @@ Look for **❌ Fail** items in the HTML report - these are security issues that 
 ### Scenario 2: "I only care about critical security issues"
 ```powershell
 # Run STIG module (includes CAT I critical findings)
-.\Windows-Security-Audit-Script.ps1 -Modules STIG
+.\Windows-Security-Audit-Project.ps1 -Modules STIG
 ```
 
 In the HTML report, filter for **"CAT I"** findings - these are the most critical.
@@ -191,7 +191,7 @@ In the HTML report, filter for **"CAT I"** findings - these are the most critica
 ### Scenario 3: "I need to assess NIST 800-53 compliance"
 ```powershell
 # Run NIST module only
-.\Windows-Security-Audit-Script.ps1 -Modules NIST
+.\Windows-Security-Audit-Project.ps1 -Modules NIST
 ```
 
 Results will show NIST control family mappings (AC, AU, IA, SC, CM, IR, etc.).
@@ -199,7 +199,7 @@ Results will show NIST control family mappings (AC, AU, IA, SC, CM, IR, etc.).
 ### Scenario 4: "I want to check multiple specific frameworks"
 ```powershell
 # Run multiple specific modules
-.\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST,CIS
+.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST,CIS
 ```
 
 Generates a combined report with findings from all specified modules.
@@ -207,7 +207,7 @@ Generates a combined report with findings from all specified modules.
 ### Scenario 5: "I need JSON output for automation"
 ```powershell
 # Generate JSON only
-.\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+.\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
 ```
 
 Perfect for automated scheduled tasks, CI/CD pipelines, or SIEM integration.
@@ -215,7 +215,7 @@ Perfect for automated scheduled tasks, CI/CD pipelines, or SIEM integration.
 ### Scenario 6: "I want to export to a specific location"
 ```powershell
 # Specify output file path
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Security-Audit.html"
+.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Security-Audit.html"
 ```
 
 Report will be saved to the specified path instead of the default location.
@@ -229,16 +229,16 @@ The script now includes powerful remediation capabilities:
 **Prompt for each issue:**
 ```powershell
 # Review and fix all remediable issues interactively
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues
 
 # Fix only failures
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
 
 # Fix only warnings
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Warning
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Warning
 
 # Fix multiple types
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
 ```
 
 You'll be prompted for each issue:
@@ -254,7 +254,7 @@ You'll be prompted for each issue:
 **Auto-fix with safety confirmations:**
 ```powershell
 # Automatically remediate all failures (requires double confirmation)
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -AutoRemediate
 ```
 
 Safety features:
@@ -269,13 +269,13 @@ Safety features:
 **Fix only specific issues:**
 ```powershell
 # 1. Run audit and review HTML report
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 
 # 2. In HTML report, select specific issues and click "Export Selected"
 #    (saves Selected-Security-Audit-Report.json)
 
 # 3. Run auto-remediation on selected issues only
-.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Security-Audit-Report.json"
+.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Security-Audit-Report.json"
 ```
 
 This workflow allows you to:
@@ -298,7 +298,7 @@ This workflow allows you to:
 
 ### 1. Run Initial Audit
 ```powershell
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 ### 2. Review Critical Findings
@@ -324,19 +324,19 @@ Disable-LocalUser -Name Guest
 **Option B: Interactive Remediation**
 ```powershell
 # Prompt for each issue
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
 ```
 
 **Option C: Targeted Auto-Remediation**
 ```powershell
 # Export selected issues from HTML report, then:
-.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Security-Audit-Report.json"
+.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Security-Audit-Report.json"
 ```
 
 ### 5. Re-Run Audit
 After fixing issues, run the audit again to verify:
 ```powershell
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 Compare the before/after reports to track progress!
@@ -347,7 +347,7 @@ Compare the before/after reports to track progress!
 ```powershell
 # Create a scheduled task to run weekly
 $action = New-ScheduledTaskAction -Execute "PowerShell.exe" `
-    -Argument "-ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit-Script.ps1"
+    -Argument "-ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit-Project.ps1"
 $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 2am
 $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName "Security Audit" -Action $action -Trigger $trigger -Principal $principal
@@ -373,7 +373,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ### "Module not found" error
 ```powershell
 # Ensure you're in the correct directory
-cd C:\Path\To\Windows-Security-Audit-Script
+cd C:\Path\To\Windows-Security-Audit-Project
 
 # Verify Modules folder exists
 Get-ChildItem .\Modules\
@@ -399,7 +399,7 @@ Start-Process "Security-Audit-Report-*.html"
 ### Want to see detailed progress?
 ```powershell
 # Run with verbose output
-.\Windows-Security-Audit-Script.ps1 -Verbose
+.\Windows-Security-Audit-Project.ps1 -Verbose
 ```
 
 ### Remediation failed for some issues
@@ -412,56 +412,56 @@ Start-Process "Security-Audit-Report-*.html"
 ```powershell
 # === Basic Usage ===
 # Run all modules (default)
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 
 # Run specific modules
-.\Windows-Security-Audit-Script.ps1 -Modules Core,STIG,NIST
-.\Windows-Security-Audit-Script.ps1 -Modules STIG
+.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG,NIST
+.\Windows-Security-Audit-Project.ps1 -Modules STIG
 
 # Run all modules explicitly
-.\Windows-Security-Audit-Script.ps1 -Modules All
+.\Windows-Security-Audit-Project.ps1 -Modules All
 
 # === Output Formats ===
 # Generate HTML (default)
-.\Windows-Security-Audit-Script.ps1 -OutputFormat HTML
+.\Windows-Security-Audit-Project.ps1 -OutputFormat HTML
 
 # Generate CSV for Excel
-.\Windows-Security-Audit-Script.ps1 -OutputFormat CSV
+.\Windows-Security-Audit-Project.ps1 -OutputFormat CSV
 
 # Generate JSON for automation
-.\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+.\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
 
 # Generate XML for SIEM
-.\Windows-Security-Audit-Script.ps1 -OutputFormat XML
+.\Windows-Security-Audit-Project.ps1 -OutputFormat XML
 
 # Console output only (no file)
-.\Windows-Security-Audit-Script.ps1 -OutputFormat Console
+.\Windows-Security-Audit-Project.ps1 -OutputFormat Console
 
 # Custom output path
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Audit.html"
+.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Audit.html"
 
 # === Remediation ===
 # Interactive - prompt for each issue
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Warning
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Warning
 
 # Automatic - fix all failures (requires confirmation)
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -AutoRemediate
 
 # Targeted - fix specific issues from JSON file
-.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
 
 # === Advanced Options ===
 # Verbose output
-.\Windows-Security-Audit-Script.ps1 -Verbose
+.\Windows-Security-Audit-Project.ps1 -Verbose
 
 # Debug mode
-.\Windows-Security-Audit-Script.ps1 -Debug
+.\Windows-Security-Audit-Project.ps1 -Debug
 
 # Get help
-Get-Help .\Windows-Security-Audit-Script.ps1 -Full
-Get-Help .\Windows-Security-Audit-Script.ps1 -Examples
+Get-Help .\Windows-Security-Audit-Project.ps1 -Full
+Get-Help .\Windows-Security-Audit-Project.ps1 -Examples
 ```
 
 ## Understanding Module Output
@@ -537,4 +537,4 @@ Each module displays statistics upon completion:
 
 **🎉 Congratulations!** You've completed your first security audit. Review the HTML report to start improving your Windows security posture.
 
-**Need Help?** Visit our [GitHub Discussions](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions) or open an [Issue](https://github.com/Sandler73/Windows-Security-Audit-Script/issues).
+**Need Help?** Visit our [GitHub Discussions](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions) or open an [Issue](https://github.com/Sandler73/Windows-Security-Audit-Project/issues).
