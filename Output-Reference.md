@@ -1731,6 +1731,6 @@ if ($report.ExecutionInfo.FailCount -gt 10) {
 ---
 
 **Related Documentation:**
-- [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide) - How to generate reports
-- [Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide) - Report generation issues
-- [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide) - Adding new output formats
+- [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide) - How to generate reports
+- [Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Troubleshooting-Guide) - Report generation issues
+- [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Development-Guide) - Adding new output formats
