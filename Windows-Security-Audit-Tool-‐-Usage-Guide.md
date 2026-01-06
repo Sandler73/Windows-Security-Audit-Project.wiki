@@ -1217,7 +1217,7 @@ Copy-Item ".\Security-Audit-Report-*.html" -Destination $archivePath
 ### 8. Keep Script Updated
 ```powershell
 # Check for updates on GitHub
-# https://github.com/Sandler73/Windows-Security-Audit-Script
+# https://github.com/Sandler73/Windows-Security-Audit-Project
 
 # Review changelog for new features
 # Test updates in non-production first
@@ -1286,15 +1286,15 @@ Update-CMDBSecurityPosture -System $env:COMPUTERNAME -Audit $findings
 ## Additional Resources
 
 ### Documentation
-- 📖 [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Framework-Reference) - Detailed framework information
-- 🛠️ [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide) - Common issues and solutions
-- 📚 [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Module-Documentation) - Deep dive into each module
-- 👨‍💻 [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide) - Contribute to the project
+- 📖 [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Framework-Reference) - Detailed framework information
+- 🛠️ [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Troubleshooting-Guide) - Common issues and solutions
+- 📚 [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Module-Documentation) - Deep dive into each module
+- 👨‍💻 [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Development-Guide) - Contribute to the project
 
 ### Support
-- 🐛 [Report Issues](https://github.com/Sandler73/Windows-Security-Audit-Script/issues)
-- 💡 [Feature Requests](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions)
-- ⭐ [GitHub Repository](https://github.com/Sandler73/Windows-Security-Audit-Script)
+- 🐛 [Report Issues](https://github.com/Sandler73/Windows-Security-Audit-Project/issues)
+- 💡 [Feature Requests](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions)
+- ⭐ [GitHub Repository](https://github.com/Sandler73/Windows-Security-Audit-Project)
 
 ### Compliance Resources
 - [DISA STIGs](https://public.cyber.mil/stigs/)
