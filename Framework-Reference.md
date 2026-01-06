@@ -538,7 +538,7 @@ If you use this tool in research or publications, please cite:
 
 ```
 Windows Security Audit Script
-https://github.com/Sandler73/Windows-Security-Audit-Script
+https://github.com/Sandler73/Windows-Security-Audit-Project
 A comprehensive PowerShell-based security compliance auditing tool implementing
 DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, and Microsoft security frameworks.
 ```
