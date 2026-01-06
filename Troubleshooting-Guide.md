@@ -21,7 +21,7 @@ Common issues and solutions for the Windows Security Audit Script.
 
 **Full Error:**
 ```
-.\Windows-Security-Audit-Script.ps1 : File C:\Path\Windows-Security-Audit-Script.ps1 cannot be loaded because running scripts is disabled on this system.
+.\Windows-Security-Audit-Project.ps1 : File C:\Path\Windows-Security-Audit-Project.ps1 cannot be loaded because running scripts is disabled on this system.
 ```
 
 **Cause:** PowerShell execution policy is set to Restricted.
@@ -43,7 +43,7 @@ Get-ExecutionPolicy
 **Alternative (Temporary):**
 ```powershell
 # Bypass for single execution
-PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit-Script.ps1"
+PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit-Project.ps1"
 ```
 
 ---
@@ -75,16 +75,16 @@ Get-ChildItem ".\Modules\*.ps1"
 **Solution 2: Run from Correct Directory**
 ```powershell
 # Navigate to script directory first
-cd C:\Path\To\Windows-Security-Audit-Script
+cd C:\Path\To\Windows-Security-Audit-Project
 
 # Then run
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 **Solution 3: Use Full Paths**
 ```powershell
 # If running from elsewhere, use full path
-C:\SecurityAudit\Windows-Security-Audit-Script.ps1
+C:\SecurityAudit\Windows-Security-Audit-Project.ps1
 ```
 
 ---
@@ -105,13 +105,13 @@ C:\SecurityAudit\Windows-Security-Audit-Script.ps1
 # 4. Navigate to script directory
 cd C:\Path\To\Script
 # 5. Run script
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 **Check for Syntax Errors:**
 ```powershell
 # Validate script syntax
-$null = [System.Management.Automation.PSParser]::Tokenize((Get-Content ".\Windows-Security-Audit-Script.ps1" -Raw), [ref]$null)
+$null = [System.Management.Automation.PSParser]::Tokenize((Get-Content ".\Windows-Security-Audit-Project.ps1" -Raw), [ref]$null)
 # If no errors, script syntax is valid
 ```
 
@@ -164,7 +164,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 **Solution 2: Use Bypass**
 ```powershell
 # Run script with bypass (no permanent change)
-PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit-Script.ps1"
+PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit-Project.ps1"
 ```
 
 **Solution 3: Check Group Policy**
@@ -277,7 +277,7 @@ $acl.Access | Where-Object { $_.IdentityReference -like "*$env:USERNAME*" }
 **Solution 3: Specify Different Output Path**
 ```powershell
 # Try writing to a different location
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Temp\SecurityAudit"
+.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Temp\SecurityAudit"
 ```
 
 ---
@@ -375,7 +375,7 @@ $log = Get-WinEvent -ListLog Security
 **Solution: Run Fewer Modules**
 ```powershell
 # Run quick assessment first
-.\Windows-Security-Audit-Script.ps1 -Modules Core
+.\Windows-Security-Audit-Project.ps1 -Modules Core
 ```
 
 ---
@@ -392,7 +392,7 @@ $log = Get-WinEvent -ListLog Security
 Press Ctrl+C
 
 # Run with reduced scope
-.\Windows-Security-Audit-Script.ps1 -Modules Core,STIG
+.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG
 ```
 
 ---
@@ -411,7 +411,7 @@ Press Ctrl+C
 
 # Or force module reload
 Remove-Module Module-* -Force -ErrorAction SilentlyContinue
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 ---
@@ -509,7 +509,7 @@ Script audits the local system, not:
 - Network infrastructure
 - Cloud resources
 
-**Solution:** Run on each system individually or use remote execution (see [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)).
+**Solution:** Run on each system individually or use remote execution (see [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)).
 
 ### 3. Read-Only
 
@@ -560,7 +560,7 @@ $PSVersionTable
 [System.Environment]::OSVersion
 
 # Script version (from script file header)
-Get-Content ".\Windows-Security-Audit-Script.ps1" -TotalCount 10
+Get-Content ".\Windows-Security-Audit-Project.ps1" -TotalCount 10
 
 # Error message (full text)
 # Screenshot of error if helpful
@@ -572,7 +572,7 @@ Get-Content ".\Windows-Security-Audit-Script.ps1" -TotalCount 10
 
 ### Reporting Issues
 
-**GitHub Issues:** https://github.com/Sandler73/Windows-Security-Audit-Script/issues
+**GitHub Issues:** https://github.com/Sandler73/Windows-Security-Audit-Project/issues
 
 **What to include:**
 - Windows version (10/11, Server 2016/2019/2022)
@@ -594,4 +594,4 @@ This is an open-source project maintained by volunteers. For commercial support 
 
 ---
 
-**Still having issues?** [Open an issue on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Script/issues/new)
+**Still having issues?** [Open an issue on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Project/issues/new)
