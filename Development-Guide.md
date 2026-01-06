@@ -39,11 +39,11 @@ Comprehensive guide for developers contributing to the Windows Security Audit Sc
 ### Fork and Clone Repository
 ```powershell
 # Fork on GitHub first, then clone your fork
-git clone https://github.com/YOUR-USERNAME/Windows-Security-Audit-Script.git
-cd Windows-Security-Audit-Script
+git clone https://github.com/YOUR-USERNAME/Windows-Security-Audit-Project.git
+cd Windows-Security-Audit-Project
 
 # Add upstream remote
-git remote add upstream https://github.com/Sandler73/Windows-Security-Audit-Script.git
+git remote add upstream https://github.com/Sandler73/Windows-Security-Audit-Project.git
 
 # Verify remotes
 git remote -v
@@ -139,8 +139,8 @@ Create `PSScriptAnalyzerSettings.psd1` in project root:
 
 ### Directory Structure
 ```
-Windows-Security-Audit-Script/
-├── Windows-Security-Audit-Script.ps1    # Main orchestrator
+Windows-Security-Audit-Project/
+├── Windows-Security-Audit-Project.ps1    # Main orchestrator
 ├── Modules/                              # Security check modules
 │   ├── Module-Core.ps1
 │   ├── Module-STIG.ps1
@@ -162,7 +162,7 @@ Windows-Security-Audit-Script/
 
 ### Component Responsibilities
 
-**Main Orchestrator (`Windows-Security-Audit-Script.ps1`):**
+**Main Orchestrator (`Windows-Security-Audit-Project.ps1`):**
 - Parse command-line arguments
 - Load and execute modules
 - Validate and normalize results
@@ -398,7 +398,7 @@ return $results
 
 ### Step 5: Update Main Orchestrator
 
-Add your module to the main script (`Windows-Security-Audit-Script.ps1`):
+Add your module to the main script (`Windows-Security-Audit-Project.ps1`):
 
 1. **Add to module list in `Get-AvailableModules` function:**
 ```powershell
@@ -665,12 +665,12 @@ $results | ForEach-Object {
 }
 
 # 5. Test with main orchestrator
-.\Windows-Security-Audit-Script.ps1 -Modules YourModule
+.\Windows-Security-Audit-Project.ps1 -Modules YourModule
 
 # 6. Verify all output formats
-.\Windows-Security-Audit-Script.ps1 -Modules YourModule -OutputFormat CSV
-.\Windows-Security-Audit-Script.ps1 -Modules YourModule -OutputFormat JSON
-.\Windows-Security-Audit-Script.ps1 -Modules YourModule -OutputFormat XML
+.\Windows-Security-Audit-Project.ps1 -Modules YourModule -OutputFormat CSV
+.\Windows-Security-Audit-Project.ps1 -Modules YourModule -OutputFormat JSON
+.\Windows-Security-Audit-Project.ps1 -Modules YourModule -OutputFormat XML
 ```
 
 ### Test on Multiple Systems
@@ -728,13 +728,13 @@ Invoke-Pester -Path ".\Tests\Module-YourModule.Tests.ps1"
 If your module includes remediation commands:
 ```powershell
 # Test remediation in safe environment
-.\Windows-Security-Audit-Script.ps1 -Modules YourModule -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -Modules YourModule -RemediateIssues_Fail
 
 # Test auto-remediation workflow
-.\Windows-Security-Audit-Script.ps1 -Modules YourModule -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit-Project.ps1 -Modules YourModule -RemediateIssues_Fail -AutoRemediate
 
 # Test with remediation file
-.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "test-remediation.json"
+.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "test-remediation.json"
 ```
 
 ---
@@ -750,35 +750,35 @@ Version 5.3 includes a comprehensive remediation system that can fix security is
 **Interactive Mode:**
 ```powershell
 # Prompt for each issue
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues
 
 # Remediate only failures
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
 
 # Remediate only warnings
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Warning
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Warning
 
 # Remediate specific types
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
 ```
 
 **Automatic Mode:**
 ```powershell
 # Auto-remediate all failures (requires double confirmation)
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -AutoRemediate
 ```
 
 **Targeted Mode:**
 ```powershell
 # Remediate specific issues from exported JSON
-.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "selected-issues.json"
+.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "selected-issues.json"
 ```
 
 ### Remediation Workflow
 
 1. **Run Audit:**
 ```powershell
-   .\Windows-Security-Audit-Script.ps1
+   .\Windows-Security-Audit-Project.ps1
 ```
 
 2. **Review HTML Report** - Inspect findings and select issues to fix
@@ -787,7 +787,7 @@ Version 5.3 includes a comprehensive remediation system that can fix security is
 
 4. **Run Auto-Remediation:**
 ```powershell
-   .\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+   .\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
 ```
 
 ### Writing Remediation Commands
@@ -940,7 +940,7 @@ Write-Debug "Checking registry path: HKLM:\Path"
 Write-Debug "Retrieved value: $value"
 
 # Run with -Debug
-.\Windows-Security-Audit-Script.ps1 -Debug -Modules YourModule
+.\Windows-Security-Audit-Project.ps1 -Debug -Modules YourModule
 ```
 
 ### Verbose Output
@@ -950,7 +950,7 @@ Write-Verbose "Processing check 1 of 50"
 Write-Verbose "Current status: $status"
 
 # Run with -Verbose
-.\Windows-Security-Audit-Script.ps1 -Verbose -Modules YourModule
+.\Windows-Security-Audit-Project.ps1 -Verbose -Modules YourModule
 ```
 
 ### VS Code Debugging
@@ -1226,14 +1226,14 @@ Before submitting a pull request:
 ## Getting Help
 
 **Questions during development:**
-- [GitHub Discussions](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions) - General questions
-- [GitHub Issues](https://github.com/Sandler73/Windows-Security-Audit-Script/issues) - Bugs or feature requests
+- [GitHub Discussions](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions) - General questions
+- [GitHub Issues](https://github.com/Sandler73/Windows-Security-Audit-Project/issues) - Bugs or feature requests
 
 **Resources:**
 - [PowerShell Documentation](https://docs.microsoft.com/en-us/powershell/)
 - [PSScriptAnalyzer Rules](https://github.com/PowerShell/PSScriptAnalyzer)
 - [Pester Documentation](https://pester.dev/docs/quick-start)
-- [Project Wiki](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki)
+- [Project Wiki](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki)
 
 ---
 
