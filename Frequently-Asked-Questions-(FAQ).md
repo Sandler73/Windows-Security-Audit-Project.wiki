@@ -137,7 +137,7 @@ You can run without admin, but:
 ### How do I update the script to the latest version?
 ```powershell
 # If using Git
-cd Windows-Security-Audit-Script
+cd Windows-Security-Audit-Project
 git pull origin main
 
 # If downloaded manually
@@ -147,7 +147,7 @@ git pull origin main
 # 4. Keep your custom reports/data
 ```
 
-Check [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Script/blob/main/CHANGELOG.md) for version history and changes.
+Check [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/CHANGELOG.md) for version history and changes.
 
 ---
 
@@ -156,25 +156,25 @@ Check [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Script/
 ### How do I run all checks?
 ```powershell
 # Navigate to script directory
-cd C:\Path\To\Windows-Security-Audit-Script
+cd C:\Path\To\Windows-Security-Audit-Project
 
 # Run with defaults (all modules, HTML output)
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 ### How do I run specific modules only?
 ```powershell
 # Single module
-.\Windows-Security-Audit-Script.ps1 -Modules STIG
+.\Windows-Security-Audit-Project.ps1 -Modules STIG
 
 # Multiple modules
-.\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST,CIS
+.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST,CIS
 
 # All modules explicitly
-.\Windows-Security-Audit-Script.ps1 -Modules All
+.\Windows-Security-Audit-Project.ps1 -Modules All
 
 # All except one (example: all but MS)
-.\Windows-Security-Audit-Script.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA
+.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA
 ```
 
 ### Can I run this on multiple computers at once?
@@ -182,20 +182,20 @@ cd C:\Path\To\Windows-Security-Audit-Script
 **Yes, using PowerShell remoting:**
 ```powershell
 # Single remote system
-Invoke-Command -ComputerName SERVER01 -FilePath .\Windows-Security-Audit-Script.ps1
+Invoke-Command -ComputerName SERVER01 -FilePath .\Windows-Security-Audit-Project.ps1
 
 # Multiple systems
 $computers = @("SERVER01", "SERVER02", "WORKSTATION01")
-Invoke-Command -ComputerName $computers -FilePath .\Windows-Security-Audit-Script.ps1
+Invoke-Command -ComputerName $computers -FilePath .\Windows-Security-Audit-Project.ps1
 
 # With parameters
 Invoke-Command -ComputerName SERVER01 -ScriptBlock {
     param($Module)
-    C:\SecurityAudit\Windows-Security-Audit-Script.ps1 -Modules $Module
+    C:\SecurityAudit\Windows-Security-Audit-Project.ps1 -Modules $Module
 } -ArgumentList "STIG"
 ```
 
-See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#multi-system-auditing) for detailed examples.
+See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#multi-system-auditing) for detailed examples.
 
 ### Can I schedule this to run automatically?
 
@@ -204,7 +204,7 @@ See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wik
 # Create scheduled task (weekly on Mondays at 2 AM)
 $action = New-ScheduledTaskAction `
     -Execute "PowerShell.exe" `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit-Script.ps1"
+    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit-Project.ps1"
 
 $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 2AM
 
@@ -224,11 +224,11 @@ Register-ScheduledTask `
 ### How do I specify a custom output path?
 ```powershell
 # Custom file path
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Security-Audit.html"
+.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Security-Audit.html"
 
 # Path with timestamp (recommended for scheduled tasks)
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Audit-$timestamp.html"
+.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Audit-$timestamp.html"
 ```
 
 ---
@@ -340,7 +340,7 @@ Version 5.3 offers three remediation approaches:
 **Approach 2: Interactive Remediation**
 ```powershell
 # Prompt for each issue
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
 
 # You'll see:
 # [*] Issue: Guest account is ENABLED
@@ -350,7 +350,7 @@ Version 5.3 offers three remediation approaches:
 **Approach 3: Automatic Remediation**
 ```powershell
 # Auto-fix with safety confirmations
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -AutoRemediate
 
 # Requires:
 # 1. Type "YES" to confirm
@@ -371,16 +371,16 @@ Version 5.3 offers three remediation approaches:
 **Combinations:**
 ```powershell
 # Interactive - failures only
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
 
 # Interactive - failures and warnings
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
 
 # Automatic - all remediable items
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues -AutoRemediate
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues -AutoRemediate
 
 # Targeted - specific issues only
-.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
 ```
 
 ### How does targeted remediation work?
@@ -388,7 +388,7 @@ Version 5.3 offers three remediation approaches:
 **Workflow:**
 ```powershell
 # Step 1: Run initial audit
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 
 # Step 2: Open HTML report and review findings
 # - Use filters to find specific issues
@@ -397,7 +397,7 @@ Version 5.3 offers three remediation approaches:
 # - Save as "Selected-Report.json"
 
 # Step 3: Auto-remediate only selected issues
-.\Windows-Security-Audit-Script.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
 
 # Step 4: Review remediation log
 Get-Content "Remediation-Log-*.json"
@@ -443,7 +443,7 @@ Get-Content "Remediation-Log-*.json"
 Checkpoint-Computer -Description "Before Security Remediation" -RestorePointType MODIFY_SETTINGS
 
 # 2. Test in non-production first
-.\Windows-Security-Audit-Script.ps1 -Modules Core -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -Modules Core -RemediateIssues_Fail
 
 # 3. Make changes incrementally
 # Use targeted remediation to fix one category at a time
@@ -502,13 +502,13 @@ $log | Group-Object Result | Select-Object Name, Count
 **Method 1: Before/After Comparison**
 ```powershell
 # Before remediation
-.\Windows-Security-Audit-Script.ps1 -OutputPath ".\Before-Remediation.html"
+.\Windows-Security-Audit-Project.ps1 -OutputPath ".\Before-Remediation.html"
 
 # Perform remediation
-.\Windows-Security-Audit-Script.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
 
 # After remediation
-.\Windows-Security-Audit-Script.ps1 -OutputPath ".\After-Remediation.html"
+.\Windows-Security-Audit-Project.ps1 -OutputPath ".\After-Remediation.html"
 
 # Compare in browser side-by-side
 ```
@@ -516,7 +516,7 @@ $log | Group-Object Result | Select-Object Name, Count
 **Method 2: Tracking Spreadsheet**
 ```powershell
 # Export findings to CSV
-.\Windows-Security-Audit-Script.ps1 -OutputFormat CSV
+.\Windows-Security-Audit-Project.ps1 -OutputFormat CSV
 
 # In Excel:
 # - Add columns: "Assigned", "Status", "Due Date", "Notes"
@@ -586,7 +586,7 @@ $allLogs | Group-Object Result |
 
 **XML format (new in v5.3):**
 ```powershell
-.\Windows-Security-Audit-Script.ps1 -OutputFormat XML
+.\Windows-Security-Audit-Project.ps1 -OutputFormat XML
 ```
 
 **XML Structure:**
@@ -696,7 +696,7 @@ filebeat.inputs:
 **Yes.** Example with ServiceNow:
 ```powershell
 # Run audit and get JSON
-.\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+.\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
 $report = Get-Content "Security-Audit-Report-*.json" | ConvertFrom-Json
 
 # Get failures only
@@ -724,7 +724,7 @@ foreach ($failure in $failures) {
 **Yes:**
 ```powershell
 # Run audit
-.\Windows-Security-Audit-Script.ps1 -OutputPath "C:\Reports\Audit.html"
+.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Audit.html"
 
 # Send email with attachment
 $params = @{
@@ -767,7 +767,7 @@ steps:
   displayName: 'Run Security Audit'
   inputs:
     targetType: 'filePath'
-    filePath: 'Windows-Security-Audit-Script.ps1'
+    filePath: 'Windows-Security-Audit-Project.ps1'
     arguments: '-Modules Core,MS -OutputFormat JSON'
     
 - task: PublishBuildArtifacts@1
@@ -808,7 +808,7 @@ jobs:
       - name: Run Security Audit
         shell: powershell
         run: |
-          .\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+          .\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
           
       - name: Upload Report
         uses: actions/upload-artifact@v2
@@ -830,7 +830,7 @@ pipeline {
         stage('Security Audit') {
             steps {
                 powershell '''
-                    .\\Windows-Security-Audit-Script.ps1 -OutputFormat JSON
+                    .\\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
                 '''
             }
         }
@@ -893,7 +893,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 - Still blocks unsigned downloaded scripts
 - Scope limits to current user (no admin needed)
 
-See [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide#execution-issues) for details.
+See [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Troubleshooting-Guide#execution-issues) for details.
 
 ### "Module not found" error
 
@@ -901,7 +901,7 @@ See [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-
 ```powershell
 # 1. Verify you're in correct directory
 Get-Location
-# Should show: C:\...\Windows-Security-Audit-Script
+# Should show: C:\...\Windows-Security-Audit-Project
 
 # 2. Check Modules folder exists
 Test-Path ".\Modules\"
@@ -921,8 +921,8 @@ Get-ChildItem ".\Modules\*.ps1" | Unblock-File
 **If excessive (>10 minutes):**
 ```powershell
 # 1. Test individual modules to isolate
-Measure-Command { .\Windows-Security-Audit-Script.ps1 -Modules Core }
-Measure-Command { .\Windows-Security-Audit-Script.ps1 -Modules STIG }
+Measure-Command { .\Windows-Security-Audit-Project.ps1 -Modules Core }
+Measure-Command { .\Windows-Security-Audit-Project.ps1 -Modules STIG }
 
 # 2. Check event log sizes
 Get-WinEvent -ListLog * | Where-Object { $_.RecordCount -gt 100000 } | 
@@ -932,7 +932,7 @@ Get-WinEvent -ListLog * | Where-Object { $_.RecordCount -gt 100000 } |
 Get-Service wuauserv
 
 # 4. Run with verbose output to see where it hangs
-.\Windows-Security-Audit-Script.ps1 -Verbose
+.\Windows-Security-Audit-Project.ps1 -Verbose
 ```
 
 **Common causes:**
@@ -1023,7 +1023,7 @@ Version 5.3 includes automatic validation. This message indicates some module re
 **Always review scripts before running:**
 
 ✅ **DO:**
-1. Download from official GitHub repository only: https://github.com/Sandler73/Windows-Security-Audit-Script
+1. Download from official GitHub repository only: https://github.com/Sandler73/Windows-Security-Audit-Project
 2. Review code (it's open source - read it!)
 3. Check file hashes against official release
 4. Scan with antivirus
@@ -1216,7 +1216,7 @@ Version 5.3 includes automatic validation. This message indicates some module re
    - Community may contribute
 
 3. **Contribute your own module**
-   - Follow [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Development-Guide)
+   - Follow [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Development-Guide)
    - Create custom module
    - Submit pull request
    - Help others with same need
@@ -1251,13 +1251,13 @@ Version 5.3 includes automatic validation. This message indicates some module re
 
 ## Still Have Questions?
 
-- 💬 **GitHub Discussions**: [Discussions](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions)
-- 🐛 **GitHub Issues**: [Issues](https://github.com/Sandler73/Windows-Security-Audit-Script/issues)
-- 📚 **Documentation**: [Wiki](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki)
+- 💬 **GitHub Discussions**: [Discussions](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions)
+- 🐛 **GitHub Issues**: [Issues](https://github.com/Sandler73/Windows-Security-Audit-Project/issues)
+- 📚 **Documentation**: [Wiki](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki)
 - 📖 **Quick Start**: [Quick Start Guide](Quick-Start-Guide)
 - 📘 **Usage Guide**: [Usage Guide](Usage-Guide)
 - 🛠️ **Development**: [Development Guide](Development-Guide)
 
 ---
 
-**Can't find your question?** [Open a discussion on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Script/discussions/new) - the community is here to help!
+**Can't find your question?** [Open a discussion on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions/new) - the community is here to help!
