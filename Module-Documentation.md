@@ -73,10 +73,10 @@ The Core module contains fundamental security checks that every Windows system s
 
 ```powershell
 # Run Core module only
-.\Windows-Security-Audit-Script.ps1 -Modules Core
+.\Windows-Security-Audit-Project.ps1 -Modules Core
 
 # Core module as baseline + another framework
-.\Windows-Security-Audit-Script.ps1 -Modules Core,STIG
+.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG
 ```
 
 ### When to Use
@@ -163,10 +163,10 @@ All 18 required audit subcategories with Success/Failure requirements:
 
 ```powershell
 # Full STIG assessment
-.\Windows-Security-Audit-Script.ps1 -Modules STIG
+.\Windows-Security-Audit-Project.ps1 -Modules STIG
 
 # STIG + related frameworks
-.\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST
+.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST
 ```
 
 ### Output Interpretation
@@ -260,10 +260,10 @@ Many NIST 800-171 requirements (for CUI protection) overlap with 800-53 controls
 
 ```powershell
 # NIST assessment
-.\Windows-Security-Audit-Script.ps1 -Modules NIST
+.\Windows-Security-Audit-Project.ps1 -Modules NIST
 
 # NIST + FISMA-related frameworks
-.\Windows-Security-Audit-Script.ps1 -Modules NIST,CISA
+.\Windows-Security-Audit-Project.ps1 -Modules NIST,CISA
 ```
 
 ### Control Mapping
@@ -392,10 +392,10 @@ This module primarily implements **Scored** recommendations.
 
 ```powershell
 # CIS assessment
-.\Windows-Security-Audit-Script.ps1 -Modules CIS
+.\Windows-Security-Audit-Project.ps1 -Modules CIS
 
 # CIS + related standards
-.\Windows-Security-Audit-Script.ps1 -Modules CIS,MS
+.\Windows-Security-Audit-Project.ps1 -Modules CIS,MS
 ```
 
 ### CIS-CAT Integration
@@ -511,10 +511,10 @@ Implements NSA Cybersecurity Information Sheets and guidance documents focused o
 
 ```powershell
 # NSA assessment
-.\Windows-Security-Audit-Script.ps1 -Modules NSA
+.\Windows-Security-Audit-Project.ps1 -Modules NSA
 
 # NSA + critical infrastructure frameworks
-.\Windows-Security-Audit-Script.ps1 -Modules NSA,CISA
+.\Windows-Security-Audit-Project.ps1 -Modules NSA,CISA
 ```
 
 ### Threat Focus
@@ -672,10 +672,10 @@ CISA maintains catalog of actively exploited CVEs. This module checks patch mana
 
 ```powershell
 # CISA CPG assessment
-.\Windows-Security-Audit-Script.ps1 -Modules CISA
+.\Windows-Security-Audit-Project.ps1 -Modules CISA
 
 # Critical infrastructure combo
-.\Windows-Security-Audit-Script.ps1 -Modules CISA,NSA
+.\Windows-Security-Audit-Project.ps1 -Modules CISA,NSA
 ```
 
 ### High-ROI Focus
@@ -859,10 +859,10 @@ Implements Microsoft's Security Compliance Toolkit (SCT) baselines and security 
 
 ```powershell
 # Microsoft baseline assessment
-.\Windows-Security-Audit-Script.ps1 -Modules MS
+.\Windows-Security-Audit-Project.ps1 -Modules MS
 
 # Microsoft + industry standards
-.\Windows-Security-Audit-Script.ps1 -Modules MS,CIS
+.\Windows-Security-Audit-Project.ps1 -Modules MS,CIS
 ```
 
 ### Security Compliance Toolkit
@@ -903,35 +903,35 @@ This module checks if systems align with these baselines.
 ### Comprehensive Audit
 ```powershell
 # All modules (550+ checks)
-.\Windows-Security-Audit-Script.ps1
+.\Windows-Security-Audit-Project.ps1
 ```
 
 ### Federal/Government Systems
 ```powershell
 # STIG, NIST, CISA combo
-.\Windows-Security-Audit-Script.ps1 -Modules STIG,NIST,CISA
+.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST,CISA
 ```
 
 ### Enterprise Best Practices
 ```powershell
 # CIS and Microsoft baselines
-.\Windows-Security-Audit-Script.ps1 -Modules CIS,MS
+.\Windows-Security-Audit-Project.ps1 -Modules CIS,MS
 ```
 
 ### High-Security Environment
 ```powershell
 # STIG, NSA, CISA, MS
-.\Windows-Security-Audit-Script.ps1 -Modules STIG,NSA,CISA,MS
+.\Windows-Security-Audit-Project.ps1 -Modules STIG,NSA,CISA,MS
 ```
 
 ### Quick + Compliance
 ```powershell
 # Core baseline + specific framework
-.\Windows-Security-Audit-Script.ps1 -Modules Core,STIG
+.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG
 ```
 
 ---
 
-**For detailed framework information:** See [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Framework-Reference)  
-**For usage examples:** See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)  
-**For troubleshooting:** See [Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Script/wiki/Troubleshooting-Guide)
+**For detailed framework information:** See [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Framework-Reference)  
+**For usage examples:** See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)  
+**For troubleshooting:** See [Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Troubleshooting-Guide)
