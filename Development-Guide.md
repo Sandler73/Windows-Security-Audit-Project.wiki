@@ -140,15 +140,16 @@ Create `PSScriptAnalyzerSettings.psd1` in project root:
 ### Directory Structure
 ```
 Windows-Security-Audit-Project/
-├── Windows-Security-Audit-Project.ps1    # Main orchestrator
-├── Modules/                              # Security check modules
-│   ├── Module-Core.ps1
-│   ├── Module-STIG.ps1
-│   ├── Module-NIST.ps1
-│   ├── Module-CIS.ps1
-│   ├── Module-NSA.ps1
-│   ├── Module-CISA.ps1
-│   └── Module-MS.ps1
+├── Windows-Security-Audit.ps1    # Main orchestrator
+├── modules/                              # Security check modules
+│   ├── module-core.ps1                  # Foundational security (176 checks)
+│   ├── module-cis.ps1                   # CIS Benchmarks (222 checks)
+│   ├── module-nist.ps1                  # NIST 800-53/CSF (473 checks)
+│   ├── module-stig.ps1                  # DISA STIGs (184 checks)
+│   ├── module-nsa.ps1                   # NSA Guidance (172 checks)
+│   ├── module-cisa.ps1                  # CISA CPGs (230 checks)
+│   ├── module-ms.ps1                    # Microsoft Baselines (313 checks)
+│   └── module-ms-defenderatp.ps1        # Defender for Endpoint (85 checks)
 ├── Reports/                              # Generated reports (gitignored)
 ├── Tests/                                # Test scripts (future)
 │   └── Module.Tests.ps1
@@ -162,7 +163,7 @@ Windows-Security-Audit-Project/
 
 ### Component Responsibilities
 
-**Main Orchestrator (`Windows-Security-Audit-Project.ps1`):**
+**Main Orchestrator (`Windows-Security-Audit.ps1`):**
 - Parse command-line arguments
 - Load and execute modules
 - Validate and normalize results
@@ -171,7 +172,7 @@ Windows-Security-Audit-Project/
 - Generate output files (HTML, JSON, CSV, XML)
 - Display console summary
 
-**Security Modules (`Modules/Module-*.ps1`):**
+**Security Modules (`modules/Module-*.ps1`):**
 - Self-contained checks for specific framework
 - Return standardized result objects
 - Handle errors gracefully
@@ -291,7 +292,7 @@ Identify a security framework or standard to implement:
 ### Step 3: Create Module File
 ```powershell
 # Create new module file
-New-Item -Path ".\Modules\Module-ISO27001.ps1" -ItemType File
+New-Item -Path ".\modules\Module-ISO27001.ps1" -ItemType File
 ```
 
 ### Step 4: Module Template
@@ -300,7 +301,7 @@ Copy this template to your new module:
 ```powershell
 # Module-FrameworkName.ps1
 # Brief Description
-# Version: 5.3
+# Version: 6.0
 # Based on: Framework Name and Version
 
 <#
@@ -319,7 +320,7 @@ Copy this template to your new module:
 
 .NOTES
     Author: Your Name
-    Version: 5.3
+    Version: 6.0
     Based on: Framework Name Version X.X
     Last Updated: YYYY-MM-DD
 #>
@@ -398,20 +399,21 @@ return $results
 
 ### Step 5: Update Main Orchestrator
 
-Add your module to the main script (`Windows-Security-Audit-Project.ps1`):
+Add your module to the main script (`Windows-Security-Audit.ps1`):
 
 1. **Add to module list in `Get-AvailableModules` function:**
 ```powershell
 function Get-AvailableModules {
     return @{
-        "Core" = "Modules\Module-Core.ps1"
-        "CIS" = "Modules\Module-CIS.ps1"
-        "MS" = "Modules\Module-MS.ps1"
-        "NIST" = "Modules\Module-NIST.ps1"
-        "STIG" = "Modules\Module-STIG.ps1"
-        "NSA" = "Modules\Module-NSA.ps1"
-        "CISA" = "Modules\Module-CISA.ps1"
-        "ISO27001" = "Modules\Module-ISO27001.ps1"  # Add your module
+        "Core" = "modules\module-core.ps1"
+        "CIS" = "modules\module-cis.ps1"
+        "MS" = "modules\module-ms.ps1"
+        "MS-DefenderATP" = "modules\module-ms-defenderatp.ps1"
+        "NIST" = "modules\module-nist.ps1"
+        "STIG" = "modules\module-stig.ps1"
+        "NSA" = "modules\module-nsa.ps1"
+        "CISA" = "modules\module-cisa.ps1"
+        "ISO27001" = "modules\Module-ISO27001.ps1"  # Add your module
     }
 }
 ```
@@ -533,7 +535,7 @@ try {
 
 ### Overview
 
-Version 5.3 introduces robust result validation and normalization to ensure data quality and consistency across all modules.
+Version 6.0 introduces robust result validation and normalization to ensure data quality and consistency across all modules.
 
 ### Validation Process
 
@@ -645,14 +647,14 @@ function Get-ModuleStatistics {
 ### Manual Testing Checklist
 ```powershell
 # 1. Syntax check
-Get-Content ".\Modules\Module-YourModule.ps1" -Raw | 
+Get-Content ".\modules\Module-YourModule.ps1" -Raw | 
     Invoke-Expression -ErrorAction Stop
 
 # 2. PSScriptAnalyzer
-Invoke-ScriptAnalyzer -Path ".\Modules\Module-YourModule.ps1"
+Invoke-ScriptAnalyzer -Path ".\modules\Module-YourModule.ps1"
 
 # 3. Test module independently
-$results = & ".\Modules\Module-YourModule.ps1"
+$results = & ".\modules\Module-YourModule.ps1"
 $results | Format-Table
 
 # 4. Validate result structure
@@ -665,12 +667,12 @@ $results | ForEach-Object {
 }
 
 # 5. Test with main orchestrator
-.\Windows-Security-Audit-Project.ps1 -Modules YourModule
+.\Windows-Security-Audit.ps1 -Modules YourModule
 
 # 6. Verify all output formats
-.\Windows-Security-Audit-Project.ps1 -Modules YourModule -OutputFormat CSV
-.\Windows-Security-Audit-Project.ps1 -Modules YourModule -OutputFormat JSON
-.\Windows-Security-Audit-Project.ps1 -Modules YourModule -OutputFormat XML
+.\Windows-Security-Audit.ps1 -Modules YourModule -OutputFormat CSV
+.\Windows-Security-Audit.ps1 -Modules YourModule -OutputFormat JSON
+.\Windows-Security-Audit.ps1 -Modules YourModule -OutputFormat XML
 ```
 
 ### Test on Multiple Systems
@@ -689,7 +691,7 @@ Create `Tests/Module-YourModule.Tests.ps1`:
 ```powershell
 Describe "Module-YourModule" {
     BeforeAll {
-        $results = & "$PSScriptRoot\..\Modules\Module-YourModule.ps1"
+        $results = & "$PSScriptRoot\..\modules\Module-YourModule.ps1"
     }
     
     It "Returns results array" {
@@ -728,13 +730,13 @@ Invoke-Pester -Path ".\Tests\Module-YourModule.Tests.ps1"
 If your module includes remediation commands:
 ```powershell
 # Test remediation in safe environment
-.\Windows-Security-Audit-Project.ps1 -Modules YourModule -RemediateIssues_Fail
+.\Windows-Security-Audit.ps1 -Modules YourModule -RemediateIssues_Fail
 
 # Test auto-remediation workflow
-.\Windows-Security-Audit-Project.ps1 -Modules YourModule -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit.ps1 -Modules YourModule -RemediateIssues_Fail -AutoRemediate
 
 # Test with remediation file
-.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "test-remediation.json"
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "test-remediation.json"
 ```
 
 ---
@@ -743,42 +745,42 @@ If your module includes remediation commands:
 
 ### Overview
 
-Version 5.3 includes a comprehensive remediation system that can fix security issues automatically or interactively.
+Version 6.0 includes a comprehensive remediation system that can fix security issues automatically or interactively.
 
 ### Remediation Modes
 
 **Interactive Mode:**
 ```powershell
 # Prompt for each issue
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues
+.\Windows-Security-Audit.ps1 -RemediateIssues
 
 # Remediate only failures
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
 
 # Remediate only warnings
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Warning
+.\Windows-Security-Audit.ps1 -RemediateIssues_Warning
 
 # Remediate specific types
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
 ```
 
 **Automatic Mode:**
 ```powershell
 # Auto-remediate all failures (requires double confirmation)
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail -AutoRemediate
 ```
 
 **Targeted Mode:**
 ```powershell
 # Remediate specific issues from exported JSON
-.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "selected-issues.json"
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "selected-issues.json"
 ```
 
 ### Remediation Workflow
 
 1. **Run Audit:**
 ```powershell
-   .\Windows-Security-Audit-Project.ps1
+   .\Windows-Security-Audit.ps1
 ```
 
 2. **Review HTML Report** - Inspect findings and select issues to fix
@@ -787,7 +789,7 @@ Version 5.3 includes a comprehensive remediation system that can fix security is
 
 4. **Run Auto-Remediation:**
 ```powershell
-   .\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+   .\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
 ```
 
 ### Writing Remediation Commands
@@ -940,7 +942,7 @@ Write-Debug "Checking registry path: HKLM:\Path"
 Write-Debug "Retrieved value: $value"
 
 # Run with -Debug
-.\Windows-Security-Audit-Project.ps1 -Debug -Modules YourModule
+.\Windows-Security-Audit.ps1 -Debug -Modules YourModule
 ```
 
 ### Verbose Output
@@ -950,7 +952,7 @@ Write-Verbose "Processing check 1 of 50"
 Write-Verbose "Current status: $status"
 
 # Run with -Verbose
-.\Windows-Security-Audit-Project.ps1 -Verbose -Modules YourModule
+.\Windows-Security-Audit.ps1 -Verbose -Modules YourModule
 ```
 
 ### VS Code Debugging
@@ -965,7 +967,7 @@ Write-Verbose "Current status: $status"
 **Issue: Module not found**
 ```powershell
 # Check module path
-Test-Path ".\Modules\Module-YourModule.ps1"
+Test-Path ".\modules\Module-YourModule.ps1"
 
 # Verify current directory
 Get-Location
@@ -977,7 +979,7 @@ Set-Location "C:\Path\To\Project"
 **Issue: Results not appearing**
 ```powershell
 # Ensure module returns results
-$results = & ".\Modules\Module-YourModule.ps1"
+$results = & ".\modules\Module-YourModule.ps1"
 $results.Count  # Should be > 0
 $results | Format-Table
 
@@ -1063,7 +1065,7 @@ $services = Get-Service -Name $serviceNames -ErrorAction SilentlyContinue
 ```powershell
 # Time your module
 Measure-Command {
-    & ".\Modules\Module-YourModule.ps1"
+    & ".\modules\Module-YourModule.ps1"
 }
 
 # Target: < 1 minute for most modules
@@ -1094,19 +1096,19 @@ Measure-Command {
     Array of PSCustomObjects with check results
 
 .EXAMPLE
-    & .\Modules\Module-YourModule.ps1
+    & .\modules\Module-YourModule.ps1
     
     Runs all checks in the module
     
 .EXAMPLE
-    $results = & .\Modules\Module-YourModule.ps1
+    $results = & .\modules\Module-YourModule.ps1
     $results | Where-Object { $_.Status -eq "Fail" }
     
     Gets only failed checks
 
 .NOTES
     Author: Your Name
-    Version: 5.3
+    Version: 6.0
     Based on: Framework Name Version 1.0
     Last Updated: 2024-12-30
     
@@ -1239,7 +1241,7 @@ Before submitting a pull request:
 
 ## Version History
 
-**Version 5.3** (Current)
+**Version 6.0** (Current)
 - Added result validation and normalization system
 - Enhanced remediation with auto-mode and targeted fixing
 - Improved HTML report with dark mode and export options
