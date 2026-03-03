@@ -195,7 +195,7 @@ Invoke-Command -ComputerName SERVER01 -ScriptBlock {
 } -ArgumentList "STIG"
 ```
 
-See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#multi-system-auditing) for detailed examples.
+See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#multi-system-auditing) for detailed examples.
 
 ### Can I schedule this to run automatically?
 
