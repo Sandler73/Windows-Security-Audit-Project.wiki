@@ -548,3 +548,50 @@ DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, and Microsoft security framew
 **Last Updated:** December 2024  
 **Maintainer:** Project Contributors  
 **License:** MIT
+
+---
+
+## Microsoft Defender for Endpoint Module
+
+### About Microsoft Defender for Endpoint
+
+**Organization:** Microsoft  
+**Framework:** Microsoft Defender for Endpoint (formerly Microsoft Defender ATP)  
+**Purpose:** Endpoint detection and response, threat and vulnerability management
+
+### What is Defender for Endpoint?
+
+Microsoft Defender for Endpoint is an enterprise endpoint security platform designed to help enterprise networks prevent, detect, investigate, and respond to advanced threats. It provides behavioral-based analytics, cloud-powered machine learning, and threat intelligence to detect sophisticated attacks.
+
+### Capabilities Assessed
+
+| Capability | Description | Checks |
+|------------|-------------|--------|
+| **EDR** | Endpoint Detection and Response sensors and block mode | 14 |
+| **TVM** | Threat and Vulnerability Management integration | 6 |
+| **AIR** | Automated Investigation and Response | 6 |
+| **Tamper Protection** | Prevention of security setting modification | 6 |
+| **ASR (Advanced)** | Attack Surface Reduction rules deep analysis | 5 |
+| **Custom Indicators** | Indicators of Compromise (IoC) management | 4 |
+| **Device Control** | Removable media and device restrictions | 4 |
+| **Network/Web Filtering** | Network protection and web content filtering | 7 |
+| **Onboarding & Connectivity** | Service enrollment and cloud connectivity | 17 |
+| **Exclusions Audit** | Security exceptions and their risk impact | 7 |
+| **Advanced Scanning** | Enhanced scanning and detection capabilities | 13 |
+
+### Cross-Framework Mapping
+
+Defender for Endpoint checks map to:
+
+| MDE Capability | NIST 800-53 | CIS Benchmark | STIG |
+|---------------|-------------|---------------|------|
+| EDR Sensors | SI-4 (Information System Monitoring) | 8.1 | — |
+| TVM | RA-5 (Vulnerability Monitoring and Scanning) | — | — |
+| Tamper Protection | SC-3 (Security Function Isolation) | — | — |
+| AIR | IR-4 (Incident Handling) | — | — |
+
+### Resources
+
+- **Defender for Endpoint Documentation:** https://learn.microsoft.com/en-us/microsoft-365/security/defender-endpoint/
+- **Onboarding Guide:** https://learn.microsoft.com/en-us/microsoft-365/security/defender-endpoint/onboarding
+- **Security Baselines:** https://learn.microsoft.com/en-us/microsoft-365/security/defender-endpoint/configure-machines-security-baseline
