@@ -51,13 +51,14 @@ Comprehensive guide to using the Windows Security Audit Script for various secur
 
 | Module | Framework | Checks | Primary Use Case |
 |--------|-----------|--------|------------------|
-| **Core** | Essential Windows Security | 40+ | Quick baseline assessment |
-| **STIG** | DISA STIGs (CAT I/II/III) | 90+ | DoD/Federal compliance |
-| **NIST** | NIST 800-53 Rev 5, CSF | 50+ | FISMA, FedRAMP compliance |
-| **CIS** | CIS Benchmarks | 100+ | Industry best practices |
-| **NSA** | NSA Cybersecurity Guidance | 60+ | Nation-state threat mitigation |
-| **CISA** | CISA Performance Goals | 80+ | Critical infrastructure protection |
-| **MS** | Microsoft Security Baselines | 80+ | Microsoft recommendations |
+| **Core** | Essential Windows Security | 176 | Quick baseline assessment |
+| **STIG** | DISA STIGs (CAT I/II/III) | 184 | DoD/Federal compliance |
+| **NIST** | NIST 800-53 Rev 5, CSF | 473 | FISMA, FedRAMP compliance |
+| **CIS** | CIS Benchmarks | 222 | Industry best practices |
+| **NSA** | NSA Cybersecurity Guidance | 172 | Nation-state threat mitigation |
+| **CISA** | CISA Performance Goals | 230 | Critical infrastructure protection |
+| **MS** | Microsoft Security Baselines | 313 | Microsoft recommendations |
+| **MS-DefenderATP** | Defender for Endpoint ATP | 85 | EDR, onboarding, TVM, advanced protection |
 
 ### Module Selection Examples
 
@@ -65,7 +66,7 @@ Comprehensive guide to using the Windows Security Audit Script for various secur
 ```powershell
 .\Windows-Security-Audit.ps1
 # OR explicitly:
-.\Windows-Security-Audit.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA,MS
+.\Windows-Security-Audit.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA,MS,MS-DefenderATP
 ```
 
 **Government/Federal systems:**
@@ -773,7 +774,7 @@ foreach ($system in $pilotSystems) {
     "ScanDate": "2024-12-30 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST"],
-    "TotalChecks": 550,
+    "TotalChecks": 1855,
     "PassCount": 487,
     "FailCount": 34,
     "WarningCount": 21,
@@ -825,7 +826,7 @@ foreach ($system in $pilotSystems) {
     <operating_system>Microsoft Windows 10 Pro</operating_system>
     <scan_date>2024-12-30 14:30:22</scan_date>
     <duration>00:05:34</duration>
-    <total_checks>550</total_checks>
+    <total_checks>1855</total_checks>
     <pass_count>487</pass_count>
     <fail_count>34</fail_count>
   </metadata>
