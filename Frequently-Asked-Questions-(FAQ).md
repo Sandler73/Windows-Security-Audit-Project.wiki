@@ -21,10 +21,10 @@ Common questions and answers about the Windows Security Audit Script.
 
 ### What is this tool?
 
-The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 7 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA guidance, CISA Performance Goals, Microsoft Baselines, and core security essentials). It performs 700+ automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
+The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 8 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA guidance, CISA Performance Goals, Microsoft Baselines, Microsoft Defender for Endpoint, and Core Security Baseline). It performs 1,855 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
 
-**Key Features (v5.3):**
-- ✅ 700+ automated security checks across 7 frameworks
+**Key Features (v6.0):**
+- ✅ 1,855 automated security checks across 8 frameworks
 - ✅ Interactive HTML reports with dark mode and live filtering
 - ✅ Advanced remediation system (interactive, automatic, and targeted)
 - ✅ Multiple export formats (HTML, JSON, CSV, XML, TXT)
@@ -40,7 +40,7 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 **By default, no.** The script is strictly **read-only** unless you explicitly use remediation features. It only checks configurations and generates reports.
 
-**With v5.3 remediation features:**
+**With v6.0 remediation features:**
 - ❌ Does NOT auto-remediate by default
 - ✅ Requires explicit `-RemediateIssues` or `-AutoRemediate` flags
 - ✅ Interactive mode prompts for each fix
@@ -79,20 +79,43 @@ Factors affecting speed:
 - ⚠️ Test remediation in dev/test first
 - ⚠️ Always review changes before applying
 
-### What's new in version 5.3?
+### What's new in version 6.0?
 
-**Major enhancements:**
-- 🔧 **Enhanced Remediation System** - Interactive, automatic, and targeted modes
-- 🎨 **Improved HTML Reports** - Dark mode, live filtering, sortable columns
-- 📊 **Multiple Export Formats** - Export selected findings to CSV, Excel, JSON, XML, TXT
-- ✅ **Result Validation** - Automatic normalization of module outputs
-- 📝 **Remediation Logging** - Detailed logs of all remediation actions
-- 📄 **XML Export** - SIEM-ready structured output
-- 🔍 **Enhanced Statistics** - Per-module metrics and validation tracking
+Version 6.0 is a comprehensive enhancement release that expands coverage from 550+ to **1,855 security checks** across **8 modules** (up from 7). Key additions:
 
----
+**Severity Classification:**
+- Every check now includes a Severity field (Critical, High, Medium, Low, Informational)
+- Severity maps to framework-native risk levels (e.g., STIG CAT I → Critical/High)
+- Summary banners display severity distribution for failed checks
 
-## Installation and Setup
+**Cross-Framework Correlation:**
+- 1,568 cross-reference mappings linking checks to equivalent controls across NIST, CIS, STIG, NSA, CISA
+- Enables multi-framework compliance scoring from a single audit run
+- CrossReferences field in every result object
+
+**New Module — Microsoft Defender for Endpoint (85 checks):**
+- EDR onboarding, Sense service health, block mode
+- Threat and Vulnerability Management (TVM)
+- Automated Investigation and Response (AIR)
+- Tamper protection, custom indicators, device control
+
+**Architecture Improvements:**
+- Cache-aware registry helpers for performance optimization
+- Standalone module execution (run any module without the orchestrator)
+- 9-field result objects (added Severity and CrossReferences)
+- Enhanced Add-Result function with ValidateSet parameters
+- All `$null` comparisons corrected to left-side placement
+- Reserved variable conflicts eliminated across all modules
+
+**Per-Module Expansion:**
+- Core: 40 → 176 checks (+340%)
+- CIS: 100 → 222 checks (+122%)
+- NIST: 50 → 473 checks (+846%)
+- STIG: 90 → 184 checks (+104%)
+- NSA: 60 → 172 checks (+187%)
+- CISA: 80 → 230 checks (+188%)
+- MS: 80 → 313 checks (+291%)
+
 
 ### What are the system requirements?
 
@@ -159,22 +182,22 @@ Check [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project
 cd C:\Path\To\Windows-Security-Audit-Project
 
 # Run with defaults (all modules, HTML output)
-.\Windows-Security-Audit-Project.ps1
+.\Windows-Security-Audit.ps1
 ```
 
 ### How do I run specific modules only?
 ```powershell
 # Single module
-.\Windows-Security-Audit-Project.ps1 -Modules STIG
+.\Windows-Security-Audit.ps1 -Modules STIG
 
 # Multiple modules
-.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST,CIS
+.\Windows-Security-Audit.ps1 -Modules STIG,NIST,CIS
 
 # All modules explicitly
-.\Windows-Security-Audit-Project.ps1 -Modules All
+.\Windows-Security-Audit.ps1 -Modules All
 
 # All except one (example: all but MS)
-.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA
+.\Windows-Security-Audit.ps1 -Modules Core,STIG,NIST,CIS,NSA,CISA
 ```
 
 ### Can I run this on multiple computers at once?
@@ -182,16 +205,16 @@ cd C:\Path\To\Windows-Security-Audit-Project
 **Yes, using PowerShell remoting:**
 ```powershell
 # Single remote system
-Invoke-Command -ComputerName SERVER01 -FilePath .\Windows-Security-Audit-Project.ps1
+Invoke-Command -ComputerName SERVER01 -FilePath .\Windows-Security-Audit.ps1
 
 # Multiple systems
 $computers = @("SERVER01", "SERVER02", "WORKSTATION01")
-Invoke-Command -ComputerName $computers -FilePath .\Windows-Security-Audit-Project.ps1
+Invoke-Command -ComputerName $computers -FilePath .\Windows-Security-Audit.ps1
 
 # With parameters
 Invoke-Command -ComputerName SERVER01 -ScriptBlock {
     param($Module)
-    C:\SecurityAudit\Windows-Security-Audit-Project.ps1 -Modules $Module
+    C:\SecurityAudit\Windows-Security-Audit.ps1 -Modules $Module
 } -ArgumentList "STIG"
 ```
 
@@ -204,7 +227,7 @@ See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wi
 # Create scheduled task (weekly on Mondays at 2 AM)
 $action = New-ScheduledTaskAction `
     -Execute "PowerShell.exe" `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit-Project.ps1"
+    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\SecurityAudit\Windows-Security-Audit.ps1"
 
 $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 2AM
 
@@ -224,11 +247,11 @@ Register-ScheduledTask `
 ### How do I specify a custom output path?
 ```powershell
 # Custom file path
-.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Security-Audit.html"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Reports\Security-Audit.html"
 
 # Path with timestamp (recommended for scheduled tasks)
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
-.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Audit-$timestamp.html"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Reports\Audit-$timestamp.html"
 ```
 
 ---
@@ -299,9 +322,9 @@ Common reasons:
 - Focus on CAT I and high-impact failures first
 - Quality matters more than quantity
 
-### How does result validation work in v5.3?
+### How does result validation work in v6.0?
 
-Version 5.3 includes automatic validation:
+Version 6.0 includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp):
 
 **What it checks:**
 - Required properties present (Module, Category, Message, Status)
@@ -326,7 +349,7 @@ Version 5.3 includes automatic validation:
 
 ### How do I fix failed checks?
 
-Version 5.3 offers three remediation approaches:
+Version 6.0 offers three remediation approaches:
 
 **Approach 1: Manual Remediation**
 ```powershell
@@ -340,7 +363,7 @@ Version 5.3 offers three remediation approaches:
 **Approach 2: Interactive Remediation**
 ```powershell
 # Prompt for each issue
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
 
 # You'll see:
 # [*] Issue: Guest account is ENABLED
@@ -350,7 +373,7 @@ Version 5.3 offers three remediation approaches:
 **Approach 3: Automatic Remediation**
 ```powershell
 # Auto-fix with safety confirmations
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -AutoRemediate
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail -AutoRemediate
 
 # Requires:
 # 1. Type "YES" to confirm
@@ -371,16 +394,16 @@ Version 5.3 offers three remediation approaches:
 **Combinations:**
 ```powershell
 # Interactive - failures only
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
 
 # Interactive - failures and warnings
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail -RemediateIssues_Warning
 
 # Automatic - all remediable items
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues -AutoRemediate
+.\Windows-Security-Audit.ps1 -RemediateIssues -AutoRemediate
 
 # Targeted - specific issues only
-.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
 ```
 
 ### How does targeted remediation work?
@@ -388,7 +411,7 @@ Version 5.3 offers three remediation approaches:
 **Workflow:**
 ```powershell
 # Step 1: Run initial audit
-.\Windows-Security-Audit-Project.ps1
+.\Windows-Security-Audit.ps1
 
 # Step 2: Open HTML report and review findings
 # - Use filters to find specific issues
@@ -397,7 +420,7 @@ Version 5.3 offers three remediation approaches:
 # - Save as "Selected-Report.json"
 
 # Step 3: Auto-remediate only selected issues
-.\Windows-Security-Audit-Project.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
+.\Windows-Security-Audit.ps1 -AutoRemediate -RemediationFile "Selected-Report.json"
 
 # Step 4: Review remediation log
 Get-Content "Remediation-Log-*.json"
@@ -428,7 +451,7 @@ Get-Content "Remediation-Log-*.json"
 - Ignore warnings about required reboots
 - Apply fixes you don't understand
 
-**Safety features in v5.3:**
+**Safety features in v6.0:**
 - Double confirmation for auto-mode
 - Per-issue prompts in interactive mode
 - Detailed remediation logging
@@ -443,7 +466,7 @@ Get-Content "Remediation-Log-*.json"
 Checkpoint-Computer -Description "Before Security Remediation" -RestorePointType MODIFY_SETTINGS
 
 # 2. Test in non-production first
-.\Windows-Security-Audit-Project.ps1 -Modules Core -RemediateIssues_Fail
+.\Windows-Security-Audit.ps1 -Modules Core -RemediateIssues_Fail
 
 # 3. Make changes incrementally
 # Use targeted remediation to fix one category at a time
@@ -502,13 +525,13 @@ $log | Group-Object Result | Select-Object Name, Count
 **Method 1: Before/After Comparison**
 ```powershell
 # Before remediation
-.\Windows-Security-Audit-Project.ps1 -OutputPath ".\Before-Remediation.html"
+.\Windows-Security-Audit.ps1 -OutputPath ".\Before-Remediation.html"
 
 # Perform remediation
-.\Windows-Security-Audit-Project.ps1 -RemediateIssues_Fail
+.\Windows-Security-Audit.ps1 -RemediateIssues_Fail
 
 # After remediation
-.\Windows-Security-Audit-Project.ps1 -OutputPath ".\After-Remediation.html"
+.\Windows-Security-Audit.ps1 -OutputPath ".\After-Remediation.html"
 
 # Compare in browser side-by-side
 ```
@@ -516,7 +539,7 @@ $log | Group-Object Result | Select-Object Name, Count
 **Method 2: Tracking Spreadsheet**
 ```powershell
 # Export findings to CSV
-.\Windows-Security-Audit-Project.ps1 -OutputFormat CSV
+.\Windows-Security-Audit.ps1 -OutputFormat CSV
 
 # In Excel:
 # - Add columns: "Assigned", "Status", "Due Date", "Notes"
@@ -584,9 +607,9 @@ $allLogs | Group-Object Result |
 
 ### What's the best format for SIEM integration?
 
-**XML format (new in v5.3):**
+**XML format (new in v6.0):**
 ```powershell
-.\Windows-Security-Audit-Project.ps1 -OutputFormat XML
+.\Windows-Security-Audit.ps1 -OutputFormat XML
 ```
 
 **XML Structure:**
@@ -696,7 +719,7 @@ filebeat.inputs:
 **Yes.** Example with ServiceNow:
 ```powershell
 # Run audit and get JSON
-.\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
+.\Windows-Security-Audit.ps1 -OutputFormat JSON
 $report = Get-Content "Security-Audit-Report-*.json" | ConvertFrom-Json
 
 # Get failures only
@@ -724,7 +747,7 @@ foreach ($failure in $failures) {
 **Yes:**
 ```powershell
 # Run audit
-.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Reports\Audit.html"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Reports\Audit.html"
 
 # Send email with attachment
 $params = @{
@@ -767,7 +790,7 @@ steps:
   displayName: 'Run Security Audit'
   inputs:
     targetType: 'filePath'
-    filePath: 'Windows-Security-Audit-Project.ps1'
+    filePath: 'Windows-Security-Audit.ps1'
     arguments: '-Modules Core,MS -OutputFormat JSON'
     
 - task: PublishBuildArtifacts@1
@@ -808,7 +831,7 @@ jobs:
       - name: Run Security Audit
         shell: powershell
         run: |
-          .\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
+          .\Windows-Security-Audit.ps1 -OutputFormat JSON
           
       - name: Upload Report
         uses: actions/upload-artifact@v2
@@ -830,7 +853,7 @@ pipeline {
         stage('Security Audit') {
             steps {
                 powershell '''
-                    .\\Windows-Security-Audit-Project.ps1 -OutputFormat JSON
+                    .\\Windows-Security-Audit.ps1 -OutputFormat JSON
                 '''
             }
         }
@@ -904,14 +927,14 @@ Get-Location
 # Should show: C:\...\Windows-Security-Audit-Project
 
 # 2. Check Modules folder exists
-Test-Path ".\Modules\"
-Get-ChildItem ".\Modules\"
+Test-Path ".\modules\"
+Get-ChildItem ".\modules\"
 
 # 3. Verify specific module exists
-Test-Path ".\Modules\Module-STIG.ps1"
+Test-Path ".\modules\module-stig.ps1"
 
 # 4. Check file isn't blocked (if downloaded)
-Get-ChildItem ".\Modules\*.ps1" | Unblock-File
+Get-ChildItem ".\modules\*.ps1" | Unblock-File
 ```
 
 ### Script takes longer than 10 minutes
@@ -921,8 +944,8 @@ Get-ChildItem ".\Modules\*.ps1" | Unblock-File
 **If excessive (>10 minutes):**
 ```powershell
 # 1. Test individual modules to isolate
-Measure-Command { .\Windows-Security-Audit-Project.ps1 -Modules Core }
-Measure-Command { .\Windows-Security-Audit-Project.ps1 -Modules STIG }
+Measure-Command { .\Windows-Security-Audit.ps1 -Modules Core }
+Measure-Command { .\Windows-Security-Audit.ps1 -Modules STIG }
 
 # 2. Check event log sizes
 Get-WinEvent -ListLog * | Where-Object { $_.RecordCount -gt 100000 } | 
@@ -932,7 +955,7 @@ Get-WinEvent -ListLog * | Where-Object { $_.RecordCount -gt 100000 } |
 Get-Service wuauserv
 
 # 4. Run with verbose output to see where it hangs
-.\Windows-Security-Audit-Project.ps1 -Verbose
+.\Windows-Security-Audit.ps1 -Verbose
 ```
 
 **Common causes:**
@@ -1004,7 +1027,7 @@ whoami /priv
 ### "Validation issues detected" message
 
 **What it means:**
-Version 5.3 includes automatic validation. This message indicates some module results had minor issues that were automatically corrected.
+Version 6.0 includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp). This message indicates some module results had minor issues that were automatically corrected.
 
 **Check validation log:**
 ```powershell
@@ -1261,3 +1284,53 @@ Version 5.3 includes automatic validation. This message indicates some module re
 ---
 
 **Can't find your question?** [Open a discussion on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions/new) - the community is here to help!
+
+### What are CrossReferences and how do I use them?
+
+CrossReferences are hashtable mappings that link each check to equivalent controls in other security frameworks. For example, a CIS password length check might include `@{ CIS='1.1.1'; NIST='IA-5'; STIG='V-220718' }`.
+
+**Use cases:**
+- **Multi-framework compliance:** Run one audit, score against multiple frameworks
+- **Gap analysis:** Identify which frameworks cover which security areas
+- **Remediation prioritization:** If a check fails and maps to 4+ frameworks, it represents a broad compliance gap
+
+**Accessing in reports:**
+- HTML reports display CrossReferences as a column
+- JSON output includes the full hashtable
+- CSV flattens the references into a delimited string
+
+### What do the Severity levels mean?
+
+| Severity | Meaning | Action Required |
+|----------|---------|-----------------|
+| **Critical** | Immediate security risk, active exploitation vector | Fix immediately |
+| **High** | Significant security weakness, likely exploitation target | Fix within 24-72 hours |
+| **Medium** | Notable security gap, moderate risk | Fix within 1-2 weeks |
+| **Low** | Minor deviation from best practice | Fix during next maintenance window |
+| **Informational** | Configuration detail, no action required | Review for awareness |
+
+Severity is mapped from framework-native risk levels: STIG CAT I → Critical/High, CAT II → High/Medium, CAT III → Medium/Low. NIST and CIS severities follow the control's impact level.
+
+### Can I run a single module without the full orchestrator?
+
+Yes! Version 6.0 supports standalone module execution. Any module can be invoked directly:
+
+```powershell
+# Run just the CIS module
+.\modules\module-cis.ps1
+
+# Run just the NIST module
+.\modules\module-nist.ps1
+```
+
+Standalone mode automatically initializes SharedData (ComputerName, OSVersion, IPAddresses, IsAdmin) and produces a detailed analysis with status distribution and category coverage. If `shared_components\audit-common.ps1` is present, cache warmup is attempted automatically.
+
+### What is the MS-DefenderATP module?
+
+The `module-ms-defenderatp.ps1` module (85 checks) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, advanced ASR analysis, exclusion auditing, custom indicators, device control, and web filtering.
+
+This module complements (does not replace) the standard MS module's Defender AV checks. Use both together for comprehensive endpoint protection assessment:
+
+```powershell
+.\Windows-Security-Audit.ps1 -Modules MS,MS-DefenderATP
+```
