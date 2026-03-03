@@ -7,7 +7,7 @@ Welcome to the comprehensive documentation for the Windows Security Audit Script
 | Getting Started | Reference | Development |
 |----------------|-----------|-------------|
 | [Quick Start Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Quick-Start-Guide) | [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Framework-Reference) | [Development Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Development-Guide) |
-| [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide) | [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Module-Documentation) | [Contributing](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/CONTRIBUTING.md) |
+| [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide) | [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Module-Documentation) | [Contributing](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/CONTRIBUTING.md) |
 | [Installation](#installation) | [Output Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Output-Reference) | [Security Policy](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/SECURITY.md) |
 
 ---
@@ -63,7 +63,7 @@ Detailed installation instructions including:
 
 ### Using the Tool
 
-#### [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)
+#### [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide)
 **Comprehensive usage instructions for all scenarios**
 
 Learn how to:
@@ -77,12 +77,12 @@ Learn how to:
 - Integrate with other tools
 
 **Featured Sections:**
-- [Command-Line Parameters](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#command-line-parameters)
-- [Module Selection](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#module-selection)
-- [Output Configuration](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#output-configuration)
-- [Common Use Cases](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#common-use-cases)
-- [Remediation Workflow](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#remediation-workflow)
-- [Automation and Scheduling](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#automation-and-scheduling)
+- [Command-Line Parameters](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#command-line-parameters)
+- [Module Selection](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#module-selection)
+- [Output Configuration](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#output-configuration)
+- [Common Use Cases](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#common-use-cases)
+- [Remediation Workflow](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#remediation-workflow)
+- [Automation and Scheduling](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#automation-and-scheduling)
 
 #### [Output Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Output-Reference)
 **Understanding and using audit reports**
@@ -225,7 +225,7 @@ Important information on:
 ### First-Time Users
 
 1. **[Quick Start Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Quick-Start-Guide)** - Get up and running
-2. **[Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)** - Learn basic usage
+2. **[Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide)** - Learn basic usage
 3. **[FAQ](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Frequently-Asked-Questions-(FAQ))** - Find answers to common questions
 
 ### Regular Users
@@ -237,7 +237,7 @@ Important information on:
 ### Compliance & Audit
 
 1. **[Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Framework-Reference)** - Understand compliance frameworks
-2. **[Usage Guide - Common Use Cases](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide#common-use-cases)** - Compliance scenarios
+2. **[Usage Guide - Common Use Cases](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide#common-use-cases)** - Compliance scenarios
 3. **[Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Module-Documentation)** - Framework-specific checks
 
 ### Developers & Contributors
@@ -364,7 +364,7 @@ See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/b
 ### Core Documentation
 - [Home](Home) _(you are here)_
 - [Quick Start Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Quick-Start-Guide)
-- [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Windows-Security-Audit-Tool-%E2%80%90-Usage-Guide)
+- [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide)
 - [FAQ](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Frequently-Asked-Questions-(FAQ))
 
 ### Reference Documentation
