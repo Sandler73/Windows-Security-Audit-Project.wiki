@@ -52,7 +52,7 @@ Security-Audit-Report-20241230-143022.xml
 
 The HTML report is a **self-contained, interactive web application** designed for human consumption. It requires no external resources and opens in any modern web browser with advanced features for analysis and export.
 
-### Key Features (New in v5.3)
+### Key Features (New in v6.0)
 
 ✨ **Interactive Features:**
 - 🌙 Dark mode toggle with persistent preference
@@ -115,7 +115,7 @@ Start-Process "firefox.exe" ".\Security-Audit-Report-*.html"
 **Visual Status Cards:**
 ```
 ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
-│     550      │  │     487      │  │      34      │  │      18      │
+│     1855     │  │     487      │  │      34      │  │      18      │
 │ Total Checks │  │    Passed    │  │    Failed    │  │   Warnings   │
 └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
 
@@ -428,7 +428,7 @@ Send-MailMessage `
 
 The JSON report contains **structured, machine-readable data** designed for automation, integration, and programmatic analysis. It can also be used as a remediation file with the `-RemediationFile` parameter.
 
-### JSON Structure (v5.3)
+### JSON Structure (v6.0)
 ```json
 {
   "ExecutionInfo": {
@@ -437,7 +437,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
     "ScanDate": "2024-12-30 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS"],
-    "TotalChecks": 550,
+    "TotalChecks": 1855,
     "PassCount": 487,
     "FailCount": 34,
     "WarningCount": 18,
@@ -1251,7 +1251,7 @@ $trackingData | Export-Csv "Remediation-Tracking-$(Get-Date -Format 'yyyyMMdd').
 
 The XML report provides **standards-compliant, hierarchical data** specifically optimized for SIEM ingestion, compliance management systems, and enterprise security tools.
 
-### XML Structure (New in v5.3)
+### XML Structure (New in v6.0)
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <security_audit>
@@ -1261,7 +1261,7 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
     <operating_system>Microsoft Windows 11 Pro</operating_system>
     <scan_date>2024-12-30 14:30:22</scan_date>
     <duration>00:05:34</duration>
-    <total_checks>550</total_checks>
+    <total_checks>1855</total_checks>
     <pass_count>487</pass_count>
     <fail_count>34</fail_count>
     <warning_count>18</warning_count>
@@ -1420,7 +1420,7 @@ Real-time progress display during script execution with color-coded status indic
 ### Console Output Format
 
 ```
-[*] Starting Windows Security Audit Script v5.3
+[*] Starting Windows Security Audit Script v6.0
 [*] Output Directory: C:\SecurityAudit\Reports
 [*] Running Modules: Core, STIG, NIST, CIS, NSA, CISA, MS
 
@@ -1452,7 +1452,7 @@ Real-time progress display during script execution with color-coded status indic
 [*] ========================================
 [*] Audit Complete!
 [*] ========================================
-[*] Total Checks: 550
+[*] Total Checks: 1855
 [*] Passed: 487 (88.5%)
 [*] Failed: 34 (6.2%)
 [*] Warnings: 18 (3.3%)
