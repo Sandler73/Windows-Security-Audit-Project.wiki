@@ -21,7 +21,7 @@ Common issues and solutions for the Windows Security Audit Script.
 
 **Full Error:**
 ```
-.\Windows-Security-Audit-Project.ps1 : File C:\Path\Windows-Security-Audit-Project.ps1 cannot be loaded because running scripts is disabled on this system.
+.\Windows-Security-Audit.ps1 : File C:\Path\Windows-Security-Audit.ps1 cannot be loaded because running scripts is disabled on this system.
 ```
 
 **Cause:** PowerShell execution policy is set to Restricted.
@@ -43,7 +43,7 @@ Get-ExecutionPolicy
 **Alternative (Temporary):**
 ```powershell
 # Bypass for single execution
-PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit-Project.ps1"
+PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit.ps1"
 ```
 
 ---
@@ -52,7 +52,7 @@ PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit-Project.p
 
 **Full Error:**
 ```
-Import-Module : The specified module 'Module-STIG.ps1' was not loaded because no valid module file was found
+Import-Module : The specified module 'module-stig.ps1' was not loaded because no valid module file was found
 ```
 
 **Cause:** Script cannot locate module files.
@@ -63,12 +63,12 @@ Import-Module : The specified module 'Module-STIG.ps1' was not loaded because no
 Test-Path ".\Modules"
 
 # List module files
-Get-ChildItem ".\Modules\*.ps1"
+Get-ChildItem ".\modules\*.ps1"
 
 # Should show:
-# Module-Core.ps1
-# Module-STIG.ps1
-# Module-NIST.ps1
+# module-core.ps1
+# module-stig.ps1
+# module-nist.ps1
 # etc.
 ```
 
@@ -78,13 +78,13 @@ Get-ChildItem ".\Modules\*.ps1"
 cd C:\Path\To\Windows-Security-Audit-Project
 
 # Then run
-.\Windows-Security-Audit-Project.ps1
+.\Windows-Security-Audit.ps1
 ```
 
 **Solution 3: Use Full Paths**
 ```powershell
 # If running from elsewhere, use full path
-C:\SecurityAudit\Windows-Security-Audit-Project.ps1
+C:\SecurityAudit\Windows-Security-Audit.ps1
 ```
 
 ---
@@ -105,13 +105,13 @@ C:\SecurityAudit\Windows-Security-Audit-Project.ps1
 # 4. Navigate to script directory
 cd C:\Path\To\Script
 # 5. Run script
-.\Windows-Security-Audit-Project.ps1
+.\Windows-Security-Audit.ps1
 ```
 
 **Check for Syntax Errors:**
 ```powershell
 # Validate script syntax
-$null = [System.Management.Automation.PSParser]::Tokenize((Get-Content ".\Windows-Security-Audit-Project.ps1" -Raw), [ref]$null)
+$null = [System.Management.Automation.PSParser]::Tokenize((Get-Content ".\Windows-Security-Audit.ps1" -Raw), [ref]$null)
 # If no errors, script syntax is valid
 ```
 
@@ -164,7 +164,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 **Solution 2: Use Bypass**
 ```powershell
 # Run script with bypass (no permanent change)
-PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit-Project.ps1"
+PowerShell.exe -ExecutionPolicy Bypass -File ".\Windows-Security-Audit.ps1"
 ```
 
 **Solution 3: Check Group Policy**
@@ -196,7 +196,7 @@ Get-ExecutionPolicy -List
 3. Run that module standalone for detailed error:
 ```powershell
 # Example: Test STIG module independently
-Import-Module ".\Modules\Module-STIG.ps1" -Force
+Import-Module ".\modules\module-stig.ps1" -Force
 # Check for import errors
 ```
 
@@ -239,7 +239,7 @@ auditpol /get /subcategory:"..." returned no results
 # Press Ctrl+C to cancel
 
 # Try running problematic module standalone with verbose output
-.\Modules\Module-STIG.ps1 -Verbose
+.\modules\module-stig.ps1 -Verbose
 ```
 
 **Common Causes:**
@@ -277,7 +277,7 @@ $acl.Access | Where-Object { $_.IdentityReference -like "*$env:USERNAME*" }
 **Solution 3: Specify Different Output Path**
 ```powershell
 # Try writing to a different location
-.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\Temp\SecurityAudit"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\Temp\SecurityAudit"
 ```
 
 ---
@@ -375,7 +375,7 @@ $log = Get-WinEvent -ListLog Security
 **Solution: Run Fewer Modules**
 ```powershell
 # Run quick assessment first
-.\Windows-Security-Audit-Project.ps1 -Modules Core
+.\Windows-Security-Audit.ps1 -Modules Core
 ```
 
 ---
@@ -392,7 +392,7 @@ $log = Get-WinEvent -ListLog Security
 Press Ctrl+C
 
 # Run with reduced scope
-.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG
+.\Windows-Security-Audit.ps1 -Modules Core,STIG
 ```
 
 ---
@@ -411,7 +411,7 @@ Press Ctrl+C
 
 # Or force module reload
 Remove-Module Module-* -Force -ErrorAction SilentlyContinue
-.\Windows-Security-Audit-Project.ps1
+.\Windows-Security-Audit.ps1
 ```
 
 ---
@@ -560,7 +560,7 @@ $PSVersionTable
 [System.Environment]::OSVersion
 
 # Script version (from script file header)
-Get-Content ".\Windows-Security-Audit-Project.ps1" -TotalCount 10
+Get-Content ".\Windows-Security-Audit.ps1" -TotalCount 10
 
 # Error message (full text)
 # Screenshot of error if helpful
@@ -595,3 +595,25 @@ This is an open-source project maintained by volunteers. For commercial support 
 ---
 
 **Still having issues?** [Open an issue on GitHub](https://github.com/Sandler73/Windows-Security-Audit-Project/issues/new)
+
+### Standalone Module Execution Issues
+
+**Issue:** Module runs but shows empty or incomplete SharedData
+
+**Cause:** When running a module directly (e.g., `.\modules\module-cis.ps1`), the standalone block auto-initializes SharedData but some fields may be limited without the orchestrator.
+
+**Solution:**
+```powershell
+# Ensure you run from the project root directory
+cd C:\Path\To\Windows-Security-Audit
+.\modules\module-cis.ps1
+
+# If cache-related warnings appear, the shared_components library is optional
+# The module will function correctly without it
+```
+
+**Issue:** Cache warnings during standalone execution
+
+**Cause:** The cache helper looks for `shared_components\audit-common.ps1` which may not exist yet.
+
+**Solution:** This is expected behavior. Standalone mode gracefully falls back to direct registry queries when cache is unavailable. No action needed.
