@@ -16,9 +16,9 @@ Welcome to the comprehensive documentation for the Windows Security Audit Script
 
 The Windows Security Audit Script is a comprehensive PowerShell-based security compliance auditing tool that:
 
-- ✅ Performs **550+ automated security checks**
-- ✅ Evaluates against **7 major security frameworks** (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft, Core)
-- ✅ Generates reports in **3 formats** (HTML, JSON, CSV)
+- ✅ Performs **1,855 automated security checks**
+- ✅ Evaluates against **8 major security frameworks** (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft, Core)
+- ✅ Generates reports in **5 formats** (HTML, JSON, CSV)
 - ✅ Provides **detailed remediation guidance** with PowerShell commands
 - ✅ Operates **read-only** with no system changes
 - ✅ **Open source** and free to use
@@ -27,13 +27,14 @@ The Windows Security Audit Script is a comprehensive PowerShell-based security c
 
 | Framework | Purpose | Checks |
 |-----------|---------|--------|
-| **DISA STIG** | DoD Security Technical Implementation Guide | 90+ |
-| **NIST 800-53** | Federal security controls & Cybersecurity Framework | 50+ |
-| **CIS Benchmarks** | Industry consensus best practices | 100+ |
-| **NSA Guidance** | Nation-state threat mitigation | 60+ |
-| **CISA Performance Goals** | Critical infrastructure protection | 80+ |
-| **Microsoft Baselines** | Vendor security recommendations | 80+ |
-| **Core Security** | Essential Windows baseline | 40+ |
+| **DISA STIG** | DoD Security Technical Implementation Guide | 184 |
+| **NIST 800-53** | Federal security controls & Cybersecurity Framework | 473 |
+| **CIS Benchmarks** | Industry consensus best practices | 222 |
+| **NSA Guidance** | Nation-state threat mitigation | 172 |
+| **CISA Performance Goals** | Critical infrastructure protection | 230 |
+| **Microsoft Baselines** | Vendor security recommendations | 313 |
+| **Microsoft Defender ATP** | Endpoint detection & response assessment | 85 |
+| **Core Security** | Essential Windows baseline | 176 |
 
 ---
 
@@ -124,7 +125,7 @@ Each section includes:
 #### [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Module-Documentation)
 **Deep dive into each security module**
 
-For each of the 7 modules:
+For each of the 8 modules:
 - Module overview and purpose
 - Check categories and count
 - Execution time expectations
@@ -309,19 +310,19 @@ See [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audi
 
 ```powershell
 # Run all checks with all output formats
-.\Windows-Security-Audit-Project.ps1
+.\Windows-Security-Audit.ps1
 
 # Run specific modules
-.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST,CIS
+.\Windows-Security-Audit.ps1 -Modules STIG,NIST,CIS
 
 # Generate JSON only for automation
-.\Windows-Security-Audit-Project.ps1 -OutputFormats JSON -NoConsoleOutput
+.\Windows-Security-Audit.ps1 -OutputFormats JSON -NoConsoleOutput
 
 # Custom output directory
-.\Windows-Security-Audit-Project.ps1 -OutputPath "C:\SecurityAudits"
+.\Windows-Security-Audit.ps1 -OutputPath "C:\SecurityAudits"
 
 # Verbose mode for troubleshooting
-.\Windows-Security-Audit-Project.ps1 -Verbose
+.\Windows-Security-Audit.ps1 -Verbose
 ```
 
 ### Module Selection Guide
@@ -350,9 +351,9 @@ See [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audi
 
 See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/CHANGELOG.md) for complete version history.
 
-**Current Version: 5.0**
+**Current Version: 6.0**
 - Complete modular rewrite
-- 550+ security checks across 7 frameworks
+- 1,855 security checks across 8 frameworks
 - Multiple output formats (HTML, JSON, CSV)
 - Improved error handling
 - Comprehensive documentation
