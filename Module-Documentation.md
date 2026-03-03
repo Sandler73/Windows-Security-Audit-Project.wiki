@@ -4,21 +4,24 @@ Detailed documentation for each security audit module.
 
 ## Table of Contents
 
-- [Module-Core.ps1](#module-coreps1)
-- [Module-STIG.ps1](#module-stigps1)
-- [Module-NIST.ps1](#module-nistps1)
-- [Module-CIS.ps1](#module-cisps1)
-- [Module-NSA.ps1](#module-nsaps1)
-- [Module-CISA.ps1](#module-cisaps1)
-- [Module-MS.ps1](#module-msps1)
+- [module-core.ps1](#module-coreps1)
+- [module-stig.ps1](#module-stigps1)
+- [module-nist.ps1](#module-nistps1)
+- [module-cis.ps1](#module-cisps1)
+- [module-nsa.ps1](#module-nsaps1)
+- [module-cisa.ps1](#module-cisaps1)
+- [module-ms.ps1](#module-msps1)
+- [module-ms-defenderatp.ps1](#module-ms-defenderatpps1)
 
 ---
 
-## Module-Core.ps1
+## module-core.ps1
 
 **Purpose:** Essential Windows security baseline checks  
-**Checks:** 40+  
+**Checks:** 176  
 **Execution Time:** ~30-60 seconds  
+**Severity Coverage:** 176/176 (100%)  
+**Cross-References:** 127 mappings  
 **Best For:** Quick security assessments, workstation baselines
 
 ### Overview
@@ -73,10 +76,10 @@ The Core module contains fundamental security checks that every Windows system s
 
 ```powershell
 # Run Core module only
-.\Windows-Security-Audit-Project.ps1 -Modules Core
+.\Windows-Security-Audit.ps1 -Modules Core
 
 # Core module as baseline + another framework
-.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG
+.\Windows-Security-Audit.ps1 -Modules Core,STIG
 ```
 
 ### When to Use
@@ -88,10 +91,10 @@ The Core module contains fundamental security checks that every Windows system s
 
 ---
 
-## Module-STIG.ps1
+## module-stig.ps1
 
 **Purpose:** DISA STIG (Security Technical Implementation Guide) compliance  
-**Checks:** 90+  
+**Checks:** 184  
 **Execution Time:** ~2-3 minutes  
 **Best For:** DoD, Federal contractors, high-security environments
 
@@ -163,10 +166,10 @@ All 18 required audit subcategories with Success/Failure requirements:
 
 ```powershell
 # Full STIG assessment
-.\Windows-Security-Audit-Project.ps1 -Modules STIG
+.\Windows-Security-Audit.ps1 -Modules STIG
 
 # STIG + related frameworks
-.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST
+.\Windows-Security-Audit.ps1 -Modules STIG,NIST
 ```
 
 ### Output Interpretation
@@ -186,10 +189,10 @@ Results include:
 
 ---
 
-## Module-NIST.ps1
+## module-nist.ps1
 
 **Purpose:** NIST 800-53 and Cybersecurity Framework compliance  
-**Checks:** 50+  
+**Checks:** 473  
 **Execution Time:** ~1-2 minutes  
 **Best For:** Federal agencies (FISMA), FedRAMP, risk-based frameworks
 
@@ -260,10 +263,10 @@ Many NIST 800-171 requirements (for CUI protection) overlap with 800-53 controls
 
 ```powershell
 # NIST assessment
-.\Windows-Security-Audit-Project.ps1 -Modules NIST
+.\Windows-Security-Audit.ps1 -Modules NIST
 
 # NIST + FISMA-related frameworks
-.\Windows-Security-Audit-Project.ps1 -Modules NIST,CISA
+.\Windows-Security-Audit.ps1 -Modules NIST,CISA
 ```
 
 ### Control Mapping
@@ -285,10 +288,10 @@ Details: NIST 800-53 AC-7: Account lockout protects against brute force attacks
 
 ---
 
-## Module-CIS.ps1
+## module-cis.ps1
 
 **Purpose:** CIS (Center for Internet Security) Benchmarks compliance  
-**Checks:** 100+  
+**Checks:** 222  
 **Execution Time:** ~2-3 minutes  
 **Best For:** Industry best practices, all organizations
 
@@ -392,10 +395,10 @@ This module primarily implements **Scored** recommendations.
 
 ```powershell
 # CIS assessment
-.\Windows-Security-Audit-Project.ps1 -Modules CIS
+.\Windows-Security-Audit.ps1 -Modules CIS
 
 # CIS + related standards
-.\Windows-Security-Audit-Project.ps1 -Modules CIS,MS
+.\Windows-Security-Audit.ps1 -Modules CIS,MS
 ```
 
 ### CIS-CAT Integration
@@ -415,10 +418,10 @@ For official CIS scoring:
 
 ---
 
-## Module-NSA.ps1
+## module-nsa.ps1
 
 **Purpose:** NSA Cybersecurity guidance and best practices  
-**Checks:** 60+  
+**Checks:** 172  
 **Execution Time:** ~1-2 minutes  
 **Best For:** Nation-state threat mitigation, critical infrastructure
 
@@ -511,10 +514,10 @@ Implements NSA Cybersecurity Information Sheets and guidance documents focused o
 
 ```powershell
 # NSA assessment
-.\Windows-Security-Audit-Project.ps1 -Modules NSA
+.\Windows-Security-Audit.ps1 -Modules NSA
 
 # NSA + critical infrastructure frameworks
-.\Windows-Security-Audit-Project.ps1 -Modules NSA,CISA
+.\Windows-Security-Audit.ps1 -Modules NSA,CISA
 ```
 
 ### Threat Focus
@@ -538,10 +541,10 @@ NSA guidance specifically addresses:
 
 ---
 
-## Module-CISA.ps1
+## module-cisa.ps1
 
 **Purpose:** CISA Cybersecurity Performance Goals  
-**Checks:** 80+  
+**Checks:** 230  
 **Execution Time:** ~2 minutes  
 **Best For:** Critical infrastructure, small/medium businesses, high-ROI security
 
@@ -672,10 +675,10 @@ CISA maintains catalog of actively exploited CVEs. This module checks patch mana
 
 ```powershell
 # CISA CPG assessment
-.\Windows-Security-Audit-Project.ps1 -Modules CISA
+.\Windows-Security-Audit.ps1 -Modules CISA
 
 # Critical infrastructure combo
-.\Windows-Security-Audit-Project.ps1 -Modules CISA,NSA
+.\Windows-Security-Audit.ps1 -Modules CISA,NSA
 ```
 
 ### High-ROI Focus
@@ -696,10 +699,10 @@ CISA CPGs prioritize controls that:
 
 ---
 
-## Module-MS.ps1
+## module-ms.ps1
 
 **Purpose:** Microsoft Security Baselines and recommendations  
-**Checks:** 80+  
+**Checks:** 230  
 **Execution Time:** ~1-2 minutes  
 **Best For:** All Windows environments, Microsoft ecosystem
 
@@ -859,10 +862,10 @@ Implements Microsoft's Security Compliance Toolkit (SCT) baselines and security 
 
 ```powershell
 # Microsoft baseline assessment
-.\Windows-Security-Audit-Project.ps1 -Modules MS
+.\Windows-Security-Audit.ps1 -Modules MS
 
 # Microsoft + industry standards
-.\Windows-Security-Audit-Project.ps1 -Modules MS,CIS
+.\Windows-Security-Audit.ps1 -Modules MS,CIS
 ```
 
 ### Security Compliance Toolkit
@@ -889,7 +892,7 @@ This module checks if systems align with these baselines.
 
 | Feature | Core | STIG | NIST | CIS | NSA | CISA | MS |
 |---------|------|------|------|-----|-----|------|-----|
-| **Checks** | 40+ | 90+ | 50+ | 100+ | 60+ | 80+ | 80+ |
+| **Checks** | 176 | 184 | 473 | 222 | 172 | 230 | 80+ |
 | **Execution Time** | ~30s | ~3m | ~2m | ~3m | ~2m | ~2m | ~2m |
 | **Framework Specific** | No | Yes | Yes | Yes | Yes | Yes | Yes |
 | **Severity Ratings** | No | CAT I/II/III | Control Families | Level 1/2 | Best Practices | CPGs | Recommendations |
@@ -902,32 +905,32 @@ This module checks if systems align with these baselines.
 
 ### Comprehensive Audit
 ```powershell
-# All modules (550+ checks)
-.\Windows-Security-Audit-Project.ps1
+# All modules (1,855 checks)
+.\Windows-Security-Audit.ps1
 ```
 
 ### Federal/Government Systems
 ```powershell
 # STIG, NIST, CISA combo
-.\Windows-Security-Audit-Project.ps1 -Modules STIG,NIST,CISA
+.\Windows-Security-Audit.ps1 -Modules STIG,NIST,CISA
 ```
 
 ### Enterprise Best Practices
 ```powershell
 # CIS and Microsoft baselines
-.\Windows-Security-Audit-Project.ps1 -Modules CIS,MS
+.\Windows-Security-Audit.ps1 -Modules CIS,MS
 ```
 
 ### High-Security Environment
 ```powershell
 # STIG, NSA, CISA, MS
-.\Windows-Security-Audit-Project.ps1 -Modules STIG,NSA,CISA,MS
+.\Windows-Security-Audit.ps1 -Modules STIG,NSA,CISA,MS
 ```
 
 ### Quick + Compliance
 ```powershell
 # Core baseline + specific framework
-.\Windows-Security-Audit-Project.ps1 -Modules Core,STIG
+.\Windows-Security-Audit.ps1 -Modules Core,STIG
 ```
 
 ---
@@ -935,3 +938,77 @@ This module checks if systems align with these baselines.
 **For detailed framework information:** See [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Framework-Reference)  
 **For usage examples:** See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide)  
 **For troubleshooting:** See [Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Troubleshooting-Guide)
+
+---
+
+## module-ms-defenderatp.ps1
+
+**Purpose:** Microsoft Defender for Endpoint (ATP/EDR) comprehensive assessment  
+**Checks:** 85  
+**Execution Time:** ~15-30 seconds  
+**Severity Coverage:** 85/85 (100%)  
+**Cross-References:** 71 mappings  
+**Best For:** Organizations using Microsoft Defender for Endpoint, EDR validation
+
+### Overview
+
+The MS-DefenderATP module provides deep analysis of Microsoft Defender for Endpoint capabilities, covering EDR functionality, threat and vulnerability management, and advanced protection features that go beyond the standard Defender AV checks in the MS module.
+
+### Check Categories
+
+| Category | Checks | Description |
+|----------|--------|-------------|
+| **Onboarding** | 9 | Defender for Endpoint onboarding status, Sense service health |
+| **EDR Block Mode** | 5 | EDR in block mode configuration and effectiveness |
+| **Connectivity** | 8 | Cloud connectivity, telemetry, service URLs |
+| **Scanning** | 13 | Advanced scanning capabilities, scan scheduling |
+| **Tamper Protection** | 6 | Anti-tampering configuration and status |
+| **ASR Details** | 5 | Advanced ASR rules analysis beyond basic MS module |
+| **Exclusions** | 7 | Exclusions and exceptions audit (security risk assessment) |
+| **AIR** | 6 | Automated Investigation and Response configuration |
+| **TVM** | 6 | Threat and Vulnerability Management integration |
+| **Custom Indicators** | 4 | Custom indicator (IoC) configuration |
+| **Device Control** | 4 | Device control policies and USB restrictions |
+| **Network Protection** | 3 | Network protection beyond standard firewall |
+| **Web Filtering** | 4 | Web content filtering and category blocking |
+| **Advanced Features** | 5 | Advanced ATP features and integrations |
+
+### Key Checks
+
+#### EDR and Onboarding
+- Defender for Endpoint onboarding status verification
+- Sense service (EDR agent) running and healthy
+- EDR in block mode for passive-mode coverage
+- Cloud connectivity to Defender for Endpoint service
+- Telemetry and diagnostic data configuration
+
+#### Threat and Vulnerability Management
+- TVM integration health and feature availability
+- Vulnerability assessment scanning status
+- Security recommendations tracking
+- Software inventory completeness
+- Exposure score and risk assessment
+
+#### Advanced Protection
+- Automated Investigation and Response (AIR) enabled
+- Tamper protection preventing security setting changes
+- Custom IoC (Indicators of Compromise) configuration
+- Device control policies for removable media
+- Web content filtering categories
+
+### Usage
+
+```powershell
+# Run Defender ATP module with standard MS module
+.\Windows-Security-Audit.ps1 -Modules MS,MS-DefenderATP
+
+# Run standalone for quick EDR health check
+.\modules\module-ms-defenderatp.ps1
+```
+
+### Notes
+
+- Requires systems enrolled in Microsoft Defender for Endpoint
+- Some checks require Defender for Endpoint Plan 2 features
+- Results may show "Info" status on systems not onboarded to MDE
+- Complements (does not replace) the MS module Defender AV checks
