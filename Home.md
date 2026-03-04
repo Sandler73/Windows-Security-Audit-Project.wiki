@@ -16,9 +16,9 @@ Welcome to the comprehensive documentation for the Windows Security Audit Script
 
 The Windows Security Audit Script is a comprehensive PowerShell-based security compliance auditing tool that:
 
-- ✅ Performs **1,855 automated security checks**
-- ✅ Evaluates against **8 major security frameworks** (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft, Core)
-- ✅ Generates reports in **5 formats** (HTML, JSON, CSV)
+- ✅ Performs **3,199 automated security checks**
+- ✅ Evaluates against **16 major security frameworks** (DISA STIG, NIST 800-53, CIS, NSA, CISA, Microsoft, Core, ACSC, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2)
+- ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML) plus 6 browser-based exports
 - ✅ Provides **detailed remediation guidance** with PowerShell commands
 - ✅ Operates **read-only** with no system changes
 - ✅ **Open source** and free to use
@@ -27,14 +27,14 @@ The Windows Security Audit Script is a comprehensive PowerShell-based security c
 
 | Framework | Purpose | Checks |
 |-----------|---------|--------|
-| **DISA STIG** | DoD Security Technical Implementation Guide | 184 |
-| **NIST 800-53** | Federal security controls & Cybersecurity Framework | 473 |
-| **CIS Benchmarks** | Industry consensus best practices | 222 |
-| **NSA Guidance** | Nation-state threat mitigation | 172 |
-| **CISA Performance Goals** | Critical infrastructure protection | 230 |
-| **Microsoft Baselines** | Vendor security recommendations | 313 |
-| **Microsoft Defender ATP** | Endpoint detection & response assessment | 85 |
-| **Core Security** | Essential Windows baseline | 176 |
+| **DISA STIG** | DoD Security Technical Implementation Guide | 185 |
+| **NIST 800-53** | Federal security controls & Cybersecurity Framework | 474 |
+| **CIS Benchmarks** | Industry consensus best practices | 223 |
+| **NSA Guidance** | Nation-state threat mitigation | 173 |
+| **CISA Performance Goals** | Critical infrastructure protection | 231 |
+| **Microsoft Baselines** | Vendor security recommendations | 314 |
+| **Microsoft Defender ATP** | Endpoint detection & response assessment | 86 |
+| **Core Security** | Essential Windows baseline | 177 |
 
 ---
 
@@ -125,7 +125,7 @@ Each section includes:
 #### [Module Documentation](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Module-Documentation)
 **Deep dive into each security module**
 
-For each of the 8 modules:
+For each of the 16 modules:
 - Module overview and purpose
 - Check categories and count
 - Execution time expectations
@@ -353,7 +353,7 @@ See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/b
 
 **Current Version: 6.0**
 - Complete modular rewrite
-- 1,855 security checks across 8 frameworks
+- 3,199 security checks across 16 frameworks
 - Multiple output formats (HTML, JSON, CSV)
 - Improved error handling
 - Comprehensive documentation
