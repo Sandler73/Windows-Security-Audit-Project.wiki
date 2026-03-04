@@ -51,14 +51,14 @@ Comprehensive guide to using the Windows Security Audit Script for various secur
 
 | Module | Framework | Checks | Primary Use Case |
 |--------|-----------|--------|------------------|
-| **Core** | Essential Windows Security | 176 | Quick baseline assessment |
-| **STIG** | DISA STIGs (CAT I/II/III) | 184 | DoD/Federal compliance |
-| **NIST** | NIST 800-53 Rev 5, CSF | 473 | FISMA, FedRAMP compliance |
-| **CIS** | CIS Benchmarks | 222 | Industry best practices |
-| **NSA** | NSA Cybersecurity Guidance | 172 | Nation-state threat mitigation |
-| **CISA** | CISA Performance Goals | 230 | Critical infrastructure protection |
-| **MS** | Microsoft Security Baselines | 313 | Microsoft recommendations |
-| **MS-DefenderATP** | Defender for Endpoint ATP | 85 | EDR, onboarding, TVM, advanced protection |
+| **Core** | Essential Windows Security | 177 | Quick baseline assessment |
+| **STIG** | DISA STIGs (CAT I/II/III) | 185 | DoD/Federal compliance |
+| **NIST** | NIST 800-53 Rev 5, CSF | 474 | FISMA, FedRAMP compliance |
+| **CIS** | CIS Benchmarks | 223 | Industry best practices |
+| **NSA** | NSA Cybersecurity Guidance | 173 | Nation-state threat mitigation |
+| **CISA** | CISA Performance Goals | 231 | Critical infrastructure protection |
+| **MS** | Microsoft Security Baselines | 314 | Microsoft recommendations |
+| **MS-DefenderATP** | Defender for Endpoint ATP | 86 | EDR, onboarding, TVM, advanced protection |
 
 ### Module Selection Examples
 
@@ -774,7 +774,7 @@ foreach ($system in $pilotSystems) {
     "ScanDate": "2024-12-30 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST"],
-    "TotalChecks": 1855,
+    "TotalChecks": 3199,
     "PassCount": 487,
     "FailCount": 34,
     "WarningCount": 21,
@@ -826,7 +826,7 @@ foreach ($system in $pilotSystems) {
     <operating_system>Microsoft Windows 10 Pro</operating_system>
     <scan_date>2024-12-30 14:30:22</scan_date>
     <duration>00:05:34</duration>
-    <total_checks>1855</total_checks>
+    <total_checks>3199</total_checks>
     <pass_count>487</pass_count>
     <fail_count>34</fail_count>
   </metadata>
@@ -1212,6 +1212,8 @@ Copy-Item ".\Security-Audit-Report-*.html" -Destination $archivePath
 # - SOX: 7 years
 # - HIPAA: 6 years
 # - GDPR: Varies by data type
+# - PCI DSS: 1 year minimum
+# - SOC 2: Per audit period
 # - PCI DSS: 1 year (3 months immediately available)
 ```
 
