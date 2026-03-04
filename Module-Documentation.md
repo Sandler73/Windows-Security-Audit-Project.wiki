@@ -4,21 +4,260 @@ Detailed documentation for each security audit module.
 
 ## Table of Contents
 
-- [module-core.ps1](#module-coreps1)
-- [module-stig.ps1](#module-stigps1)
-- [module-nist.ps1](#module-nistps1)
+- [module-acsc.ps1](#module-acscps1)
 - [module-cis.ps1](#module-cisps1)
-- [module-nsa.ps1](#module-nsaps1)
 - [module-cisa.ps1](#module-cisaps1)
+- [module-cmmc.ps1](#module-cmmcps1)
+- [module-core.ps1](#module-coreps1)
+- [module-enisa.ps1](#module-enisaps1)
+- [module-gdpr.ps1](#module-gdprps1)
+- [module-hipaa.ps1](#module-hipaaps1)
+- [module-iso27001.ps1](#module-iso27001ps1)
 - [module-ms.ps1](#module-msps1)
 - [module-ms-defenderatp.ps1](#module-ms-defenderatpps1)
+- [module-nist.ps1](#module-nistps1)
+- [module-nsa.ps1](#module-nsaps1)
+- [module-pcidss.ps1](#module-pcidssps1)
+- [module-soc2.ps1](#module-soc2ps1)
+- [module-stig.ps1](#module-stigps1)
 
 ---
+
+
+---
+
+## module-acsc.ps1
+
+**Purpose:** Australian Cyber Security Centre Essential Eight Maturity Model assessment  
+**Checks:** 123  
+**Execution Time:** ~15-25 seconds  
+**Severity Coverage:** 123/123 (100%)  
+**Best For:** Australian government agencies, organizations adopting Essential Eight
+
+### Categories (8)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | E1 App Control | ~15 | AppLocker service, executable rules, WDAC enforcement, SRP policies, constrained language mode |
+| 2 | E2 Patch Apps | ~12 | Office version currency, .NET Framework, Java detection, Flash EOL |
+| 3 | E3 Office Macros | ~12 | VBA warnings for Word/Excel, internet macro blocking, VBA object model access |
+| 4 | E4 App Hardening | ~15 | Flash COM killbit, OLE package blocking, SmartScreen, Windows Script Host |
+| 5 | E5 Admin Privs | ~20 | Admin group size, UAC, consent prompt, token filtering, LSA protection |
+| 6 | E6 Patch OS | ~15 | Windows Update service, hotfix recency, OS EOL detection, auto-update |
+| 7 | E7 MFA | ~15 | Credential Guard, Windows Hello, smart card removal, screen lock timeout |
+| 8 | E8 Backups | ~19 | VSS service, System Restore, BitLocker recovery, Controlled Folder Access |
+
+### Standalone Usage
+```powershell
+.\modules\module-acsc.ps1
+```
+
+---
+
+## module-cmmc.ps1
+
+**Purpose:** Cybersecurity Maturity Model Certification Level 2 compliance assessment  
+**Checks:** 103  
+**Execution Time:** ~15-20 seconds  
+**Severity Coverage:** 103/103 (100%)  
+**Best For:** DoD contractors, organizations handling CUI, NIST SP 800-171 alignment
+
+### Categories (7)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | AC Access Control | ~18 | Least privilege, session management, remote access, account lockout |
+| 2 | AU Audit | ~15 | Logging, audit trail protection, event correlation, log retention |
+| 3 | CM Config Mgmt | ~15 | Baseline configuration, change control, software restrictions |
+| 4 | IA Authentication | ~18 | Password policy, multi-factor, credential protection, session lock |
+| 5 | MP Media | ~10 | Media protection, sanitization, removable media controls |
+| 6 | SC Comms | ~15 | Encryption, boundary protection, session integrity, TLS |
+| 7 | SI Integrity | ~12 | Malware protection, monitoring, software integrity, patching |
+
+### Standalone Usage
+```powershell
+.\modules\module-cmmc.ps1
+```
+
+---
+
+## module-enisa.ps1
+
+**Purpose:** ENISA Cybersecurity Good Practices for SMEs and organizations  
+**Checks:** 198  
+**Execution Time:** ~20-30 seconds  
+**Severity Coverage:** 198/198 (100%)  
+**Best For:** EU-based organizations, ENISA compliance, European cybersecurity standards
+
+### Categories (10)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | GP.1 Network Security | ~22 | Firewall profiles, SMBv1, SMB signing, LLMNR, NetBIOS, NLA |
+| 2 | GP.2 IAM | ~22 | Guest account, admin rename, password policy, UAC, Credential Guard |
+| 3 | GP.3 Patch Mgmt | ~12 | Windows Update, hotfix recency, auto-update, PowerShell version |
+| 4 | GP.4 Cryptography | ~18 | BitLocker, TLS 1.0/1.1 disabled, SSL 3.0, NULL cipher, RC4 |
+| 5 | GP.5 Logging | ~22 | Security log size, audit logon/privilege, PowerShell logging |
+| 6 | GP.6 Data Protection | ~15 | VSS, System Restore, Recycle Bin, Controlled Folder Access |
+| 7 | GP.7 Incident Response | ~12 | WEF service, Windows Error Reporting, crash dump config |
+| 8 | GP.8 Hardening | ~22 | Secure Boot, DEP, AutoPlay, Remote Registry, cached logons |
+| 9 | GP.9 Web Security | ~12 | SmartScreen, IE Enhanced Security, attachment zone info |
+| 10 | GP.10 Endpoint | ~21 | Defender real-time, signatures, cloud protection, ASLR |
+
+### Standalone Usage
+```powershell
+.\modules\module-enisa.ps1
+```
+
+---
+
+## module-gdpr.ps1
+
+**Purpose:** GDPR technical controls assessment for data protection compliance  
+**Checks:** 133  
+**Execution Time:** ~15-25 seconds  
+**Severity Coverage:** 133/133 (100%)  
+**Best For:** EU data protection compliance, organizations processing EU personal data
+
+### Categories (7)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | Art.5 Principles | ~18 | Data processing principles, storage limitation, integrity |
+| 2 | Art.25 Privacy by Design | ~20 | Default privacy settings, data minimization, access controls |
+| 3 | Art.32 Confidentiality | ~22 | Access control, authentication, privilege management |
+| 4 | Art.32 Encryption | ~18 | BitLocker, TLS, cipher strength, certificate management |
+| 5 | Art.32 Availability | ~18 | Backup, recovery, system resilience, service continuity |
+| 6 | Art.32 Testing | ~18 | Monitoring, audit logging, vulnerability assessment |
+| 7 | Art.33-34 Breach | ~19 | Incident detection, logging, notification readiness |
+
+### Standalone Usage
+```powershell
+.\modules\module-gdpr.ps1
+```
+
+---
+
+## module-hipaa.ps1
+
+**Purpose:** HIPAA Security Rule technical safeguard assessment  
+**Checks:** 184  
+**Execution Time:** ~20-30 seconds  
+**Severity Coverage:** 184/184 (100%)  
+**Best For:** Healthcare organizations, business associates handling ePHI
+
+### Categories (8)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | Access Control | ~28 | Unique user ID, emergency access, automatic logoff, encryption |
+| 2 | Administrative | ~22 | Security management, workforce security, information access |
+| 3 | Audit Controls | ~25 | Audit logging, log review, log protection, event correlation |
+| 4 | Authentication | ~22 | Password policy, multi-factor, credential management |
+| 5 | Integrity | ~20 | Data integrity mechanisms, electronic signatures |
+| 6 | Physical Safeguards | ~18 | Workstation security, device controls, media disposal |
+| 7 | Transmission Security | ~25 | Encryption in transit, TLS, network monitoring |
+| 8 | ePHI Protection | ~24 | Data at rest encryption, backup, access audit trails |
+
+### Standalone Usage
+```powershell
+.\modules\module-hipaa.ps1
+```
+
+---
+
+## module-iso27001.ps1
+
+**Purpose:** ISO/IEC 27001:2022 Annex A control assessment  
+**Checks:** 244  
+**Execution Time:** ~25-40 seconds  
+**Severity Coverage:** 244/244 (100%)  
+**Best For:** ISO 27001 certification, ISMS implementation, international compliance
+
+### Categories (13)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | A.5 Organizational | ~15 | Policies, roles, responsibilities, contact with authorities |
+| 2 | A.6 People | ~12 | Screening, terms of employment, security awareness |
+| 3 | A.7 Physical | ~12 | Security perimeters, office security, equipment protection |
+| 4 | A.8 Authentication | ~22 | Password policy, MFA, credential management, session control |
+| 5 | A.8 Backup | ~18 | Backup procedures, recovery testing, data retention |
+| 6 | A.8 Configuration | ~22 | Baseline configs, change management, capacity planning |
+| 7 | A.8 Cryptography | ~20 | Encryption standards, key management, certificate handling |
+| 8 | A.8 Endpoint Devices | ~18 | Device management, removable media, screen lock |
+| 9 | A.8 Hardening | ~22 | System hardening, unnecessary services, secure defaults |
+| 10 | A.8 Logging | ~22 | Log generation, protection, analysis, clock synchronization |
+| 11 | A.8 Network Security | ~25 | Segmentation, filtering, remote access, wireless security |
+| 12 | A.8 Privileged Access | ~20 | Admin account management, privilege escalation controls |
+| 13 | A.8 Vulnerabilities | ~16 | Vulnerability management, patch management, scanning |
+
+### Standalone Usage
+```powershell
+.\modules\module-iso27001.ps1
+```
+
+---
+
+## module-pcidss.ps1
+
+**Purpose:** PCI DSS v4.0 compliance assessment for cardholder data environments  
+**Checks:** 227  
+**Execution Time:** ~25-35 seconds  
+**Severity Coverage:** 227/227 (100%)  
+**Best For:** Payment card processing, merchant compliance, service provider assessment
+
+### Categories (11)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | Req 1 Network Security | ~22 | Firewall configuration, network segmentation, DMZ controls |
+| 2 | Req 2 Secure Config | ~22 | Default passwords, unnecessary services, hardening standards |
+| 3 | Req 3 Stored Data | ~18 | Data retention, encryption at rest, key management |
+| 4 | Req 4 Crypto Transit | ~20 | TLS configuration, cipher strength, certificate validation |
+| 5 | Req 5 Malware | ~18 | Anti-malware deployment, signature updates, scanning |
+| 6 | Req 6 Secure Systems | ~22 | Patch management, change control, application security |
+| 7 | Req 7 Access Control | ~22 | Need-to-know, RBAC, least privilege, access reviews |
+| 8 | Req 8 Authentication | ~25 | Password complexity, MFA, session management, lockout |
+| 9 | Req 10 Logging | ~25 | Audit trail, log review, time synchronization, log retention |
+| 10 | Req 11 Testing | ~18 | Vulnerability scanning, penetration testing, IDS/IPS |
+| 11 | Req 12 Policies | ~15 | Security policies, risk assessment, incident response |
+
+### Standalone Usage
+```powershell
+.\modules\module-pcidss.ps1
+```
+
+---
+
+## module-soc2.ps1
+
+**Purpose:** SOC 2 Type II Trust Service Criteria assessment  
+**Checks:** 124  
+**Execution Time:** ~15-20 seconds  
+**Severity Coverage:** 124/124 (100%)  
+**Best For:** Service organizations, SaaS providers, cloud service compliance
+
+### Categories (6)
+
+| # | Category | Checks | Focus |
+|---|----------|--------|-------|
+| 1 | CC5 Control Activities | ~22 | Security configurations, policy enforcement, change management |
+| 2 | CC6 Logical Access | ~25 | Authentication, authorization, access controls, session mgmt |
+| 3 | CC7 Operations | ~22 | Monitoring, incident detection, response procedures |
+| 4 | CC8 Change Mgmt | ~18 | Configuration baselines, change control, testing |
+| 5 | A1 Availability | ~20 | Backup, recovery, resilience, capacity monitoring |
+| 6 | C1 Confidentiality | ~17 | Encryption, data classification, access restrictions |
+
+### Standalone Usage
+```powershell
+.\modules\module-soc2.ps1
+```
 
 ## module-core.ps1
 
 **Purpose:** Essential Windows security baseline checks  
-**Checks:** 176  
+**Checks:** 177  
 **Execution Time:** ~30-60 seconds  
 **Severity Coverage:** 176/176 (100%)  
 **Cross-References:** 127 mappings  
@@ -94,7 +333,7 @@ The Core module contains fundamental security checks that every Windows system s
 ## module-stig.ps1
 
 **Purpose:** DISA STIG (Security Technical Implementation Guide) compliance  
-**Checks:** 184  
+**Checks:** 185  
 **Execution Time:** ~2-3 minutes  
 **Best For:** DoD, Federal contractors, high-security environments
 
@@ -192,7 +431,7 @@ Results include:
 ## module-nist.ps1
 
 **Purpose:** NIST 800-53 and Cybersecurity Framework compliance  
-**Checks:** 473  
+**Checks:** 474  
 **Execution Time:** ~1-2 minutes  
 **Best For:** Federal agencies (FISMA), FedRAMP, risk-based frameworks
 
@@ -291,7 +530,7 @@ Details: NIST 800-53 AC-7: Account lockout protects against brute force attacks
 ## module-cis.ps1
 
 **Purpose:** CIS (Center for Internet Security) Benchmarks compliance  
-**Checks:** 222  
+**Checks:** 223  
 **Execution Time:** ~2-3 minutes  
 **Best For:** Industry best practices, all organizations
 
@@ -421,7 +660,7 @@ For official CIS scoring:
 ## module-nsa.ps1
 
 **Purpose:** NSA Cybersecurity guidance and best practices  
-**Checks:** 172  
+**Checks:** 173  
 **Execution Time:** ~1-2 minutes  
 **Best For:** Nation-state threat mitigation, critical infrastructure
 
@@ -544,7 +783,7 @@ NSA guidance specifically addresses:
 ## module-cisa.ps1
 
 **Purpose:** CISA Cybersecurity Performance Goals  
-**Checks:** 230  
+**Checks:** 231  
 **Execution Time:** ~2 minutes  
 **Best For:** Critical infrastructure, small/medium businesses, high-ROI security
 
@@ -702,7 +941,7 @@ CISA CPGs prioritize controls that:
 ## module-ms.ps1
 
 **Purpose:** Microsoft Security Baselines and recommendations  
-**Checks:** 230  
+**Checks:** 231  
 **Execution Time:** ~1-2 minutes  
 **Best For:** All Windows environments, Microsoft ecosystem
 
@@ -892,7 +1131,7 @@ This module checks if systems align with these baselines.
 
 | Feature | Core | STIG | NIST | CIS | NSA | CISA | MS |
 |---------|------|------|------|-----|-----|------|-----|
-| **Checks** | 176 | 184 | 473 | 222 | 172 | 230 | 80+ |
+| **Checks** | 177 | 185 | 474 | 223 | 173 | 231 | 80+ |
 | **Execution Time** | ~30s | ~3m | ~2m | ~3m | ~2m | ~2m | ~2m |
 | **Framework Specific** | No | Yes | Yes | Yes | Yes | Yes | Yes |
 | **Severity Ratings** | No | CAT I/II/III | Control Families | Level 1/2 | Best Practices | CPGs | Recommendations |
@@ -905,7 +1144,7 @@ This module checks if systems align with these baselines.
 
 ### Comprehensive Audit
 ```powershell
-# All modules (1,855 checks)
+# All 16 modules (3,199 checks)
 .\Windows-Security-Audit.ps1
 ```
 
@@ -944,7 +1183,7 @@ This module checks if systems align with these baselines.
 ## module-ms-defenderatp.ps1
 
 **Purpose:** Microsoft Defender for Endpoint (ATP/EDR) comprehensive assessment  
-**Checks:** 85  
+**Checks:** 86  
 **Execution Time:** ~15-30 seconds  
 **Severity Coverage:** 85/85 (100%)  
 **Cross-References:** 71 mappings  
