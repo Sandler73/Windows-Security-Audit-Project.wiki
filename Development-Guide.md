@@ -149,7 +149,7 @@ Windows-Security-Audit-Project/
 │   ├── module-nsa.ps1                   # NSA Guidance (172 checks)
 │   ├── module-cisa.ps1                  # CISA CPGs (230 checks)
 │   ├── module-ms.ps1                    # Microsoft Baselines (313 checks)
-│   └── module-ms-defenderatp.ps1        # Defender for Endpoint (85 checks)
+│   └── module-ms-defenderatp.ps1        # Defender for Endpoint (86 checks)
 ├── Reports/                              # Generated reports (gitignored)
 ├── Tests/                                # Test scripts (future)
 │   └── Module.Tests.ps1
