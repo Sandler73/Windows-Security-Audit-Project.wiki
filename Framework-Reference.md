@@ -4,13 +4,22 @@ This page provides detailed information about the security frameworks implemente
 
 ## Table of Contents
 
-- [DISA STIG Module](#disa-stig-module)
-- [NIST Module](#nist-module)
+- [ACSC Essential Eight Module](#acsc-essential-eight-module)
 - [CIS Module](#cis-module)
-- [NSA Module](#nsa-module)
 - [CISA Module](#cisa-module)
-- [Microsoft Module](#microsoft-module)
+- [CMMC Module](#cmmc-module)
 - [Core Module](#core-module)
+- [DISA STIG Module](#disa-stig-module)
+- [ENISA Module](#enisa-module)
+- [GDPR Module](#gdpr-module)
+- [HIPAA Module](#hipaa-module)
+- [ISO 27001 Module](#iso-27001-module)
+- [Microsoft Module](#microsoft-module)
+- [Microsoft Defender ATP Module](#microsoft-defender-atp-module)
+- [NIST Module](#nist-module)
+- [NSA Module](#nsa-module)
+- [PCI DSS Module](#pci-dss-module)
+- [SOC 2 Module](#soc-2-module)
 - [References and Resources](#references-and-resources)
 
 ---
@@ -474,6 +483,209 @@ The Core module represents the "greatest hits" of Windows security - checks that
 - **Frequency:** Can be run daily/multiple times per day
 
 ---
+
+
+---
+
+## ACSC Essential Eight Module
+
+### About ACSC Essential Eight
+
+**Organization:** Australian Signals Directorate (ASD) / Australian Cyber Security Centre (ACSC)
+**Framework:** Essential Eight Maturity Model (July 2023)
+**Purpose:** Prioritized mitigation strategies to protect against cyber threats
+
+The Essential Eight is a set of eight baseline mitigation strategies that the ACSC recommends as a minimum standard for organizations. Each strategy targets specific threat vectors and is assessed at maturity levels 1 through 3.
+
+### Strategies Covered
+1. **Application Control** — Prevent execution of unapproved applications
+2. **Patch Applications** — Apply patches to applications within 48 hours for critical vulnerabilities
+3. **Configure Microsoft Office Macro Settings** — Block macros from the internet
+4. **User Application Hardening** — Disable Flash, ads, Java in browsers
+5. **Restrict Administrative Privileges** — Minimize admin account usage
+6. **Patch Operating Systems** — Apply OS patches within 48 hours for critical vulnerabilities
+7. **Multi-Factor Authentication** — Require MFA for all remote access and privileged actions
+8. **Regular Backups** — Perform and test backups of important data
+
+### Official Resources
+- [ACSC Essential Eight](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/essential-eight)
+- [Essential Eight Maturity Model](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/essential-eight/essential-eight-maturity-model)
+
+---
+
+## CMMC Module
+
+### About CMMC
+
+**Organization:** U.S. Department of Defense (DoD)
+**Framework:** Cybersecurity Maturity Model Certification (CMMC) 2.0, Level 2
+**Purpose:** Protect Controlled Unclassified Information (CUI) in the Defense Industrial Base
+
+CMMC Level 2 aligns with NIST SP 800-171 Rev. 2 and requires implementation of 110 security practices. The module evaluates the technical controls that can be assessed at the endpoint level.
+
+### Control Families Covered
+- **AC** — Access Control
+- **AU** — Audit and Accountability
+- **CM** — Configuration Management
+- **IA** — Identification and Authentication
+- **MP** — Media Protection
+- **SC** — System and Communications Protection
+- **SI** — System and Information Integrity
+
+### Official Resources
+- [CMMC Program](https://dodcio.defense.gov/CMMC/)
+- [NIST SP 800-171 Rev. 2](https://csrc.nist.gov/publications/detail/sp/800-171/rev-2/final)
+
+---
+
+## ENISA Module
+
+### About ENISA
+
+**Organization:** European Union Agency for Cybersecurity (ENISA)
+**Framework:** ENISA Good Practices for Cybersecurity / SME Cybersecurity Guide
+**Purpose:** Provide cybersecurity guidance for EU organizations
+
+ENISA publishes guidelines for cybersecurity best practices targeting SMEs and organizations across the EU. The module implements technical checks aligned with ENISA's Good Practice categories.
+
+### Good Practice Categories Covered
+- **GP.1** — Network Security
+- **GP.2** — Identity and Access Management
+- **GP.3** — Patch Management
+- **GP.4** — Cryptographic Controls
+- **GP.5** — Logging and Monitoring
+- **GP.6** — Data Protection
+- **GP.7** — Incident Response
+- **GP.8** — System Hardening
+- **GP.9** — Email and Web Security
+- **GP.10** — Endpoint Protection
+
+### Official Resources
+- [ENISA Cybersecurity Guide for SMEs](https://www.enisa.europa.eu/publications/cybersecurity-guide-for-smes)
+- [ENISA Good Practices](https://www.enisa.europa.eu/topics/cybersecurity-policy)
+
+---
+
+## GDPR Module
+
+### About GDPR
+
+**Organization:** European Parliament and Council
+**Framework:** General Data Protection Regulation (EU) 2016/679
+**Purpose:** Protect personal data of EU residents
+
+The GDPR module evaluates the technical controls relevant to GDPR compliance, focusing on Articles 5 (Principles), 25 (Data Protection by Design), 32 (Security of Processing), and 33-34 (Breach Notification).
+
+### Articles Covered
+- **Article 5** — Principles (integrity, confidentiality, storage limitation)
+- **Article 25** — Data Protection by Design and by Default
+- **Article 32** — Security of Processing (encryption, confidentiality, availability, testing)
+- **Articles 33-34** — Notification of breaches and communication to data subjects
+
+### Official Resources
+- [GDPR Full Text](https://gdpr-info.eu/)
+- [European Data Protection Board](https://edpb.europa.eu/)
+
+---
+
+## HIPAA Module
+
+### About HIPAA
+
+**Organization:** U.S. Department of Health and Human Services (HHS)
+**Framework:** HIPAA Security Rule (45 CFR Part 164, Subparts A and C)
+**Purpose:** Protect electronic Protected Health Information (ePHI)
+
+The HIPAA Security Rule requires covered entities and business associates to implement administrative, physical, and technical safeguards. The module assesses technical safeguards that can be evaluated at the endpoint level.
+
+### Safeguard Areas Covered
+- **Access Control** — Unique user identification, emergency access, automatic logoff, encryption
+- **Administrative Safeguards** — Security management, workforce security, information access management
+- **Audit Controls** — Audit logging, review mechanisms, log protection
+- **Person or Entity Authentication** — Password policy, multi-factor authentication
+- **Integrity** — Data integrity mechanisms, transmission integrity
+- **Physical Safeguards** — Workstation security, device controls
+- **Transmission Security** — Encryption in transit, integrity controls
+- **ePHI Protection** — Data at rest encryption, backup, access trails
+
+### Official Resources
+- [HIPAA Security Rule](https://www.hhs.gov/hipaa/for-professionals/security/index.html)
+- [NIST SP 800-66 Rev. 2 (HIPAA Implementation)](https://csrc.nist.gov/publications/detail/sp/800-66/rev-2/final)
+
+---
+
+## ISO 27001 Module
+
+### About ISO 27001
+
+**Organization:** International Organization for Standardization (ISO) / International Electrotechnical Commission (IEC)
+**Framework:** ISO/IEC 27001:2022, Annex A Controls
+**Purpose:** Information security management system (ISMS) requirements
+
+ISO 27001:2022 reorganized Annex A controls into 4 themes (Organizational, People, Physical, Technological). The module evaluates the technological controls applicable to Windows endpoints.
+
+### Annex A Categories Covered
+- **A.5** — Organizational Controls
+- **A.6** — People Controls
+- **A.7** — Physical Controls
+- **A.8** — Technological Controls (Authentication, Backup, Configuration, Cryptography, Endpoint Devices, Hardening, Logging, Network Security, Privileged Access, Vulnerabilities)
+
+### Official Resources
+- [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
+- [ISO 27002:2022 Code of Practice](https://www.iso.org/standard/75652.html)
+
+---
+
+## PCI DSS Module
+
+### About PCI DSS
+
+**Organization:** PCI Security Standards Council
+**Framework:** Payment Card Industry Data Security Standard (PCI DSS) v4.0
+**Purpose:** Protect cardholder data and reduce payment card fraud
+
+PCI DSS v4.0, effective March 2024, defines 12 requirements across 6 goals. The module evaluates Requirements 1-8 and 10-12 at the endpoint level.
+
+### Requirements Covered
+- **Req 1** — Install and Maintain Network Security Controls
+- **Req 2** — Apply Secure Configurations to All System Components
+- **Req 3** — Protect Stored Account Data
+- **Req 4** — Protect Cardholder Data with Strong Cryptography During Transmission
+- **Req 5** — Protect All Systems and Networks from Malicious Software
+- **Req 6** — Develop and Maintain Secure Systems and Software
+- **Req 7** — Restrict Access to System Components and Cardholder Data by Business Need to Know
+- **Req 8** — Identify Users and Authenticate Access to System Components
+- **Req 10** — Log and Monitor All Access to System Components and Cardholder Data
+- **Req 11** — Test Security of Systems and Networks Regularly
+- **Req 12** — Support Information Security with Organizational Policies and Programs
+
+### Official Resources
+- [PCI DSS v4.0](https://www.pcisecuritystandards.org/document_library/)
+- [PCI SSC](https://www.pcisecuritystandards.org/)
+
+---
+
+## SOC 2 Module
+
+### About SOC 2
+
+**Organization:** American Institute of Certified Public Accountants (AICPA)
+**Framework:** SOC 2 Type II Trust Service Criteria
+**Purpose:** Evaluate service organization controls for security, availability, and confidentiality
+
+SOC 2 Type II evaluates the design and operating effectiveness of controls over a period. The module assesses technical controls aligned with the Trust Service Criteria relevant to endpoint security.
+
+### Trust Service Criteria Covered
+- **CC5** — Control Activities (security configuration, policy enforcement)
+- **CC6** — Logical and Physical Access Controls (authentication, authorization)
+- **CC7** — System Operations (monitoring, incident detection, response)
+- **CC8** — Change Management (configuration baselines, change control)
+- **A1** — Availability (backup, recovery, resilience)
+- **C1** — Confidentiality (encryption, data classification, access restrictions)
+
+### Official Resources
+- [AICPA SOC 2](https://www.aicpa.org/interestareas/frc/assuranceadvisoryservices/sorhome)
+- [Trust Service Criteria](https://www.aicpa.org/interestareas/frc/assuranceadvisoryservices/trustservicescriteria)
 
 ## References and Resources
 
