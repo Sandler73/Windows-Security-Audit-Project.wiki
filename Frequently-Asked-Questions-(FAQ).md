@@ -21,10 +21,10 @@ Common questions and answers about the Windows Security Audit Script.
 
 ### What is this tool?
 
-The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 8 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA guidance, CISA Performance Goals, Microsoft Baselines, Microsoft Defender for Endpoint, and Core Security Baseline). It performs 1,855 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
+The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 16 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft Baselines, Microsoft Defender ATP, Core, ACSC Essential Eight, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, and SOC 2). It performs 3,199 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
 
 **Key Features (v6.0):**
-- ✅ 1,855 automated security checks across 8 frameworks
+- ✅ 3,199 automated security checks across 16 frameworks
 - ✅ Interactive HTML reports with dark mode and live filtering
 - ✅ Advanced remediation system (interactive, automatic, and targeted)
 - ✅ Multiple export formats (HTML, JSON, CSV, XML, TXT)
@@ -81,7 +81,7 @@ Factors affecting speed:
 
 ### What's new in version 6.0?
 
-Version 6.0 is a comprehensive enhancement release that expands coverage from 550+ to **1,855 security checks** across **8 modules** (up from 7). Key additions:
+Version 6.0 is a comprehensive enhancement release that expands coverage from 550+ to **3,199 security checks** across **16 modules** (up from 7). Key additions:
 
 **Severity Classification:**
 - Every check now includes a Severity field (Critical, High, Medium, Low, Informational)
@@ -89,11 +89,11 @@ Version 6.0 is a comprehensive enhancement release that expands coverage from 55
 - Summary banners display severity distribution for failed checks
 
 **Cross-Framework Correlation:**
-- 1,568 cross-reference mappings linking checks to equivalent controls across NIST, CIS, STIG, NSA, CISA
+- 3,000+ cross-reference mappings linking checks to equivalent controls across NIST, CIS, STIG, NSA, CISA
 - Enables multi-framework compliance scoring from a single audit run
 - CrossReferences field in every result object
 
-**New Module — Microsoft Defender for Endpoint (85 checks):**
+**New Module — Microsoft Defender for Endpoint (86 checks):**
 - EDR onboarding, Sense service health, block mode
 - Threat and Vulnerability Management (TVM)
 - Automated Investigation and Response (AIR)
@@ -902,6 +902,49 @@ Write-Host "Fixed Issues: $($fixed.Count)"
 
 ---
 
+
+
+### What compliance frameworks were added in v6.1?
+
+Version 6.1 added 8 new compliance modules:
+
+| Module | Framework | Checks | Primary Use Case |
+|--------|-----------|--------|-----------------|
+| **ACSC** | Australian CSC Essential Eight | 123 | Australian government, essential mitigation strategies |
+| **CMMC** | CMMC 2.0 Level 2 | 103 | U.S. DoD contractors, CUI protection |
+| **ENISA** | ENISA Good Practices | 198 | EU organizations, European cybersecurity standards |
+| **GDPR** | GDPR Technical Controls | 133 | EU data protection, processing EU personal data |
+| **HIPAA** | HIPAA Security Rule | 184 | Healthcare, handling electronic Protected Health Information |
+| **ISO27001** | ISO 27001:2022 Annex A | 244 | International ISMS certification, multi-industry compliance |
+| **PCI-DSS** | PCI DSS v4.0 | 227 | Payment card processing, merchant compliance |
+| **SOC2** | SOC 2 Type II | 124 | Service organizations, SaaS providers, cloud services |
+
+### Which modules should I run for specific industries?
+
+| Industry / Need | Recommended Modules |
+|----------------|-------------------|
+| General hardening | `Core,CIS,MS` |
+| U.S. Government / Federal | `NIST,STIG,CISA,NSA` |
+| DoD Contractor | `CMMC,NIST,STIG` |
+| Healthcare (U.S.) | `HIPAA,NIST,CIS` |
+| Financial / Payment | `PCI-DSS,SOC2,ISO27001` |
+| European Union | `GDPR,ENISA,ISO27001` |
+| Australian Government | `ACSC,NIST,Core` |
+| Microsoft Best Practices | `MS,MS-DefenderATP,CIS` |
+| Quick health check | `Core` |
+
+### What are the new HTML report features?
+
+The v6.1 HTML report includes several new interactive elements:
+- **Severity cards** — clickable cards showing Critical/High/Medium/Low/Informational distribution
+- **Category detail tables** — per-module breakdown with per-category compliance scores
+- **Export modal** — "Export All" / "Export Selected" with 6 formats (CSV, XLS, JSON, XML Workbook, SIEM XML, TXT)
+- **XML Workbook** — XSL-styled XML that renders as a formatted table in browsers
+- **Remediation Priority Ranking** — Top 50 findings by severity
+- **4-card compliance summary** — Weighted Score, Overall Rating, Simple Score, Severity-Adjusted
+- **Deep navy dark theme** — matching Linux Security Audit styling
+- **Automatic JSON companion** — generated alongside every HTML report
+
 ## Troubleshooting
 
 ### "Script cannot be loaded because running scripts is disabled"
@@ -1327,7 +1370,7 @@ Standalone mode automatically initializes SharedData (ComputerName, OSVersion, I
 
 ### What is the MS-DefenderATP module?
 
-The `module-ms-defenderatp.ps1` module (85 checks) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, advanced ASR analysis, exclusion auditing, custom indicators, device control, and web filtering.
+The `module-ms-defenderatp.ps1` module (86 checks) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, advanced ASR analysis, exclusion auditing, custom indicators, device control, and web filtering. For broader endpoint coverage across all 16 modules, run with `-Modules All`.
 
 This module complements (does not replace) the standard MS module's Defender AV checks. Use both together for comprehensive endpoint protection assessment:
 
