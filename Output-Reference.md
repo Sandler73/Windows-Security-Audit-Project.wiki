@@ -26,6 +26,7 @@ The Windows Security Audit Script generates reports in multiple formats, plus re
 | **JSON** | Automation, remediation files, API integration | `.json` | 100-300 KB |
 | **CSV** | Excel analysis, tracking, dashboards | `.csv` | 50-150 KB |
 | **XML** | SIEM integration, compliance systems | `.xml` | 150-400 KB |
+| **JSON** _(auto-generated)_ | Machine-readable companion file | `.json` | 200-500 KB |
 | **Console** | Real-time monitoring, quick checks | N/A | N/A |
 
 ### File Naming Convention
@@ -115,7 +116,7 @@ Start-Process "firefox.exe" ".\Security-Audit-Report-*.html"
 **Visual Status Cards:**
 ```
 ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
-│     1855     │  │     487      │  │      34      │  │      18      │
+│     3199     │  │     487      │  │      34      │  │      18      │
 │ Total Checks │  │    Passed    │  │    Failed    │  │   Warnings   │
 └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
 
@@ -143,8 +144,19 @@ Located below the summary dashboard:
 └────────────────────────────────────────────────────────────────┘
 ```
 
+**Automatic JSON Companion** - Every audit automatically generates a structured JSON file alongside the HTML report, regardless of the `-OutputFormat` setting.
+
 **Export All** - Exports all findings across all modules
-**Export Selected** - Exports only checked rows from all modules
+**Export Selected** - Exports only rows with checked checkboxes from all modules
+
+#### New Report Features (v6.1)
+
+- **Severity Cards** — Row of 5 cards below status summary showing Critical/High/Medium/Low/Informational distribution; click to filter
+- **Category Detail Tables** — Each module section includes an expanded table showing every check category with pass/fail/warn/info/error counts and per-category compliance percentage
+- **Overall Compliance Cards** — 4 color-coded cards: Weighted Score (color-coded by result), Overall Rating, Simple Score, Severity-Adjusted Score
+- **Remediation Priority Ranking (Top 50)** — Collapsible section after all modules listing the 50 most critical findings ranked by severity
+- **Deep Navy Dark Theme** — Theme toggle in top-right banner corner; dark mode uses #0b0e14, #111822, #1a2332 matching the Linux Security Audit report
+- **Table of Contents** — Collapsible section below host info cards with links to all modules and Remediation Priority
 
 #### 5. Module Results Sections
 
@@ -437,7 +449,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
     "ScanDate": "2024-12-30 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS"],
-    "TotalChecks": 1855,
+    "TotalChecks": 3199,
     "PassCount": 487,
     "FailCount": 34,
     "WarningCount": 18,
@@ -742,6 +754,23 @@ fs.writeFileSync('tickets.json', JSON.stringify(tickets, null, 2));
 ```
 
 ### JSON Use Cases
+
+#### Browser Export Formats (from HTML Report)
+
+The HTML report provides 6 browser-based export formats via the "Export All" / "Export Selected" modal:
+
+| Format | Description | Use Case |
+|--------|-------------|----------|
+| **CSV Workbook** | Comma-separated values with all fields | Spreadsheet analysis, data import |
+| **Excel (XLS)** | HTML-based Excel workbook format | Direct opening in Microsoft Excel |
+| **JSON Structured Data** | Formatted JSON with metadata envelope | API integration, programmatic analysis |
+| **XML Workbook** | XSL-styled self-rendering XML | Browser viewing, XML-based tools, data interchange |
+| **XML SIEM-Compatible** | Event-based XML with severity/timestamp | SIEM ingestion (Splunk, QRadar, ArcSight) |
+| **TXT Plain Text** | Human-readable plain text report | Email, documentation, log archival |
+
+The **XML Workbook** format uses an embedded XSLT stylesheet that renders the XML as a styled HTML table when opened in any modern browser. The data remains valid XML within the `urn:windows-security-audit` namespace, parseable by XML tools.
+
+The **XML SIEM-Compatible** format produces raw XML without styling, optimized for secondary processing by SIEM appliances and log aggregation platforms.
 
 #### 1. SIEM Integration (Splunk)
 ```bash
@@ -1261,7 +1290,7 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
     <operating_system>Microsoft Windows 11 Pro</operating_system>
     <scan_date>2024-12-30 14:30:22</scan_date>
     <duration>00:05:34</duration>
-    <total_checks>1855</total_checks>
+    <total_checks>3199</total_checks>
     <pass_count>487</pass_count>
     <fail_count>34</fail_count>
     <warning_count>18</warning_count>
@@ -1452,7 +1481,7 @@ Real-time progress display during script execution with color-coded status indic
 [*] ========================================
 [*] Audit Complete!
 [*] ========================================
-[*] Total Checks: 1855
+[*] Total Checks: 3199
 [*] Passed: 487 (88.5%)
 [*] Failed: 34 (6.2%)
 [*] Warnings: 18 (3.3%)
