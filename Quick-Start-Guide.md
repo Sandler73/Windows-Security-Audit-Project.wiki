@@ -68,7 +68,7 @@ cd C:\Path\To\Windows-Security-Audit-Project
 ```
 
 **What happens next:**
-1. ⏱️ Script runs for 2-5 minutes (all 8 modules, ~230 checks per module)
+1. ⏱️ Script runs for 2-5 minutes (all 16 modules, ~230 checks per module)
 2. 📊 Progress displays in real-time with color-coded results
 3. 📄 HTML report automatically opens in your browser
 4. ✅ Summary statistics displayed in console
@@ -527,7 +527,7 @@ Each module displays statistics upon completion:
 **What's New in v6.0:**
 - ✅ Severity classification on every check (Critical/High/Medium/Low/Informational)
 - ✅ Cross-framework correlation (1,568 mappings linking checks across NIST, CIS, STIG, NSA, CISA)
-- ✅ 1,855 total security checks (up from 550+)
+- ✅ 3,199 total security checks (up from 550+)
 - ✅ 8 compliance modules (new: Microsoft Defender for Endpoint ATP)
 - ✅ 9-field result objects (added Severity and CrossReferences)
 - ✅ Cache-aware registry helpers for performance optimization
