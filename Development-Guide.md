@@ -140,26 +140,73 @@ Create `PSScriptAnalyzerSettings.psd1` in project root:
 ### Directory Structure
 ```
 Windows-Security-Audit-Project/
-├── Windows-Security-Audit.ps1    # Main orchestrator
-├── modules/                              # Security check modules
-│   ├── module-core.ps1                  # Foundational security (176 checks)
-│   ├── module-cis.ps1                   # CIS Benchmarks (222 checks)
-│   ├── module-nist.ps1                  # NIST 800-53/CSF (473 checks)
-│   ├── module-stig.ps1                  # DISA STIGs (184 checks)
-│   ├── module-nsa.ps1                   # NSA Guidance (172 checks)
-│   ├── module-cisa.ps1                  # CISA CPGs (230 checks)
-│   ├── module-ms.ps1                    # Microsoft Baselines (313 checks)
-│   └── module-ms-defenderatp.ps1        # Defender for Endpoint (86 checks)
-├── Reports/                              # Generated reports (gitignored)
-├── Tests/                                # Test scripts (future)
-│   └── Module.Tests.ps1
-├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-├── SECURITY.md
-└── .gitignore
+└── Windows-Security-Audit/
+    ├── Windows-Security-Audit.ps1               # Main orchestrator (~2,400 lines)
+    ├── USAGE_GUIDE.md                           # Top-level usage documentation
+    ├── RELEASE-NOTES-v6.1.md                    # Release notes
+    ├── .gitignore
+    ├── shared_components/
+    │   └── audit-common.ps1                     # Foundation library (39 helper functions)
+    ├── modules/                                 # 16 compliance modules
+    │   ├── module-acsc.ps1                      # ACSC Essential Eight (170 checks)
+    │   ├── module-cis.ps1                       # CIS Controls v8 (260 checks)
+    │   ├── module-cisa.ps1                      # CISA Best Practices (289 checks)
+    │   ├── module-cmmc.ps1                      # CMMC 2.0 (145 checks)
+    │   ├── module-core.ps1                      # Core Security Baseline (243 checks)
+    │   ├── module-enisa.ps1                     # ENISA + NIS2 + DORA (248 checks)
+    │   ├── module-gdpr.ps1                      # GDPR (183 checks)
+    │   ├── module-hipaa.ps1                     # HIPAA + HITECH + 405(d) (237 checks)
+    │   ├── module-iso27001.ps1                  # ISO 27001:2022 (286 checks)
+    │   ├── module-ms.ps1                        # MS Security Baseline (367 checks)
+    │   ├── module-ms-defenderatp.ps1            # Defender for Endpoint (155 checks)
+    │   ├── module-nist.ps1                      # NIST 800-53 R5 + CSF 2.0 (520 checks)
+    │   ├── module-nsa.ps1                       # NSA Cybersecurity (225 checks)
+    │   ├── module-pcidss.ps1                    # PCI DSS v4.0 (279 checks)
+    │   ├── module-soc2.ps1                      # SOC 2 TSC (162 checks)
+    │   └── module-stig.ps1                      # DISA STIGs (225 checks)
+    ├── docs/
+    │   ├── project/
+    │   │   ├── README.md
+    │   │   ├── CHANGELOG.md
+    │   │   ├── CONTRIBUTING.md
+    │   │   ├── LICENSE.md
+    │   │   └── SECURITY.md
+    │   └── wiki/                                # 17 wiki pages (rendered in GitHub Wiki)
+    │       ├── Home.md
+    │       ├── Quick Start Guide.md
+    │       ├── Usage Guide.md
+    │       ├── Module Documentation.md
+    │       ├── Framework Reference.md
+    │       ├── Output Reference.md
+    │       ├── Architecture and Design.md
+    │       ├── Development Guide.md
+    │       ├── Future Compatibility and Testing.md
+    │       ├── Frequently Asked Questions (FAQ).md
+    │       ├── Troubleshooting Guide.md
+    │       ├── Changelog.md
+    │       ├── Contributing.md
+    │       ├── License.md
+    │       ├── Security Policy.md
+    │       ├── _Sidebar.md
+    │       └── _Footer.md
+    ├── tasks/
+    │   └── sync_function.md                     # Component manifest
+    ├── tests/                                   # Pester test suite
+    │   ├── audit-common.Tests.ps1
+    │   ├── module-schema.Tests.ps1
+    │   ├── result-schema.Tests.ps1
+    │   ├── orchestrator.Tests.ps1
+    │   └── e2e.Tests.ps1
+    └── .github/
+        └── workflows/                           # GitHub Actions CI/CD
+            ├── lint.yml
+            ├── unit-tests.yml
+            ├── integration-tests.yml
+            ├── full-matrix.yml
+            └── release.yml
 ```
+
+**Total:** 18 PowerShell files (1 orchestrator + 1 shared library + 16 modules) totaling ~38,000 lines and 3,994 security checks.
 
 ### Component Responsibilities
 
@@ -243,7 +290,7 @@ Every check must return this standardized format:
     Message = "Guest account is ENABLED"     # Brief description
     Details = "STIG CAT I: Guest account..." # Full explanation
     Remediation = "Disable-LocalUser -Name..." # Fix command/guidance
-    Timestamp = "2024-12-25 14:30:25"       # ISO 8601 format
+    Timestamp = "2026-04-25 14:30:25"       # ISO 8601 format
 }
 ```
 
@@ -301,7 +348,7 @@ Copy this template to your new module:
 ```powershell
 # Module-FrameworkName.ps1
 # Brief Description
-# Version: 6.0
+# Version: 6.1.2
 # Based on: Framework Name and Version
 
 <#
@@ -320,7 +367,7 @@ Copy this template to your new module:
 
 .NOTES
     Author: Your Name
-    Version: 6.0
+    Version: 6.1.2
     Based on: Framework Name Version X.X
     Last Updated: YYYY-MM-DD
 #>
@@ -1108,9 +1155,9 @@ Measure-Command {
 
 .NOTES
     Author: Your Name
-    Version: 6.0
+    Version: 6.1.2
     Based on: Framework Name Version 1.0
-    Last Updated: 2024-12-30
+    Last Updated: 2026-04-25
     
 .LINK
     https://framework-website.org/documentation
