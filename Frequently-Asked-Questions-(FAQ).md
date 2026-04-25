@@ -21,10 +21,10 @@ Common questions and answers about the Windows Security Audit Script.
 
 ### What is this tool?
 
-The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 16 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft Baselines, Microsoft Defender ATP, Core, ACSC Essential Eight, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, and SOC 2). It performs 3,199 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
+The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 16 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft Baselines, Microsoft Defender ATP, Core, ACSC Essential Eight, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, and SOC 2). It performs 3,994 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
 
-**Key Features (v6.0):**
-- ✅ 3,199 automated security checks across 16 frameworks
+**Key Features :**
+- ✅ 3,994 automated security checks across 16 frameworks
 - ✅ Interactive HTML reports with dark mode and live filtering
 - ✅ Advanced remediation system (interactive, automatic, and targeted)
 - ✅ Multiple export formats (HTML, JSON, CSV, XML, TXT)
@@ -40,7 +40,7 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 **By default, no.** The script is strictly **read-only** unless you explicitly use remediation features. It only checks configurations and generates reports.
 
-**With v6.0 remediation features:**
+**With v6.1.x remediation features:**
 - ❌ Does NOT auto-remediate by default
 - ✅ Requires explicit `-RemediateIssues` or `-AutoRemediate` flags
 - ✅ Interactive mode prompts for each fix
@@ -79,9 +79,9 @@ Factors affecting speed:
 - ⚠️ Test remediation in dev/test first
 - ⚠️ Always review changes before applying
 
-### What's new in version 6.0?
+### What's new in the current release?
 
-Version 6.0 is a comprehensive enhancement release that expands coverage from 550+ to **3,199 security checks** across **16 modules** (up from 7). Key additions:
+Version 6.1.2 is a comprehensive enhancement release that expands coverage from 550+ to **3,994 security checks** across **16 modules** (up from 7). Key additions:
 
 **Severity Classification:**
 - Every check now includes a Severity field (Critical, High, Medium, Low, Informational)
@@ -322,9 +322,9 @@ Common reasons:
 - Focus on CAT I and high-impact failures first
 - Quality matters more than quantity
 
-### How does result validation work in v6.0?
+### How does result validation work?
 
-Version 6.0 includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp):
+The current version (6.1.2) includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp):
 
 **What it checks:**
 - Required properties present (Module, Category, Message, Status)
@@ -349,7 +349,7 @@ Version 6.0 includes automatic validation with enhanced 9-field result objects (
 
 ### How do I fix failed checks?
 
-Version 6.0 offers three remediation approaches:
+The current version (6.1.2) offers three remediation approaches:
 
 **Approach 1: Manual Remediation**
 ```powershell
@@ -451,7 +451,7 @@ Get-Content "Remediation-Log-*.json"
 - Ignore warnings about required reboots
 - Apply fixes you don't understand
 
-**Safety features in v6.0:**
+**Safety features:**
 - Double confirmation for auto-mode
 - Per-issue prompts in interactive mode
 - Detailed remediation logging
@@ -607,7 +607,7 @@ $allLogs | Group-Object Result |
 
 ### What's the best format for SIEM integration?
 
-**XML format (new in v6.0):**
+**XML format:**
 ```powershell
 .\Windows-Security-Audit.ps1 -OutputFormat XML
 ```
@@ -904,9 +904,9 @@ Write-Host "Fixed Issues: $($fixed.Count)"
 
 
 
-### What compliance frameworks were added in v6.1?
+### What compliance frameworks were added in 6.0.5?
 
-Version 6.1 added 8 new compliance modules:
+Version 6.0.5 introduced 8 new compliance modules:
 
 | Module | Framework | Checks | Primary Use Case |
 |--------|-----------|--------|-----------------|
@@ -1070,7 +1070,7 @@ whoami /priv
 ### "Validation issues detected" message
 
 **What it means:**
-Version 6.0 includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp). This message indicates some module results had minor issues that were automatically corrected.
+The current version (6.1.2) includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp). This message indicates some module results had minor issues that were automatically corrected.
 
 **Check validation log:**
 ```powershell
@@ -1356,7 +1356,7 @@ Severity is mapped from framework-native risk levels: STIG CAT I → Critical/Hi
 
 ### Can I run a single module without the full orchestrator?
 
-Yes! Version 6.0 supports standalone module execution. Any module can be invoked directly:
+Yes! The current version (6.1.2) supports standalone module execution. Any module can be invoked directly:
 
 ```powershell
 # Run just the CIS module
