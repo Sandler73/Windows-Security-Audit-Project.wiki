@@ -774,7 +774,7 @@ foreach ($system in $pilotSystems) {
     "ScanDate": "2024-12-30 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST"],
-    "TotalChecks": 3199,
+    "TotalChecks": 3994,
     "PassCount": 487,
     "FailCount": 34,
     "WarningCount": 21,
@@ -826,7 +826,7 @@ foreach ($system in $pilotSystems) {
     <operating_system>Microsoft Windows 10 Pro</operating_system>
     <scan_date>2024-12-30 14:30:22</scan_date>
     <duration>00:05:34</duration>
-    <total_checks>3199</total_checks>
+    <total_checks>3994</total_checks>
     <pass_count>487</pass_count>
     <fail_count>34</fail_count>
   </metadata>
