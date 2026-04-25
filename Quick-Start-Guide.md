@@ -89,7 +89,7 @@ Security-Audit-Report-20241230-143022.html
 - Contains executive summary, all findings, and remediation guidance
 - Best for human review and management reporting
 
-**HTML Report Features (v6.0):**
+**HTML Report Features :**
 - 🌓 **Dark Mode** - Toggle for comfortable viewing
 - 🔍 **Live Filtering** - Search within any column
 - 📊 **Sortable Columns** - Click headers to sort
@@ -135,7 +135,7 @@ Security-Audit-Report-20241230-143022.csv
 - Easy to create charts and dashboards
 - Simple tabular format
 
-### 📄 XML Report (New in v6.0)
+### 📄 XML Report 
 ```
 Security-Audit-Report-20241230-143022.xml
 ```
@@ -220,7 +220,7 @@ Perfect for automated scheduled tasks, CI/CD pipelines, or SIEM integration.
 
 Report will be saved to the specified path instead of the default location.
 
-## Remediation Workflows (New in v6.0)
+## Remediation Workflows 
 
 The script now includes powerful remediation capabilities:
 
@@ -522,12 +522,12 @@ Each module displays statistics upon completion:
 
 ## Version Information
 
-**Current Version:** 6.0
+**Current Version:** 6.1.2
 
-**What's New in v6.0:**
+**What's New in v6.1.x (since v6.0 (historical)):**
 - ✅ Severity classification on every check (Critical/High/Medium/Low/Informational)
 - ✅ Cross-framework correlation (1,568 mappings linking checks across NIST, CIS, STIG, NSA, CISA)
-- ✅ 3,199 total security checks (up from 550+)
+- ✅ 3,994 total security checks (up from 550+)
 - ✅ 8 compliance modules (new: Microsoft Defender for Endpoint ATP)
 - ✅ 9-field result objects (added Severity and CrossReferences)
 - ✅ Cache-aware registry helpers for performance optimization
