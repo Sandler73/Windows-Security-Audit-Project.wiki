@@ -32,15 +32,15 @@
 ### 🛠️ Operations
 
 * [Troubleshooting Guide](Troubleshooting-Guide)
-* [Security Policy](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/SECURITY.md)
-* [Contributing](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/CONTRIBUTING.md)
+* [Security Policy](Security-Policy)
+* [Contributing](Contributing)
 
 ---
 
 ### 📦 Release Information
 
-* [Changelog](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/CHANGELOG.md)
-* [License (MIT)](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/LICENSE.md)
+* [Changelog](Changelog)
+* [License (MIT)](License)
 
 ---
 
@@ -69,3 +69,5 @@ Critical · High · Medium · Low · Informational
 * [GitHub Repository](https://github.com/Sandler73/Windows-Security-Audit-Project)
 * [Latest Release](https://github.com/Sandler73/Windows-Security-Audit-Project/releases/latest)
 * [Issue Tracker](https://github.com/Sandler73/Windows-Security-Audit-Project/issues)
+* [Pull Requests](https://github.com/Sandler73/Windows-Security-Audit-Project/pulls)
+* [Discussions](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions)
