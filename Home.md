@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<strong># Windows Security Audit Script - Wiki</strong>
+<strong>Windows Security Audit Script - Wiki</strong>
 </p>
 
 Welcome to the documentation for the Windows Security Audit Script! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
