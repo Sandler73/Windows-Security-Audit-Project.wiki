@@ -12,7 +12,7 @@
 
 **Frameworks:** ACSC · CIS · CISA · CMMC · Core · ENISA · GDPR · HIPAA · ISO 27001 · MS · MS-DefenderATP · NIST · NSA · PCI-DSS · SOC 2 · STIG
 
-**Coverage:** 16 Modules · 3,994 Automated Security Checks · 5 Native Output Formats · 6 Browser-based exports · Zero External Dependencies
+**Coverage:** 16 Modules · 3,994 Automated Security Checks · 5 Native Output Formats · 6 Browser-based Exports · Zero External Dependencies
 
 ---
 
