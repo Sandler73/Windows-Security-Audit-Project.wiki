@@ -16,7 +16,7 @@ Welcome to the comprehensive documentation for the Windows Security Audit Script
 
 The Windows Security Audit Script is a comprehensive PowerShell-based security compliance auditing tool that:
 
-- ✅ Performs **3,199 automated security checks**
+- ✅ Performs **3,994 automated security checks**
 - ✅ Evaluates against **16 major security frameworks** (DISA STIG, NIST 800-53, CIS, NSA, CISA, Microsoft, Core, ACSC, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2)
 - ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML) plus 6 browser-based exports
 - ✅ Provides **detailed remediation guidance** with PowerShell commands
@@ -351,9 +351,9 @@ See [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audi
 
 See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/CHANGELOG.md) for complete version history.
 
-**Current Version: 6.0**
+**Current Version: 6.1.2**
 - Complete modular rewrite
-- 3,199 security checks across 16 frameworks
+- 3,994 security checks across 16 frameworks
 - Multiple output formats (HTML, JSON, CSV)
 - Improved error handling
 - Comprehensive documentation
