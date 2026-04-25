@@ -16,25 +16,38 @@ Welcome to the comprehensive documentation for the Windows Security Audit Script
 
 The Windows Security Audit Script is a comprehensive PowerShell-based security compliance auditing tool that:
 
-- ✅ Performs **3,994 automated security checks**
-- ✅ Evaluates against **16 major security frameworks** (DISA STIG, NIST 800-53, CIS, NSA, CISA, Microsoft, Core, ACSC, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, SOC 2)
-- ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML) plus 6 browser-based exports
-- ✅ Provides **detailed remediation guidance** with PowerShell commands
-- ✅ Operates **read-only** with no system changes
-- ✅ **Open source** and free to use
+- ✅ Performs **3,994 automated security checks** across **16 compliance frameworks**
+- ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML, Console) plus 6 browser-based exports
+- ✅ Provides **detailed remediation guidance** with PowerShell commands and severity ratings
+- ✅ Operates **audit-only by default** — opt-in remediation modes (`-RemediateIssues_Fail`, `-AutoRemediate`, `-RemediationBundle`) require explicit user confirmation
+- ✅ **Cross-framework correlation** — every check carries `CrossReferences` mapping it to equivalent controls in other frameworks
+- ✅ **Zero external dependencies** — pure PowerShell stdlib; no npm, pip, NuGet, or external HTTP at runtime
+- ✅ **Standalone module execution** — any module is fully runnable on its own
+- ✅ **Cache-aware architecture** — shared data cache delivers ~3.3× audit speedup
+- ✅ **Parallel execution** — RunspacePool-based parallel module execution (1-16 workers)
+- ✅ **Open source** under MIT license
 
 ### Supported Frameworks
 
-| Framework | Purpose | Checks |
-|-----------|---------|--------|
-| **DISA STIG** | DoD Security Technical Implementation Guide | 185 |
-| **NIST 800-53** | Federal security controls & Cybersecurity Framework | 474 |
-| **CIS Benchmarks** | Industry consensus best practices | 223 |
-| **NSA Guidance** | Nation-state threat mitigation | 173 |
-| **CISA Performance Goals** | Critical infrastructure protection | 231 |
-| **Microsoft Baselines** | Vendor security recommendations | 314 |
-| **Microsoft Defender ATP** | Endpoint detection & response assessment | 86 |
-| **Core Security** | Essential Windows baseline | 177 |
+| Module | Framework | Checks |
+|--------|-----------|--------|
+| **acsc** | Australian Cyber Security Centre Essential Eight + ISM/PSPF | 170 |
+| **cis** | CIS Controls v8 + IG2/IG3 + Cloud/Mobile/ICS-OT Companion Guides | 260 |
+| **cisa** | CISA Best Practices, KEV catalog, Zero Trust Maturity, CPGs | 289 |
+| **cmmc** | CMMC 2.0 L1/L2/L3 + DFARS 252.204-7012 + NIST 800-172 | 145 |
+| **core** | Foundational Windows Security Baseline + Win11 modern features | 243 |
+| **enisa** | ENISA + NIS2 Directive + Cyber Resilience Act + DORA | 248 |
+| **gdpr** | GDPR Articles 5/15-21/28/32/35 + ePrivacy + Schrems II | 183 |
+| **hipaa** | HIPAA Security Rule + 405(d) HICP + HITECH + 800-66 R2 | 237 |
+| **iso27001** | ISO 27001:2022 + 27002/27017/27018 + 27701 | 286 |
+| **ms** | Microsoft Security Baseline (Win11 24H2 / Server 2025) + Edge + M365 | 367 |
+| **ms-defenderatp** | Microsoft Defender for Endpoint (ATP/EDR) | 155 |
+| **nist** | NIST 800-53 R5 + CSF 2.0 + 800-171 R3 + 800-207 + 800-161 + FedRAMP | 520 |
+| **nsa** | NSA Cybersecurity (CSI + AD hardening + Top 10 Mitigations) | 225 |
+| **pcidss** | PCI DSS v4.0/v4.0.1 + PIN Security + 3DS Core + SSF | 279 |
+| **soc2** | SOC 2 Trust Service Criteria + AICPA TSP Section 100 | 162 |
+| **stig** | DISA STIGs + SRG cross-mapping + Microsoft Defender STIG | 225 |
+| **TOTAL** | **16 frameworks** | **3,994** |
 
 ---
 
