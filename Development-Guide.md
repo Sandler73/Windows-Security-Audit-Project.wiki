@@ -535,7 +535,7 @@ try {
 
 ### Overview
 
-Version 6.0 introduces robust result validation and normalization to ensure data quality and consistency across all modules.
+The framework provides robust result validation and normalization to ensure data quality and consistency across all modules.
 
 ### Validation Process
 
@@ -745,7 +745,7 @@ If your module includes remediation commands:
 
 ### Overview
 
-Version 6.0 includes a comprehensive remediation system that can fix security issues automatically or interactively.
+The current version (6.1.2) includes a comprehensive remediation system that can fix security issues automatically or interactively.
 
 ### Remediation Modes
 
@@ -1241,7 +1241,7 @@ Before submitting a pull request:
 
 ## Version History
 
-**Version 6.0** (Current)
+**Version 6.1.2** (Current)
 - Added result validation and normalization system
 - Enhanced remediation with auto-mode and targeted fixing
 - Improved HTML report with dark mode and export options
