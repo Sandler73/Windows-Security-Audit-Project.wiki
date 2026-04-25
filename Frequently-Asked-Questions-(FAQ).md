@@ -57,16 +57,21 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 ### How long does an audit take?
 
-**Typical execution times:**
-- Core module only: ~30 seconds
-- Single framework module: 1-2 minutes
-- All modules (700+ checks): 2-5 minutes
+**Typical execution times (v6.1.2):**
+- Core module only: ~20-35 seconds
+- Single small module (e.g., cmmc, soc2): ~15-25 seconds
+- Single large module (e.g., nist, ms): ~30-75 seconds
+- All 16 modules sequential: ~75-150 seconds
+- All 16 modules with `-Parallel -Workers 8`: ~60-90 seconds
 
 Factors affecting speed:
-- System performance
-- Number of modules selected
+- System performance (CPU cores, disk speed)
+- Number of modules selected (16 modules total = 3,994 checks)
 - Event log sizes
-- Network connectivity (for some checks)
+- Whether parallel execution is enabled (`-Parallel`)
+- Whether shared cache is warmed (default ON)
+
+The shared data cache typically delivers ~3.3× speedup over uncached execution. Use `-ShowProfile` to see per-module timing breakdown.
 
 ### Can I run this on production systems?
 
@@ -81,55 +86,88 @@ Factors affecting speed:
 
 ### What's new in the current release?
 
-Version 6.1.2 is a comprehensive enhancement release that expands coverage from 550+ to **3,994 security checks** across **16 modules** (up from 7). Key additions:
+The current release (v6.1.2) provides comprehensive coverage with **3,994 security checks** across **16 compliance modules**. Key capabilities introduced over the v6.x release lineage:
 
-**Severity Classification:**
-- Every check now includes a Severity field (Critical, High, Medium, Low, Informational)
+**Severity Classification (since v6.0):**
+- Every check includes a Severity field (Critical, High, Medium, Low, Informational)
 - Severity maps to framework-native risk levels (e.g., STIG CAT I → Critical/High)
 - Summary banners display severity distribution for failed checks
 
-**Cross-Framework Correlation:**
-- 3,000+ cross-reference mappings linking checks to equivalent controls across NIST, CIS, STIG, NSA, CISA
+**Cross-Framework Correlation (since v6.0):**
+- Cross-reference mappings linking checks to equivalent controls across all 16 frameworks
 - Enables multi-framework compliance scoring from a single audit run
-- CrossReferences field in every result object
+- `CrossReferences` field in every result object
 
-**New Module — Microsoft Defender for Endpoint (86 checks):**
+**Microsoft Defender for Endpoint module (155 checks as of v6.1.2):**
 - EDR onboarding, Sense service health, block mode
 - Threat and Vulnerability Management (TVM)
 - Automated Investigation and Response (AIR)
 - Tamper protection, custom indicators, device control
+- All 15 ASR rule GUIDs individually checked
 
-**Architecture Improvements:**
+**Architecture (since v6.0):**
 - Cache-aware registry helpers for performance optimization
 - Standalone module execution (run any module without the orchestrator)
-- 9-field result objects (added Severity and CrossReferences)
+- 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp)
 - Enhanced Add-Result function with ValidateSet parameters
 - All `$null` comparisons corrected to left-side placement
 - Reserved variable conflicts eliminated across all modules
 
-**Per-Module Expansion:**
-- Core: 40 → 176 checks (+340%)
-- CIS: 100 → 222 checks (+122%)
-- NIST: 50 → 473 checks (+846%)
-- STIG: 90 → 184 checks (+104%)
-- NSA: 60 → 172 checks (+187%)
-- CISA: 80 → 230 checks (+188%)
-- MS: 80 → 313 checks (+291%)
+**v6.0.5 Module Expansion:**
+- Added 8 new compliance modules: ACSC, CMMC, ENISA, GDPR, HIPAA, ISO27001, PCI-DSS, SOC2
+- Total checks expanded from 1,855 (v6.0.0) to 3,199 (v6.0.5)
 
+**v6.1.0 Cross-Cutting Capabilities:**
+- Risk Priority Scoring (`-ShowRiskPriority`) — 1-100 score
+- Cross-Framework Correlations (`-ShowCorrelations`) — group same-control findings
+- Compensating Control Detection (`-ShowCompensatingControls`)
+- Baseline Drift Comparison (`-Baseline`)
+- Rollback Script Generation (`-RollbackPath`)
+- Group Policy Export (`-ExportGPO`)
+- Remediation Bundles — 5 predefined hardening packages
+- 10 new helper functions in shared library (39 total)
+- Total checks expanded from 3,199 (v6.0.5) to 3,994 (v6.1.0)
+
+**v6.1.1 Help System:**
+- Multiple help invocation forms: `-Help`, `-H`, `-?`, `-ShowHelp`, `help`, `-help`, `--help`, `--h`, `/?`, `/help`, `/h`
+- 10-section comprehensive help screen
+- Fixed `Get-CachedAuditPolicy` automation regression
+
+**v6.1.2 Reliability and Logging:**
+- Auto-create log file when `-LogFile` omitted
+- Color-coded console output (suppressible via `-Quiet`)
+- 15 DEBUG-level statements at major flow points
+- `Get-BitLockerStatus`, `Get-OSInfo` accept `-Cache` parameter
+- 27 unsafe `[int]` casts replaced with `ConvertTo-SafeInt`
+- `Get-CachedAuditPolicy` Subcategory parameter optional
 
 ### What are the system requirements?
 
 **Minimum:**
-- Windows 10 or Windows Server 2016
+- Windows 10 21H2 or Windows Server 2016
 - PowerShell 5.1
-- 50 MB free disk space
-- Administrator privileges (for most checks)
+- 100 MB free disk space (200 MB+ recommended for log/baseline retention)
+- Administrator privileges (for most checks; standard user gets many `Error` results)
 
 **Recommended:**
-- Windows 10/11 or Server 2019/2022
-- PowerShell 7.x
-- 200 MB free disk space
+- Windows 11 23H2 / 24H2 or Server 2022 / 2025
+- PowerShell 7.x (still works fine on 5.1)
+- 500 MB free disk space (for baselines and rolling reports)
+- 4+ CPU cores for `-Parallel -Workers 8`
 - Administrator privileges
+
+**Currently Supported (full feature set):**
+- Windows 10: 21H2, 22H2, IoT LTSC 2021
+- Windows 11: 21H2, 22H2, 23H2, 24H2
+- Windows Server: 2016, 2019, 2022, 2025
+- All Server Core variants of the above
+
+**Not Currently Supported (deferred to potential future work):**
+- Windows 7 SP1, 8.1, 10 < 21H2
+- Windows Server 2008 R2, 2012, 2012 R2
+- PowerShell ≤ 5.0
+
+For deferred legacy support analysis, see [Future Compatibility and Testing](Future-Compatibility-and-Testing).
 
 ### Do I need to install anything?
 
@@ -499,7 +537,7 @@ Remediation-Log-[timestamp].json
 **Log Contains:**
 ```json
 {
-  "Timestamp": "2024-12-30 14:30:25",
+  "Timestamp": "2026-04-25 14:30:25",
   "Module": "STIG",
   "Status": "Fail",
   "Category": "STIG - V-220929 (CAT I)",
@@ -617,14 +655,14 @@ $allLogs | Group-Object Result |
 <?xml version="1.0" encoding="UTF-8"?>
 <security_audit>
   <metadata>
-    <export_date>2024-12-30T14:30:25Z</export_date>
+    <export_date>2026-04-25T14:30:25Z</export_date>
     <computer_name>DESKTOP-ABC123</computer_name>
     <total_checks>687</total_checks>
     ...
   </metadata>
   <events>
     <event>
-      <timestamp>2024-12-30T14:30:25Z</timestamp>
+      <timestamp>2026-04-25T14:30:25Z</timestamp>
       <module>STIG</module>
       <status>Fail</status>
       <category>STIG - V-220929 (CAT I)</category>
@@ -647,10 +685,10 @@ $allLogs | Group-Object Result |
 **HTML reports are self-contained:**
 ```powershell
 # Open in default browser
-Start-Process "Security-Audit-Report-20241230-143022.html"
+Start-Process "audit-20260425-143022.html"
 
 # Open in specific browser
-Start-Process chrome.exe "Security-Audit-Report-20241230-143022.html"
+Start-Process chrome.exe "audit-20260425-143022.html"
 
 # Open from network path
 Start-Process "\\server\share\Reports\Audit.html"
@@ -1370,7 +1408,7 @@ Standalone mode automatically initializes SharedData (ComputerName, OSVersion, I
 
 ### What is the MS-DefenderATP module?
 
-The `module-ms-defenderatp.ps1` module (86 checks) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, advanced ASR analysis, exclusion auditing, custom indicators, device control, and web filtering. For broader endpoint coverage across all 16 modules, run with `-Modules All`.
+The `module-ms-defenderatp.ps1` module (155 checks as of v6.1.2) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, per-rule ASR analysis (all 15 GUIDs), Controlled Folder Access, Endpoint Privilege Management, WDAC integration, Live Response, Cloud Apps integration, MDI sensor evidence, custom indicators, device control, and web filtering. For broader endpoint coverage across all 16 modules, run with `-Modules All`.
 
 This module complements (does not replace) the standard MS module's Defender AV checks. Use both together for comprehensive endpoint protection assessment:
 
