@@ -1,1253 +1,658 @@
 # Module Documentation
 
-Detailed documentation for each security audit module.
+Comprehensive reference for every security audit module in the framework. Each module is fully self-contained and can be invoked standalone or via the orchestrator. All modules conform to the 9-field result-object schema documented in [Output Reference](Output-Reference).
+
+**Version:** 6.1.2
+**Total modules:** 16
+**Total checks:** 3,994
+**Total module code:** ~36,000 lines
 
 ## Table of Contents
 
-- [module-acsc.ps1](#module-acscps1)
-- [module-cis.ps1](#module-cisps1)
-- [module-cisa.ps1](#module-cisaps1)
-- [module-cmmc.ps1](#module-cmmcps1)
-- [module-core.ps1](#module-coreps1)
-- [module-enisa.ps1](#module-enisaps1)
-- [module-gdpr.ps1](#module-gdprps1)
-- [module-hipaa.ps1](#module-hipaaps1)
-- [module-iso27001.ps1](#module-iso27001ps1)
-- [module-ms.ps1](#module-msps1)
-- [module-ms-defenderatp.ps1](#module-ms-defenderatpps1)
-- [module-nist.ps1](#module-nistps1)
-- [module-nsa.ps1](#module-nsaps1)
-- [module-pcidss.ps1](#module-pcidssps1)
-- [module-soc2.ps1](#module-soc2ps1)
-- [module-stig.ps1](#module-stigps1)
+| Module | Framework Focus | Checks | Lines |
+|--------|-----------------|--------|-------|
+| [module-acsc.ps1](#module-acscps1) | ACSC Essential Eight + ISM/PSPF | 170 | 1,423 |
+| [module-cis.ps1](#module-cisps1) | CIS Controls v8 + IG2/IG3 + Cloud/Mobile/ICS-OT | 260 | 2,711 |
+| [module-cisa.ps1](#module-cisaps1) | CISA Best Practices + KEV + ZTMM + CPGs | 289 | 2,792 |
+| [module-cmmc.ps1](#module-cmmcps1) | CMMC 2.0 L1/L2/L3 + DFARS + 800-172 | 145 | 1,421 |
+| [module-core.ps1](#module-coreps1) | Core Windows Security Baseline | 243 | 2,545 |
+| [module-enisa.ps1](#module-enisaps1) | ENISA + NIS2 + DORA + CRA | 248 | 1,876 |
+| [module-gdpr.ps1](#module-gdprps1) | GDPR + ePrivacy + Schrems II | 183 | 1,693 |
+| [module-hipaa.ps1](#module-hipaaps1) | HIPAA Security Rule + 405(d) HICP + HITECH | 237 | 2,126 |
+| [module-iso27001.ps1](#module-iso27001ps1) | ISO 27001:2022 + 27002/27017/27018/27701 | 286 | 2,520 |
+| [module-ms.ps1](#module-msps1) | Microsoft Security Baseline (Win11 24H2/Server 2025) | 367 | 3,652 |
+| [module-ms-defenderatp.ps1](#module-ms-defenderatpps1) | Microsoft Defender for Endpoint | 155 | 1,739 |
+| [module-nist.ps1](#module-nistps1) | NIST SP 800-53 R5 + CSF 2.0 + 800-171 + 800-207 + FedRAMP | 520 | 5,218 |
+| [module-nsa.ps1](#module-nsaps1) | NSA Cybersecurity (CSI + AD hardening + Top 10) | 225 | 2,250 |
+| [module-pcidss.ps1](#module-pcidssps1) | PCI DSS v4.0/v4.0.1 + PIN Security + 3DS | 279 | 2,495 |
+| [module-soc2.ps1](#module-soc2ps1) | SOC 2 Trust Service Criteria + AICPA TSP 100 | 162 | 1,506 |
+| [module-stig.ps1](#module-stigps1) | DISA STIGs + SRG cross-mapping + Defender STIG | 225 | 2,264 |
 
 ---
 
+## Common Module Conventions
+
+Every module shares the same conventions:
+
+- **Self-contained**: dot-sources `shared_components/audit-common.ps1` if available; otherwise defines inline fallbacks
+- **Standalone-runnable**: invoking the .ps1 file directly returns the results array
+- **9-field result objects**: Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp
+- **Cache-aware**: every helper call passes `-Cache $SharedData.Cache` for performance
+- **Error-tolerant**: every check is wrapped in `try/catch`; exceptions emit `Status=Error` results rather than aborting
+- **Cross-referenced**: every check carries a `CrossReferences` hashtable mapping it to equivalent controls in other frameworks
 
 ---
 
 ## module-acsc.ps1
 
-**Purpose:** Australian Cyber Security Centre Essential Eight Maturity Model assessment  
-**Checks:** 123  
-**Execution Time:** ~15-25 seconds  
-**Severity Coverage:** 123/123 (100%)  
-**Best For:** Australian government agencies, organizations adopting Essential Eight
+**Purpose:** Australian Cyber Security Centre Essential Eight Maturity Model + Information Security Manual (ISM) + Protective Security Policy Framework (PSPF)
+**Checks:** 170
+**Lines:** 1,423
+**Execution Time:** ~15-30 seconds (cache-warmed)
+**Severity Coverage:** 170/170 (100%)
+**Best For:** Australian government agencies, defence industry contractors, any organization adopting Essential Eight
 
-### Categories (8)
+### Categories
 
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | E1 App Control | ~15 | AppLocker service, executable rules, WDAC enforcement, SRP policies, constrained language mode |
-| 2 | E2 Patch Apps | ~12 | Office version currency, .NET Framework, Java detection, Flash EOL |
-| 3 | E3 Office Macros | ~12 | VBA warnings for Word/Excel, internet macro blocking, VBA object model access |
-| 4 | E4 App Hardening | ~15 | Flash COM killbit, OLE package blocking, SmartScreen, Windows Script Host |
-| 5 | E5 Admin Privs | ~20 | Admin group size, UAC, consent prompt, token filtering, LSA protection |
-| 6 | E6 Patch OS | ~15 | Windows Update service, hotfix recency, OS EOL detection, auto-update |
-| 7 | E7 MFA | ~15 | Credential Guard, Windows Hello, smart card removal, screen lock timeout |
-| 8 | E8 Backups | ~19 | VSS service, System Restore, BitLocker recovery, Controlled Folder Access |
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | E1 App Control | ~22 | AppLocker service, executable rules, WDAC enforcement, SRP, constrained language mode |
+| 2 | E2 Patch Apps | ~15 | Office version currency, .NET Framework, Java detection, Adobe products, Flash EOL |
+| 3 | E3 Office Macros | ~16 | VBA warnings (Word/Excel/PowerPoint), internet macro blocking, signed macro requirement |
+| 4 | E4 App Hardening | ~22 | Flash COM killbit, OLE package blocking, SmartScreen, Windows Script Host, ActiveX |
+| 5 | E5 Admin Privs | ~25 | Admin group membership, UAC, consent prompt, token filtering, LSA protection |
+| 6 | E6 Patch OS | ~18 | Windows Update service, hotfix recency, OS EOL detection, auto-update, restart deadline |
+| 7 | E7 MFA | ~18 | Credential Guard, Windows Hello, smart card removal, screen lock timeout, biometrics |
+| 8 | E8 Backups | ~22 | VSS service, System Restore, BitLocker recovery, Controlled Folder Access, restore tests |
+| 9 | ISM Controls | ~5 | Information Security Manual technical controls |
+| 10 | Privacy Principles | ~5 | Australian Privacy Principles (APPs) technical control alignment |
+| 11 | PSPF Controls | ~2 | Protective Security Policy Framework alignment |
+
+### v6.1 Additions
+- ISM Controls section (~5 checks) — direct ISM control number mapping
+- Privacy Principles section (~5 checks) — APP 1, APP 11 technical controls
+- PSPF section (~2 checks) — Australian government information protection alignment
 
 ### Standalone Usage
+
 ```powershell
 .\modules\module-acsc.ps1
+.\modules\module-acsc.ps1 | Where-Object { $_.Severity -eq 'Critical' }
+.\modules\module-acsc.ps1 | Group-Object Category | Format-Table
 ```
 
----
+### Maturity Model Mapping
 
-## module-cmmc.ps1
-
-**Purpose:** Cybersecurity Maturity Model Certification Level 2 compliance assessment  
-**Checks:** 103  
-**Execution Time:** ~15-20 seconds  
-**Severity Coverage:** 103/103 (100%)  
-**Best For:** DoD contractors, organizations handling CUI, NIST SP 800-171 alignment
-
-### Categories (7)
-
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | AC Access Control | ~18 | Least privilege, session management, remote access, account lockout |
-| 2 | AU Audit | ~15 | Logging, audit trail protection, event correlation, log retention |
-| 3 | CM Config Mgmt | ~15 | Baseline configuration, change control, software restrictions |
-| 4 | IA Authentication | ~18 | Password policy, multi-factor, credential protection, session lock |
-| 5 | MP Media | ~10 | Media protection, sanitization, removable media controls |
-| 6 | SC Comms | ~15 | Encryption, boundary protection, session integrity, TLS |
-| 7 | SI Integrity | ~12 | Malware protection, monitoring, software integrity, patching |
-
-### Standalone Usage
-```powershell
-.\modules\module-cmmc.ps1
-```
-
----
-
-## module-enisa.ps1
-
-**Purpose:** ENISA Cybersecurity Good Practices for SMEs and organizations  
-**Checks:** 198  
-**Execution Time:** ~20-30 seconds  
-**Severity Coverage:** 198/198 (100%)  
-**Best For:** EU-based organizations, ENISA compliance, European cybersecurity standards
-
-### Categories (10)
-
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | GP.1 Network Security | ~22 | Firewall profiles, SMBv1, SMB signing, LLMNR, NetBIOS, NLA |
-| 2 | GP.2 IAM | ~22 | Guest account, admin rename, password policy, UAC, Credential Guard |
-| 3 | GP.3 Patch Mgmt | ~12 | Windows Update, hotfix recency, auto-update, PowerShell version |
-| 4 | GP.4 Cryptography | ~18 | BitLocker, TLS 1.0/1.1 disabled, SSL 3.0, NULL cipher, RC4 |
-| 5 | GP.5 Logging | ~22 | Security log size, audit logon/privilege, PowerShell logging |
-| 6 | GP.6 Data Protection | ~15 | VSS, System Restore, Recycle Bin, Controlled Folder Access |
-| 7 | GP.7 Incident Response | ~12 | WEF service, Windows Error Reporting, crash dump config |
-| 8 | GP.8 Hardening | ~22 | Secure Boot, DEP, AutoPlay, Remote Registry, cached logons |
-| 9 | GP.9 Web Security | ~12 | SmartScreen, IE Enhanced Security, attachment zone info |
-| 10 | GP.10 Endpoint | ~21 | Defender real-time, signatures, cloud protection, ASLR |
-
-### Standalone Usage
-```powershell
-.\modules\module-enisa.ps1
-```
-
----
-
-## module-gdpr.ps1
-
-**Purpose:** GDPR technical controls assessment for data protection compliance  
-**Checks:** 133  
-**Execution Time:** ~15-25 seconds  
-**Severity Coverage:** 133/133 (100%)  
-**Best For:** EU data protection compliance, organizations processing EU personal data
-
-### Categories (7)
-
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | Art.5 Principles | ~18 | Data processing principles, storage limitation, integrity |
-| 2 | Art.25 Privacy by Design | ~20 | Default privacy settings, data minimization, access controls |
-| 3 | Art.32 Confidentiality | ~22 | Access control, authentication, privilege management |
-| 4 | Art.32 Encryption | ~18 | BitLocker, TLS, cipher strength, certificate management |
-| 5 | Art.32 Availability | ~18 | Backup, recovery, system resilience, service continuity |
-| 6 | Art.32 Testing | ~18 | Monitoring, audit logging, vulnerability assessment |
-| 7 | Art.33-34 Breach | ~19 | Incident detection, logging, notification readiness |
-
-### Standalone Usage
-```powershell
-.\modules\module-gdpr.ps1
-```
-
----
-
-## module-hipaa.ps1
-
-**Purpose:** HIPAA Security Rule technical safeguard assessment  
-**Checks:** 184  
-**Execution Time:** ~20-30 seconds  
-**Severity Coverage:** 184/184 (100%)  
-**Best For:** Healthcare organizations, business associates handling ePHI
-
-### Categories (8)
-
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | Access Control | ~28 | Unique user ID, emergency access, automatic logoff, encryption |
-| 2 | Administrative | ~22 | Security management, workforce security, information access |
-| 3 | Audit Controls | ~25 | Audit logging, log review, log protection, event correlation |
-| 4 | Authentication | ~22 | Password policy, multi-factor, credential management |
-| 5 | Integrity | ~20 | Data integrity mechanisms, electronic signatures |
-| 6 | Physical Safeguards | ~18 | Workstation security, device controls, media disposal |
-| 7 | Transmission Security | ~25 | Encryption in transit, TLS, network monitoring |
-| 8 | ePHI Protection | ~24 | Data at rest encryption, backup, access audit trails |
-
-### Standalone Usage
-```powershell
-.\modules\module-hipaa.ps1
-```
-
----
-
-## module-iso27001.ps1
-
-**Purpose:** ISO/IEC 27001:2022 Annex A control assessment  
-**Checks:** 244  
-**Execution Time:** ~25-40 seconds  
-**Severity Coverage:** 244/244 (100%)  
-**Best For:** ISO 27001 certification, ISMS implementation, international compliance
-
-### Categories (13)
-
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | A.5 Organizational | ~15 | Policies, roles, responsibilities, contact with authorities |
-| 2 | A.6 People | ~12 | Screening, terms of employment, security awareness |
-| 3 | A.7 Physical | ~12 | Security perimeters, office security, equipment protection |
-| 4 | A.8 Authentication | ~22 | Password policy, MFA, credential management, session control |
-| 5 | A.8 Backup | ~18 | Backup procedures, recovery testing, data retention |
-| 6 | A.8 Configuration | ~22 | Baseline configs, change management, capacity planning |
-| 7 | A.8 Cryptography | ~20 | Encryption standards, key management, certificate handling |
-| 8 | A.8 Endpoint Devices | ~18 | Device management, removable media, screen lock |
-| 9 | A.8 Hardening | ~22 | System hardening, unnecessary services, secure defaults |
-| 10 | A.8 Logging | ~22 | Log generation, protection, analysis, clock synchronization |
-| 11 | A.8 Network Security | ~25 | Segmentation, filtering, remote access, wireless security |
-| 12 | A.8 Privileged Access | ~20 | Admin account management, privilege escalation controls |
-| 13 | A.8 Vulnerabilities | ~16 | Vulnerability management, patch management, scanning |
-
-### Standalone Usage
-```powershell
-.\modules\module-iso27001.ps1
-```
-
----
-
-## module-pcidss.ps1
-
-**Purpose:** PCI DSS v4.0 compliance assessment for cardholder data environments  
-**Checks:** 227  
-**Execution Time:** ~25-35 seconds  
-**Severity Coverage:** 227/227 (100%)  
-**Best For:** Payment card processing, merchant compliance, service provider assessment
-
-### Categories (11)
-
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | Req 1 Network Security | ~22 | Firewall configuration, network segmentation, DMZ controls |
-| 2 | Req 2 Secure Config | ~22 | Default passwords, unnecessary services, hardening standards |
-| 3 | Req 3 Stored Data | ~18 | Data retention, encryption at rest, key management |
-| 4 | Req 4 Crypto Transit | ~20 | TLS configuration, cipher strength, certificate validation |
-| 5 | Req 5 Malware | ~18 | Anti-malware deployment, signature updates, scanning |
-| 6 | Req 6 Secure Systems | ~22 | Patch management, change control, application security |
-| 7 | Req 7 Access Control | ~22 | Need-to-know, RBAC, least privilege, access reviews |
-| 8 | Req 8 Authentication | ~25 | Password complexity, MFA, session management, lockout |
-| 9 | Req 10 Logging | ~25 | Audit trail, log review, time synchronization, log retention |
-| 10 | Req 11 Testing | ~18 | Vulnerability scanning, penetration testing, IDS/IPS |
-| 11 | Req 12 Policies | ~15 | Security policies, risk assessment, incident response |
-
-### Standalone Usage
-```powershell
-.\modules\module-pcidss.ps1
-```
-
----
-
-## module-soc2.ps1
-
-**Purpose:** SOC 2 Type II Trust Service Criteria assessment  
-**Checks:** 124  
-**Execution Time:** ~15-20 seconds  
-**Severity Coverage:** 124/124 (100%)  
-**Best For:** Service organizations, SaaS providers, cloud service compliance
-
-### Categories (6)
-
-| # | Category | Checks | Focus |
-|---|----------|--------|-------|
-| 1 | CC5 Control Activities | ~22 | Security configurations, policy enforcement, change management |
-| 2 | CC6 Logical Access | ~25 | Authentication, authorization, access controls, session mgmt |
-| 3 | CC7 Operations | ~22 | Monitoring, incident detection, response procedures |
-| 4 | CC8 Change Mgmt | ~18 | Configuration baselines, change control, testing |
-| 5 | A1 Availability | ~20 | Backup, recovery, resilience, capacity monitoring |
-| 6 | C1 Confidentiality | ~17 | Encryption, data classification, access restrictions |
-
-### Standalone Usage
-```powershell
-.\modules\module-soc2.ps1
-```
-
-## module-core.ps1
-
-**Purpose:** Essential Windows security baseline checks  
-**Checks:** 177  
-**Execution Time:** ~30-60 seconds  
-**Severity Coverage:** 176/176 (100%)  
-**Cross-References:** 127 mappings  
-**Best For:** Quick security assessments, workstation baselines
-
-### Overview
-
-The Core module contains fundamental security checks that every Windows system should pass regardless of industry or compliance requirements. These represent the "must-have" security configurations.
-
-### Check Categories
-
-| Category | Checks | Description |
-|----------|--------|-------------|
-| **User Accounts** | 6 | Local user enumeration, built-in account status |
-| **Account Policy** | 5 | Password and lockout policies |
-| **Windows Defender** | 5 | Antivirus status, signatures, scans |
-| **Windows Firewall** | 3 | Firewall status across profiles |
-| **Windows Update** | 4 | Update service, configuration, recent updates |
-| **System Security** | 8 | UAC, SMB, RDP, audit policies |
-| **Services** | 5 | Critical service status |
-| **Network Security** | 4 | SMB protocols, signing |
-
-### Key Checks
-
-#### User Account Security
-- Lists all enabled local accounts
-- Checks Administrator account status (should be disabled)
-- Checks Guest account status (must be disabled)
-- Enumerates local administrators group
-- Detects accounts with never-expiring passwords
-- Identifies inactive accounts (>90 days)
-
-#### Authentication & Access Control
-- Minimum password length (≥14 characters)
-- Password complexity requirements
-- Password history (≥24 passwords)
-- Account lockout threshold (≤5 attempts)
-- Lockout duration (≥15 minutes)
-
-#### Endpoint Protection
-- Windows Defender real-time protection enabled
-- Antivirus signatures age (<7 days)
-- Last scan status and age
-- Cloud-delivered protection enabled
-- Behavior monitoring enabled
-
-#### Network Protection
-- Firewall enabled on Domain, Private, Public profiles
-- Default inbound action (should be Block)
-- SMBv1 protocol disabled
-- SMB signing enabled
-- Network Level Authentication for RDP
-
-### Usage
-
-```powershell
-# Run Core module only
-.\Windows-Security-Audit.ps1 -Modules Core
-
-# Core module as baseline + another framework
-.\Windows-Security-Audit.ps1 -Modules Core,STIG
-```
-
-### When to Use
-
-- **Daily/frequent checks** - Fast execution suitable for regular audits
-- **User workstations** - Covers essential endpoint security
-- **Quick triage** - Rapid assessment of unknown system
-- **Baseline validation** - Verify fundamental security before deeper audit
-
----
-
-## module-stig.ps1
-
-**Purpose:** DISA STIG (Security Technical Implementation Guide) compliance  
-**Checks:** 185  
-**Execution Time:** ~2-3 minutes  
-**Best For:** DoD, Federal contractors, high-security environments
-
-### Overview
-
-DISA STIGs provide prescriptive security guidance for Department of Defense information systems. This module checks configuration against Windows 10/11 and Server STIGs with proper V-ID references and CAT severity ratings.
-
-### STIG Categories
-
-| Severity | Description | Risk Level | Count |
-|----------|-------------|------------|-------|
-| **CAT I** | High severity vulnerabilities | Immediate threat | ~10 |
-| **CAT II** | Medium severity vulnerabilities | Significant risk | ~75 |
-| **CAT III** | Low severity vulnerabilities | Minor risk | ~5 |
-
-### Check Categories
-
-| V-ID Range | Category | Focus Area |
-|------------|----------|------------|
-| V-220718-726 | Account Policies | Password requirements, lockout |
-| V-220729-734 | Windows Firewall | All profiles, inbound/outbound rules |
-| V-220755-772 | Audit Policy | 18 audit subcategories |
-| V-220858-860 | Event Logs | Application, Security, System log sizes |
-| V-220908-928 | Security Options | LM auth, UAC, anonymous restrictions |
-| V-220929-931 | User Rights | Built-in accounts (Administrator, Guest) |
-| V-220964-970 | Remote Access | RDP security, NLA, encryption |
-| V-220968-970 | SMB Security | SMBv1, signing, client/server |
-| V-220971-972 | PowerShell | PSv2 removal, Script Block Logging |
-| V-220973-984 | Miscellaneous | AutoPlay, Secure Boot, VBS, services |
-
-### Example V-IDs
-
-**CAT I (Critical):**
-- **V-220929** - Guest account must be disabled
-- **V-220926** - User Account Control must be enabled
-- **V-220729/730/731** - Windows Firewall must be enabled (all profiles)
-
-**CAT II (Important):**
-- **V-220718** - Minimum password length: 14 characters
-- **V-220726** - Password history: 24 passwords
-- **V-220968** - SMBv1 must be disabled
-- **V-220967** - RDP must require Network Level Authentication
-
-### Log Size Requirements
-
-Per STIG requirements:
-- **Application Log:** ≥32 MB
-- **Security Log:** ≥1024 MB (1 GB)
-- **System Log:** ≥32 MB
-
-### Audit Subcategories
-
-All 18 required audit subcategories with Success/Failure requirements:
-- Credential Validation
-- Security Group Management
-- User Account Management
-- Plug and Play Events
-- Process Creation
-- Account Lockout
-- Logon/Logoff/Special Logon
-- Removable Storage
-- Policy Changes (Audit, Authentication, Authorization)
-- Sensitive Privilege Use
-- IPsec Driver
-- Security State/System Changes
-- System Integrity
-
-### Usage
-
-```powershell
-# Full STIG assessment
-.\Windows-Security-Audit.ps1 -Modules STIG
-
-# STIG + related frameworks
-.\Windows-Security-Audit.ps1 -Modules STIG,NIST
-```
-
-### Output Interpretation
-
-Results include:
-- **V-ID** - STIG vulnerability ID
-- **CAT Level** - Severity (I/II/III)
-- **Status** - Pass/Fail/Warning/Info/Error
-- **Remediation** - Exact commands or GPO paths
-
-### When to Use
-
-- **DoD systems** - Required for DoD information systems
-- **Federal contractors** - Handling CUI (Controlled Unclassified Information)
-- **High-security environments** - Most rigorous publicly available baseline
-- **Compliance audits** - Evidence for RMF/ATO processes
-
----
-
-## module-nist.ps1
-
-**Purpose:** NIST 800-53 and Cybersecurity Framework compliance  
-**Checks:** 474  
-**Execution Time:** ~1-2 minutes  
-**Best For:** Federal agencies (FISMA), FedRAMP, risk-based frameworks
-
-### Overview
-
-Implements NIST SP 800-53 Revision 5 security controls and aligns with NIST Cybersecurity Framework core functions. Provides control family mappings for compliance documentation.
-
-### NIST 800-53 Control Families
-
-| Family | Code | Focus Area | Checks |
-|--------|------|------------|--------|
-| Access Control | AC | Account management, remote access, device lock | 5 |
-| Audit & Accountability | AU | Audit events, storage, protection, generation | 4 |
-| Identification & Authentication | IA | User ID, passwords, authenticators | 3 |
-| System & Communications Protection | SC | Boundary, transmission, cryptographic protection | 4 |
-| Configuration Management | CM | Baseline config, settings, least functionality | 4 |
-| Incident Response | IR | Incident handling, monitoring | 2 |
-| Media Protection | MP | Removable media controls | 1 |
-| System & Information Integrity | SI | Flaw remediation, malware, monitoring, integrity | 5 |
-
-### Control Examples
-
-**AC-2: Account Management**
-- Active local account enumeration
-- Inactive account detection (>90 days)
-- Account review procedures
-
-**AU-2: Audit Events**
-- Critical audit categories configured
-- Comprehensive logging of security events
-- Event correlation capabilities
-
-**IA-5: Authenticator Management**
-- Password length (≥14 characters)
-- Password history (≥24 passwords)
-- Password age/expiration policies
-
-**SC-13: Cryptographic Protection**
-- BitLocker encryption status
-- Encryption methods and algorithms
-- Data-at-rest protection
-
-**SI-2: Flaw Remediation**
-- Windows Update status and configuration
-- Recent update history (last 30 days)
-- Pending critical updates
-
-### NIST Cybersecurity Framework (CSF)
-
-| Function | Description | Module Coverage |
-|----------|-------------|-----------------|
-| **Identify** | Asset management, risk assessment | Asset inventory, system enumeration |
-| **Protect** | Access control, data security | Authentication, encryption, firewalls |
-| **Detect** | Anomaly detection, monitoring | Audit logging, Defender monitoring |
-| **Respond** | Response planning, analysis | Incident handling capabilities |
-| **Recover** | Recovery planning | System Restore, backup verification |
-
-### NIST 800-171 Overlap
-
-Many NIST 800-171 requirements (for CUI protection) overlap with 800-53 controls checked by this module:
-- 3.1.x - Access Control
-- 3.3.x - Audit and Accountability
-- 3.5.x - Identification and Authentication
-- 3.13.x - System and Communications Protection
-- 3.14.x - System and Information Integrity
-
-### Usage
-
-```powershell
-# NIST assessment
-.\Windows-Security-Audit.ps1 -Modules NIST
-
-# NIST + FISMA-related frameworks
-.\Windows-Security-Audit.ps1 -Modules NIST,CISA
-```
-
-### Control Mapping
-
-Each finding maps to specific NIST control(s):
-```
-Category: NIST - AC-7
-Message: Account lockout threshold: 3 attempts
-Details: NIST 800-53 AC-7: Account lockout protects against brute force attacks
-```
-
-### When to Use
-
-- **Federal agencies** - FISMA compliance (required)
-- **FedRAMP** - Cloud service provider authorization
-- **DoD contractors** - NIST 800-171 assessment
-- **Risk-based approach** - Flexible framework implementation
-- **Audit preparation** - Control evidence collection
+The module's results can be aggregated to compute Essential Eight Maturity Level (ML0/ML1/ML2/ML3) per strategy. Each E1-E8 category roughly maps to one strategy; passing checks within that category indicate maturity progression.
 
 ---
 
 ## module-cis.ps1
 
-**Purpose:** CIS (Center for Internet Security) Benchmarks compliance  
-**Checks:** 223  
-**Execution Time:** ~2-3 minutes  
-**Best For:** Industry best practices, all organizations
+**Purpose:** CIS (Center for Internet Security) Controls v8 with Implementation Group 2/3 + Cloud, Mobile, and ICS-OT Companion Guides
+**Checks:** 260
+**Lines:** 2,711
+**Execution Time:** ~25-40 seconds (cache-warmed)
+**Severity Coverage:** 260/260 (100%)
+**Best For:** Most general-purpose Windows hardening; baseline for CIS-aligned organizations
 
-### Overview
+### Categories
 
-CIS Benchmarks represent consensus-based security configuration guidance developed by cybersecurity professionals worldwide. This module implements Windows 10/11 and Server CIS Benchmarks.
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | CIS - Account Policy | ~15 | Password complexity, length, age, history, lockout |
+| 2 | CIS - Local Policy | ~30 | User rights assignments, security options, MSS settings |
+| 3 | CIS - Audit Policy | ~25 | Subcategory configurations, advanced audit policy |
+| 4 | CIS - Windows Firewall | ~25 | Profile states, default actions, logging, rules |
+| 5 | CIS - Defender | ~20 | Real-time protection, ASR rules, Network Protection |
+| 6 | CIS - System Services | ~25 | Disabled services, dependent service hardening |
+| 7 | CIS - Administrative Templates | ~30 | LGPO/SCT-aligned policies, system, network, control panel |
+| 8 | CIS - User Configuration | ~10 | Personalization, accessibility, control panel restrictions |
+| 9 | CIS - Cloud Companion | ~25 | Cloud-specific hardening (Entra ID/M365 alignment indicators) |
+| 10 | CIS - Mobile Companion | ~15 | MDM/Intune posture, BYOD indicators |
+| 11 | CIS - ICS-OT Companion | ~15 | Industrial control system markers, OT-specific service detection |
+| 12 | CIS - IG2/IG3 Controls | ~25 | Implementation Group 2/3 advanced controls |
 
-### CIS Benchmark Sections
-
-| Section | Category | Checks |
-|---------|----------|--------|
-| 1 | Account Policies | Password, lockout, Kerberos |
-| 2 | Local Policies | Audit, user rights, security options |
-| 5 | System Services | Service configuration and hardening |
-| 9 | Windows Firewall | Domain, Private, Public profiles |
-| 17 | Advanced Audit Policy | Granular audit subcategories |
-| 18 | Administrative Templates | System, network, Windows components |
-| 19 | Credential Protection | WDigest, LSASS, Credential Guard |
-| 19 | BitLocker | Disk encryption configuration |
-
-### Recommendation Levels
-
-**Level 1:**
-- Basic security requirements
-- Minimal functionality impact
-- Recommended for all environments
-- Most checks in this module
-
-**Level 2:**
-- Defense-in-depth measures
-- May reduce functionality or usability
-- High-security environments
-- Marked in check details
-
-### Key Coverage Areas
-
-**Account Policies (Section 1)**
-- Minimum password length: ≥14 characters
-- Password history: ≥24 passwords
-- Maximum password age: ≤365 days
-- Minimum password age: ≥1 day
-- Account lockout: ≤5 attempts, ≥15 minute duration
-- Password complexity enabled
-- Reversible encryption disabled
-
-**Audit Policy (Section 2 & 17)**
-- Basic audit policy vs Advanced Audit Policy
-- Critical audit categories enabled
-- 18+ audit subcategories configured
-- Success and/or Failure auditing per category
-
-**Security Options (Section 2.3)**
-- LAN Manager authentication level: NTLMv2 only
-- Anonymous SAM/share enumeration restricted
-- NTLM SSP minimum security configured
-- Machine inactivity limit: ≤15 minutes
-- UAC configuration (multiple settings)
-- Interactive logon messages
-
-**Event Logs (Section 5)**
-- Application log: ≥32 MB
-- Security log: ≥196 MB (recommended ≥1 GB)
-- System log: ≥32 MB
-- Log retention policies
-
-**Windows Firewall (Section 9)**
-- All profiles enabled (Domain, Private, Public)
-- Default inbound action: Block
-- Default outbound action: Allow (or Block for Level 2)
-- Logging enabled for blocked connections
-- Log file sizes adequate (≥16 MB)
-- Notifications configured appropriately
-
-**Administrative Templates (Section 18)**
-- AutoPlay/Autorun disabled
-- Always Install Elevated disabled
-- Printer driver installation restricted
-- Windows Update configuration
-- Windows Error Reporting settings
-- Remote Assistance configuration
-
-**Credential Protection (Section 19)**
-- WDigest authentication disabled
-- LSASS running as Protected Process (PPL)
-- Credential Guard enabled (if supported)
-
-**BitLocker (Section 19)**
-- System drive encryption enabled
-- Recovery keys configured
-- Encryption methods appropriate
-
-### Scored vs Not Scored
-
-CIS Benchmarks include:
-- **Scored** - Impact CIS Benchmark compliance score
-- **Not Scored** - Recommendations that may not apply universally
-
-This module primarily implements **Scored** recommendations.
-
-### Usage
-
-```powershell
-# CIS assessment
-.\Windows-Security-Audit.ps1 -Modules CIS
-
-# CIS + related standards
-.\Windows-Security-Audit.ps1 -Modules CIS,MS
-```
-
-### CIS-CAT Integration
-
-For official CIS scoring:
-- Use CIS-CAT Pro tool (paid)
-- This module provides similar checks
-- Results can guide CIS-CAT remediation
-
-### When to Use
-
-- **All organizations** - Industry-recognized baseline
-- **No formal compliance requirement** - Best practice guide
-- **Audit preparation** - Pre-assessment before formal CIS-CAT
-- **Security baseline** - Well-balanced security vs usability
-- **Cyber insurance** - Often referenced in requirements
-
----
-
-## module-nsa.ps1
-
-**Purpose:** NSA Cybersecurity guidance and best practices  
-**Checks:** 173  
-**Execution Time:** ~1-2 minutes  
-**Best For:** Nation-state threat mitigation, critical infrastructure
-
-### Overview
-
-Implements NSA Cybersecurity Information Sheets and guidance documents focused on defending against sophisticated nation-state adversaries. Emphasis on advanced persistent threats (APTs) and zero-trust principles.
-
-### NSA Focus Areas
-
-| Area | Purpose | Checks |
-|------|---------|--------|
-| Boot Security | Prevent bootkits/rootkits | Secure Boot, BitLocker, TPM |
-| Application Control | Block unauthorized software | AppLocker, WDAC/Device Guard |
-| Credential Protection | Defeat credential theft | Credential Guard, LSASS PPL, WDigest |
-| Remote Access Security | Secure remote connections | RDP NLA, encryption levels |
-| PowerShell Security | Prevent PowerShell abuse | PSv2 removal, logging, transcription |
-| SMB Security | Stop lateral movement | SMBv1 removal, signing, encryption |
-| Endpoint Protection | Malware defense | Defender comprehensive config |
-| Audit & Logging | Enable threat detection | Advanced audit policies |
-| Network Hardening | Reduce attack surface | Firewall, LLMNR/NetBIOS |
-
-### Key Security Controls
-
-**Boot Integrity:**
-- Secure Boot status (UEFI required)
-- BitLocker on system drive
-- TPM chip utilization
-- Boot configuration protection
-
-**Application Whitelisting:**
-- AppLocker service running
-- AppLocker policies configured
-- WDAC/Device Guard status
-- Code Integrity Policy enforcement
-
-**Credential Theft Prevention:**
-- Credential Guard running (VBS-based)
-- LSASS as Protected Process Light (PPL)
-- WDigest disabled (prevents plaintext creds in memory)
-- Cached credential limit reduced
-
-**Remote Desktop Hardening:**
-- RDP disabled if not needed
-- Network Level Authentication (NLA) required
-- High encryption level enforced
-- RDP session timeout configured
-
-**PowerShell Attack Surface Reduction:**
-- PowerShell v2 removed (lacks logging, can bypass)
-- Script Block Logging enabled
-- Module Logging enabled
-- Transcription enabled (optional but recommended)
-
-**SMB Protocol Security:**
-- SMBv1 completely disabled
-- SMB signing required (client and server)
-- SMB encryption enabled
-- Anonymous SMB access blocked
-
-**Windows Defender Configuration:**
-- Real-time protection active
-- Cloud-delivered protection (MAPS) enabled
-- Behavior monitoring active
-- IOAV (download/attachment scanning) enabled
-- Signatures current (<1 day old)
-- Exploit Protection configured
-
-**Advanced Logging:**
-- Advanced Audit Policy in use
-- Critical audit subcategories enabled
-- PowerShell logging comprehensive
-- Process creation auditing with command line
-
-**Network Protocol Hardening:**
-- All firewall profiles enabled
-- LLMNR disabled (prevents name resolution poisoning)
-- NetBIOS over TCP/IP disabled
-- IPv6 configured or disabled
-
-### NSA Guidance Documents Referenced
-
-- **Mitigating Cloud Vulnerabilities**
-- **Securing Wireless Devices in Public Settings**
-- **Defensive Best Practices for Destructive Malware**
-- **Mitigating Recent VPN Vulnerabilities**
-- **Adopting Encrypted DNS**
-- **Selecting and Hardening Remote Access VPNs**
-
-### Usage
-
-```powershell
-# NSA assessment
-.\Windows-Security-Audit.ps1 -Modules NSA
-
-# NSA + critical infrastructure frameworks
-.\Windows-Security-Audit.ps1 -Modules NSA,CISA
-```
-
-### Threat Focus
-
-NSA guidance specifically addresses:
-- Advanced Persistent Threats (APTs)
-- Nation-state actors
-- Sophisticated malware (NotPetya, WannaCry, etc.)
-- Supply chain attacks
-- Lateral movement techniques
-- Credential theft and reuse
-- Living-off-the-land attacks
-
-### When to Use
-
-- **National Security Systems** - NSS information (required)
-- **Critical infrastructure** - High-value targets
-- **Defense Industrial Base** - DoD contractors
-- **Advanced threat environment** - Facing nation-state actors
-- **Zero trust architecture** - Implementing ZTA principles
+### v6.1 Additions
+- Cloud Companion section (~25 checks)
+- Mobile Companion section (~15 checks)
+- ICS-OT Companion section (~15 checks)
+- Implementation Group 2/3 advanced controls (~25 checks)
 
 ---
 
 ## module-cisa.ps1
 
-**Purpose:** CISA Cybersecurity Performance Goals  
-**Checks:** 231  
-**Execution Time:** ~2 minutes  
-**Best For:** Critical infrastructure, small/medium businesses, high-ROI security
+**Purpose:** CISA Best Practices + Known Exploited Vulnerabilities (KEV) catalog + Zero Trust Maturity Model + Cybersecurity Performance Goals (CPGs) v1.0.1
+**Checks:** 289
+**Lines:** 2,792
+**Execution Time:** ~25-45 seconds
+**Severity Coverage:** 289/289 (100%)
+**Best For:** US federal agencies, critical infrastructure operators (CIRCIA), organizations under BOD compliance
 
-### Overview
+### Categories
 
-Implements CISA's Cybersecurity Performance Goals (CPGs) - a prioritized subset of security practices representing minimum baseline security for critical infrastructure and organizations of all sizes.
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | CISA - Cybersecurity Performance Goals | ~30 | CPG IDs 1.A through 4.E |
+| 2 | CISA - KEV Catalog Mitigations | ~40 | Active KEVs in environment (CVE-2017-0144, CVE-2021-34527, CVE-2023-24932, CVE-2020-1472) |
+| 3 | CISA - BOD 22-01/23-01 | ~25 | Vulnerability disclosure, asset visibility |
+| 4 | CISA - BOD 23-02 | ~15 | Internet-exposed management interfaces mitigation |
+| 5 | CISA - Bad Practices | ~10 | EOL software, default credentials, single-factor auth |
+| 6 | CISA - Secure by Design | ~25 | Memory-safe languages, secure defaults, attestation |
+| 7 | CISA - Zero Trust Maturity | ~50 | ZTMM 5 pillars: Identity, Devices, Networks, Applications & Workloads, Data |
+| 8 | CISA - PRNI | ~15 | Pre-Ransomware Notification indicators |
+| 9 | CISA - Supply Chain | ~25 | SBOM markers, third-party software identification |
+| 10 | CISA - Critical Infrastructure | ~25 | NIST CSF alignment for ICS/OT |
+| 11 | CISA - Tabletop Exercise Markers | ~10 | IR readiness configuration evidence |
+| 12 | CISA - Logging & Monitoring | ~19 | Required logging configurations per CISA |
 
-### CISA CPG Priority Areas
+---
 
-| Area | Focus | Checks |
-|------|-------|--------|
-| Account Security | MFA, passwords, privilege | 7 |
-| Patch Management | Updates, Known Exploited Vulnerabilities | 5 |
-| Logging & Monitoring | Centralized logging, retention | 8 |
-| Endpoint Detection & Response | Antivirus, behavior monitoring | 12 |
-| Data Encryption | BitLocker, data-at-rest/in-transit | 5 |
-| Network Security | Firewall, SMB, protocols | 8 |
-| Secure Configuration | UAC, Secure Boot, defaults | 10 |
-| Access Control | Admin accounts, shares, privileges | 8 |
-| Incident Response | Defender, logging, System Restore | 5 |
+## module-cmmc.ps1
 
-### Multi-Factor Authentication
+**Purpose:** Cybersecurity Maturity Model Certification 2.0 (Levels 1, 2, 3) + DFARS 252.204-7012 + NIST SP 800-172 enhanced security requirements
+**Checks:** 145
+**Lines:** 1,421
+**Execution Time:** ~15-25 seconds
+**Severity Coverage:** 145/145 (100%)
+**Best For:** Defense Industrial Base contractors handling CUI/FCI
 
-- Network Level Authentication for RDP
-- Smart Card Policy service status
-- Windows Hello for Business configuration
-- Cached credential limits
+### Categories
 
-### Patch Management & KEV Catalog
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | CMMC - Access Control (AC) | ~18 | 14 controls in L1, expanded in L2 |
+| 2 | CMMC - Audit and Accountability (AU) | ~18 | Audit log generation, retention, protection |
+| 3 | CMMC - Configuration Management (CM) | ~13 | Baseline config, change control |
+| 4 | CMMC - Identification and Authentication (IA) | ~13 | MFA, password complexity |
+| 5 | CMMC - Incident Response (IR) | ~5 | IR capability evidence |
+| 6 | CMMC - Maintenance (MA) | ~5 | Authorized maintenance, remote access |
+| 7 | CMMC - Media Protection (MP) | ~5 | CUI media handling, sanitization |
+| 8 | CMMC - Personnel Security (PS) | ~5 | Personnel screening evidence |
+| 9 | CMMC - Physical Protection (PE) | ~5 | Physical access logging |
+| 10 | CMMC - Risk Assessment (RA) | ~5 | Vulnerability scanning evidence |
+| 11 | CMMC - Security Assessment (CA) | ~5 | Continuous monitoring |
+| 12 | CMMC - System and Communications Protection (SC) | ~18 | Boundary protection, encryption in transit |
+| 13 | CMMC - System and Information Integrity (SI) | ~13 | Flaw remediation, malicious code protection |
+| 14 | CMMC - 800-172 Enhanced (Level 3) | ~10 | Penetration-testing-aware controls |
+| 15 | CMMC - DFARS Safeguarding | ~7 | DFARS 252.204-7012 markers |
 
-- Windows Update service running
-- Automatic updates configured
-- Recent update history (last 30 days)
-- Pending critical updates
-- Update failure detection
+### v6.1 Additions
+- 800-172 Enhanced (Level 3) section (~10 checks)
+- DFARS Safeguarding section (~7 checks)
 
-**Known Exploited Vulnerabilities (KEV):**
-CISA maintains catalog of actively exploited CVEs. This module checks patch management processes to ensure rapid response to KEV additions.
+### SPRS Scoring
 
-### Centralized Logging
+The module's pass/fail data feeds Supplier Performance Risk System (SPRS) scoring. CMMC Level 2 = 110 controls, max 110-point baseline (some reductions per Fail).
 
-**Event Log Configuration:**
-- Security log: ≥1024 MB (1 GB)
-- Application log: ≥32 MB
-- System log: ≥32 MB
-- Circular vs archive-on-full mode
+---
 
-**PowerShell Logging:**
-- Script Block Logging enabled
-- Module Logging configured
-- Transcription enabled (optional)
-- Log output directory specified
+## module-core.ps1
 
-**Advanced Logging:**
-- Process Creation auditing (Event ID 4688)
-- Command line in process events
-- Sysmon installation detected
-- Windows Event Forwarding configured
+**Purpose:** Foundational Windows Security Baseline + modern Windows 11 features (VBS, HVCI, Pluton, kCET, MOTW, Smart App Control)
+**Checks:** 243
+**Lines:** 2,545
+**Execution Time:** ~20-35 seconds
+**Severity Coverage:** 243/243 (100%)
+**Best For:** Initial baseline assessment; any system regardless of compliance regime
 
-### Endpoint Detection & Response
+### Categories
 
-**Windows Defender Comprehensive:**
-- Real-time protection enabled
-- Cloud protection (MAPS) - Basic or Advanced
-- Behavior monitoring active
-- On-access protection enabled
-- Signature age (<7 days optimal)
-- Recent scans (full and quick)
-- Network Protection (Block mode)
-- Controlled Folder Access (ransomware protection)
-- Attack Surface Reduction rules configured
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | Core - System Information | ~10 | OS version, build, edition, architecture, install date |
+| 2 | Core - Boot Integrity | ~12 | Secure Boot, UEFI, BIOS mode detection |
+| 3 | Core - Hardware Security | ~15 | TPM 2.0, attestation, Pluton, IOMMU, virtualization extensions |
+| 4 | Core - VBS Foundation | ~15 | VBS active, HVCI/Memory Integrity, Kernel CET, Kernel DMA Protection |
+| 5 | Core - Credential Protection | ~12 | LSA Protection, Credential Guard, WDigest disabled |
+| 6 | Core - User Account Control | ~12 | UAC level, consent prompts, secure desktop |
+| 7 | Core - Windows Defender | ~15 | Real-time, behavior monitoring, cloud delivered protection |
+| 8 | Core - Firewall | ~10 | Profile states, default actions |
+| 9 | Core - PowerShell Hardening | ~12 | ConstrainedLanguage, ScriptBlockLogging, ModuleLogging, Transcription |
+| 10 | Core - SMB Hardening | ~10 | SMBv1 disabled, SMB signing, encryption, guest auth |
+| 11 | Core - TLS Configuration | ~15 | TLS 1.0/1.1 disabled, TLS 1.2/1.3 enabled, cipher suites |
+| 12 | Core - Network Protection | ~15 | LLMNR/NetBIOS disabled, IPv6 RA filtering, Multicast |
+| 13 | Core - Win11 Modern Features | ~25 | Smart App Control, Pluton, USB policy, Print Spooler hardened, Sandbox, MOTW |
+| 14 | Core - System Hardening | ~25 | Service hardening, scheduled tasks, autoruns, registry permissions |
+| 15 | Core - Modern Authentication | ~15 | Hello for Business, FIDO2, biometric template protection |
+| 16 | Core - Update Posture | ~15 | Windows Update, hotfix recency, deferral policies |
 
-**Microsoft Defender for Endpoint:**
-- Sense service running
-- System onboarded to MDE
-- Advanced EDR capabilities active
+### v6.1 Additions
+- Win11 Modern Features section (~25 checks) — Smart App Control, Pluton, kCET, MOTW
+- Modern Authentication section (~15 checks) — Hello for Business, FIDO2
 
-### Data Protection
+---
 
-**Encryption:**
-- BitLocker on all volumes
-- Encryption methods (XtsAes256 recommended)
-- Recovery keys configured
-- EFS usage detection
+## module-enisa.ps1
 
-### Network Security
+**Purpose:** European Union Agency for Cybersecurity (ENISA) guidelines + NIS2 Directive + Cyber Resilience Act (CRA) + DORA (Digital Operational Resilience Act)
+**Checks:** 248
+**Lines:** 1,876
+**Execution Time:** ~20-35 seconds
+**Severity Coverage:** 248/248 (100%)
+**Best For:** EU-based organizations, NIS2-essential/important entities, financial sector (DORA)
 
-**Windows Firewall:**
-- All profiles enabled (Domain, Private, Public)
-- Default inbound: Block
-- Outbound rules reviewed
-- Logging for blocked/allowed connections
+### Categories
 
-**Protocol Security:**
-- SMBv1 completely disabled
-- SMB signing required
-- SMB encryption enabled
-- LLMNR disabled
-- NetBIOS over TCP/IP disabled
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | ENISA - Network Security | ~25 | Segmentation, encryption in transit |
+| 2 | ENISA - Identity and Access Management | ~20 | MFA, privileged access, identity lifecycle |
+| 3 | ENISA - Patch Management | ~15 | Vulnerability remediation, hotfix posture |
+| 4 | ENISA - Cryptography | ~20 | Algorithm strength, key management |
+| 5 | ENISA - Logging and Monitoring | ~20 | Centralized logging, retention, integrity |
+| 6 | ENISA - Data Protection | ~15 | Encryption at rest, classification |
+| 7 | ENISA - Incident Detection | ~15 | EDR, SIEM connectivity, threat intel |
+| 8 | ENISA - Backup and Recovery | ~15 | Backup configuration, recovery testing markers |
+| 9 | ENISA - Threat Landscape (RICT) | ~15 | Recent ENISA Threat Landscape report alignments |
+| 10 | ENISA - NIS2 Directive | ~30 | Article 21 risk management measures |
+| 11 | ENISA - EUCC Scheme | ~10 | EU Common Criteria certification markers |
+| 12 | ENISA - Cyber Resilience Act | ~20 | CRA Annex I essential cybersecurity requirements |
+| 13 | ENISA - DORA | ~15 | Financial sector ICT risk management |
+| 14 | ENISA - AI Threat Landscape | ~5 | AI/ML system markers |
+| 15 | ENISA - IoC Indicators | ~8 | ENISA-published indicator detection |
 
-### Secure Configuration
+### v6.1 Additions
+- NIS2 Directive section (~30 checks) — Article 21 measures
+- EUCC Scheme section (~10 checks)
+- Cyber Resilience Act section (~20 checks) — Annex I requirements
+- DORA section (~15 checks)
+- AI Threat Landscape (~5 checks)
 
-**Essential Settings:**
-- User Account Control enabled
-- Secure Boot (UEFI)
-- Built-in accounts (Administrator, Guest) disabled/renamed
-- Password complexity meets requirements
-- Automatic updates enabled
+---
 
-### Access Control
+## module-gdpr.ps1
 
-- Local administrator group enumeration
-- Remote Desktop Users group review
-- Inactive account detection
-- Network share permissions
-- "Everyone" group usage detected
+**Purpose:** GDPR Articles 5/15-21/28/32/35 technical safeguards + ePrivacy Directive + Schrems II considerations
+**Checks:** 183
+**Lines:** 1,693
+**Execution Time:** ~15-25 seconds
+**Severity Coverage:** 183/183 (100%)
+**Best For:** Data controllers/processors handling EU resident data; privacy-by-design assessments
 
-### Incident Response Capabilities
+### Categories
 
-- Windows Defender active and current
-- Security event log enabled and sized
-- System Restore points available
-- Windows Error Reporting status
-- Backup services (wbengine)
-- Volume Shadow Copy Service
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | GDPR - Art. 5 Principles | ~15 | Lawfulness, purpose limitation, minimization, accuracy, storage limitation, integrity & confidentiality |
+| 2 | GDPR - Art. 32 Security of Processing | ~30 | Encryption, pseudonymisation, CIA, resilience, restoration |
+| 3 | GDPR - Art. 25 Data Protection by Design | ~15 | Default settings, technical measures |
+| 4 | GDPR - Art. 33/34 Breach Notification | ~10 | Logging adequacy for breach detection |
+| 5 | GDPR - Art. 35 DPIA Markers | ~10 | High-risk processing indicators |
+| 6 | GDPR - Art. 15-21 Data Subject Rights | ~15 | Access, rectification, erasure, portability |
+| 7 | GDPR - Art. 28 Processor | ~10 | Subprocessor controls, contract evidence markers |
+| 8 | GDPR - International Transfers | ~10 | Schrems II considerations |
+| 9 | GDPR - ePrivacy Directive | ~15 | Cookies, communications confidentiality, terminal equipment |
+| 10 | GDPR - Encryption | ~15 | At-rest, in-transit, key management |
+| 11 | GDPR - Pseudonymisation | ~10 | Identifier separation indicators |
+| 12 | GDPR - Confidentiality | ~15 | Access controls, authentication strength |
+| 13 | GDPR - Availability and Resilience | ~13 | Backup, restoration, BCP/DR |
 
-### Usage
+### v6.1 Additions
+- Art. 28 Processor section (~10 checks)
+- International Transfers section (~10 checks) — Schrems II
 
-```powershell
-# CISA CPG assessment
-.\Windows-Security-Audit.ps1 -Modules CISA
+---
 
-# Critical infrastructure combo
-.\Windows-Security-Audit.ps1 -Modules CISA,NSA
-```
+## module-hipaa.ps1
 
-### High-ROI Focus
+**Purpose:** HIPAA Security Rule (45 CFR 164) + NIST SP 800-66 R2 + HITECH Act + 405(d) Health Industry Cybersecurity Practices (HICP)
+**Checks:** 237
+**Lines:** 2,126
+**Execution Time:** ~20-35 seconds
+**Severity Coverage:** 237/237 (100%)
+**Best For:** Covered entities and business associates handling ePHI
 
-CISA CPGs prioritize controls that:
-- Provide maximum security benefit
-- Are achievable by organizations of all sizes
-- Don't require extensive resources
-- Protect against most common threats
+### Categories
 
-### When to Use
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | HIPAA - Sec.164.308 Administrative Safeguards | ~20 | Security management, workforce security |
+| 2 | HIPAA - Sec.164.310 Physical Safeguards | ~15 | Facility access, workstation security |
+| 3 | HIPAA - Sec.164.312(a) Access Control | ~25 | Unique user ID, emergency access, automatic logoff |
+| 4 | HIPAA - Sec.164.312(a)(2)(iv) | ~10 | Encryption specification (addressable) |
+| 5 | HIPAA - Sec.164.312(b) Audit Controls | ~20 | Activity logging, anomaly detection |
+| 6 | HIPAA - Sec.164.312(c) Integrity | ~15 | Data integrity, ePHI alteration detection |
+| 7 | HIPAA - Sec.164.312(d) Person Authentication | ~15 | Identity verification |
+| 8 | HIPAA - Sec.164.312(e) Transmission Security | ~15 | Integrity, encryption in transit |
+| 9 | HIPAA - Sec.164.314 Organizational | ~10 | BAA evidence markers |
+| 10 | HIPAA - Sec.164.404 Breach Notification | ~10 | Detection and notification readiness |
+| 11 | HIPAA - HHS RSP | ~12 | Recognized Security Practices (NIST CSF/800-53/HICP) |
+| 12 | HIPAA - HITECH Act | ~15 | Enforcement, BA liability, audit trail |
+| 13 | HIPAA - 405(d) HICP | ~25 | Health Industry Cybersecurity Practices |
+| 14 | HIPAA - 800-66 R2 | ~20 | NIST 800-66 Rev 2 alignment |
+| 15 | HIPAA - Cures Act / ONC | ~10 | 21st Century Cures Act + ONC alignment |
 
-- **Critical infrastructure sectors** (16 identified by CISA)
-- **State/local governments** - Limited cybersecurity resources
-- **Small/medium businesses** - Cost-effective security
-- **Shields Up guidance** - Heightened threat environment
-- **Ransomware defense** - Focus on ransomware prevention
+### v6.1 Additions
+- HHS RSP, HITECH Act, 405(d) HICP, 800-66 R2 sections (~72 checks total)
+- Cures Act / ONC section (~10 checks)
+- Sec.164.312(a)(2)(iv) Encryption Specification (~10 checks)
+
+---
+
+## module-iso27001.ps1
+
+**Purpose:** ISO/IEC 27001:2022 + ISO/IEC 27002:2022 + ISO/IEC 27017 (Cloud) + ISO/IEC 27018 (Cloud PII) + ISO/IEC 27701 (Privacy Information Management)
+**Checks:** 286
+**Lines:** 2,520
+**Execution Time:** ~25-40 seconds
+**Severity Coverage:** 286/286 (100%)
+**Best For:** ISO 27001 ISMS implementations, internal audits supporting certification
+
+### Categories
+
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | ISO27001 - Annex A.5 Organizational | ~25 | Policies, segregation of duties, info classification |
+| 2 | ISO27001 - Annex A.6 People | ~10 | Screening, terms of employment, awareness |
+| 3 | ISO27001 - Annex A.7 Physical | ~15 | Physical entry, secure areas, equipment |
+| 4 | ISO27001 - Annex A.8 Technological | ~80 | User endpoint, privileged access, source code, secure dev |
+| 5 | ISO27001 - 27002:2022 Guidance | ~30 | Implementation guidance for Annex A |
+| 6 | ISO27001 - 27017/27018 Cloud | ~25 | Cloud-specific controls, virtual machines |
+| 7 | ISO27001 - 27701 Privacy | ~20 | Privacy Information Management extensions |
+| 8 | ISO27001 - 27005 Risk Management | ~15 | Risk identification, analysis, evaluation |
+| 9 | ISO27001 - 27031 ICT Continuity | ~15 | Business continuity, RTO/RPO indicators |
+| 10 | ISO27001 - Statement of Applicability | ~15 | SoA-supporting evidence |
+| 11 | ISO27001 - Annex A.5/A.7 Evidence | ~10 | Documentation evidence markers |
+| 12 | ISO27001 - Cryptography | ~15 | A.8.24 use of cryptography |
+| 13 | ISO27001 - Backup | ~11 | A.8.13 information backup |
+
+### v6.1 Additions
+- 27002:2022 Guidance, 27017/27018 Cloud, 27701 Privacy sections (~75 checks total)
+- Annex A.5/A.7 Evidence section (~10 checks)
 
 ---
 
 ## module-ms.ps1
 
-**Purpose:** Microsoft Security Baselines and recommendations  
-**Checks:** 231  
-**Execution Time:** ~1-2 minutes  
-**Best For:** All Windows environments, Microsoft ecosystem
+**Purpose:** Microsoft Security Baseline (Windows 11 24H2 / Server 2025) + Edge baseline + Microsoft 365 Apps for Enterprise + Smart App Control + Update channels
+**Checks:** 367
+**Lines:** 3,652
+**Execution Time:** ~30-50 seconds (cache-warmed)
+**Severity Coverage:** 367/367 (100%)
+**Best For:** Aligning with Microsoft Security Compliance Toolkit (SCT) baselines
 
-### Overview
+### Categories (high-level groupings)
 
-Implements Microsoft's Security Compliance Toolkit (SCT) baselines and security recommendations. Represents vendor-recommended configurations optimized for Windows features and modern security capabilities.
+| # | Category Group | Approx. Checks | Focus |
+|---|----------------|----------------|-------|
+| 1 | MS - Account Policy | ~20 | Password, account lockout per SCT |
+| 2 | MS - Local Policy | ~40 | User Rights, Security Options |
+| 3 | MS - Defender Antivirus | ~30 | All MAPS/cloud/sample submission settings |
+| 4 | MS - Defender ASR | ~20 | All ASR rules per-rule |
+| 5 | MS - AppLocker | ~15 | Default rules, custom rule presence |
+| 6 | MS - Exploit Protection | ~25 | DEP, ASLR, CFG, system-wide and per-app |
+| 7 | MS - Network | ~20 | Multicast, hardened UNC, secure DNS |
+| 8 | MS - Hardened Win32k | ~10 | Win32k filter |
+| 9 | MS - Edge Browser | ~30 | Edge security baseline |
+| 10 | MS - M365 Apps | ~25 | Office macro hardening, Trust Center |
+| 11 | MS - Update Channels | ~10 | WUfB, defer/release ring |
+| 12 | MS - Auditing | ~30 | All Advanced Audit Policy subcategories |
+| 13 | MS - IE Mode | ~10 | IE mode site list, deprecation tracking |
+| 14 | MS - Smart App Control | ~10 | Win11 22H2+ SAC state |
+| 15 | MS - Hyper-V Security | ~15 | Isolation, VBS in nested VMs |
+| 16 | MS - LAPS | ~10 | Built-in Local Admin Password Solution |
+| 17 | MS - Print Spooler | ~10 | Point-and-Print restrictions |
+| 18 | MS - Wireless / 802.1X | ~10 | Wi-Fi profile, 802.1X auth |
+| 19 | MS - Removable Storage | ~10 | Write-protect policies |
+| 20 | MS - System Hardening | ~17 | SCT-defined system-wide hardening |
 
-### Microsoft Security Features
-
-| Feature | Purpose | Checks |
-|---------|---------|--------|
-| Windows Defender AV | Antivirus, Anti-malware | 10 |
-| Exploit Protection | EMET successor, memory protection | 5 |
-| Attack Surface Reduction | Behavioral blocking | 3 |
-| Network Protection | Block malicious sites/IPs | 2 |
-| Controlled Folder Access | Ransomware protection | 3 |
-| SmartScreen | Phishing/malware protection | 4 |
-| Device Guard / WDAC | Application whitelisting | 6 |
-| Credential Guard | Credential isolation (VBS) | 3 |
-| Windows Hello | Passwordless authentication | 4 |
-| Remote Desktop Security | RDP hardening | 5 |
-| PowerShell Security | Script execution protection | 4 |
-| Windows Firewall | Network segmentation | 6 |
-| SMB Security | File sharing protection | 4 |
-
-### Windows Defender Antivirus
-
-**Protection Layers:**
-- Real-time protection (file and process scanning)
-- Behavior monitoring (machine learning)
-- IOAV protection (downloads and attachments)
-- On-access protection (file access events)
-- Cloud-delivered protection (MAPS)
-- Automatic sample submission
-- PUA (Potentially Unwanted Applications) protection
-
-**Signature Management:**
-- Antivirus signature age
-- NIS signature age
-- Update frequency and source
-- Fallback update order
-
-**Scanning:**
-- Quick scan schedule and history
-- Full scan schedule and history
-- Custom scan support
-
-### Exploit Protection
-
-**System-wide Mitigations:**
-- DEP (Data Execution Prevention)
-- SEHOP (Structured Exception Handler Overwrite Protection)
-- ASLR (Address Space Layout Randomization)
-- Control Flow Guard (CFG)
-- Arbitrary code guard
-- Block low integrity images
-- Validate exception chains
-- Validate image dependency integrity
-
-### Attack Surface Reduction Rules
-
-**15 Microsoft-recommended ASR rules:**
-1. Block executable content from email/webmail
-2. Block Office apps from creating child processes
-3. Block Office from creating executable content
-4. Block Office from injecting code
-5. Block JavaScript/VBScript from launching executables
-6. Block execution of potentially obfuscated scripts
-7. Block Win32 API calls from Office macros
-8. Block executables unless they meet prevalence/age/trusted list
-9. Use advanced protection against ransomware
-10. Block credential stealing from lsass.exe
-11. Block process creations from PSExec and WMI
-12. Block untrusted/unsigned processes from USB
-13. Block Office communication apps from creating child processes
-14. Block Adobe Reader from creating child processes
-15. Block persistence through WMI event subscription
-
-### Network Protection
-
-- Block connections to malicious domains/IPs
-- SmartScreen integration
-- Microsoft Defender SmartScreen filter
-- Block mode vs Audit mode
-- URL/IP reputation checks
-
-### Controlled Folder Access
-
-- Protected folders (default + custom)
-- Allowed applications list
-- Ransomware behavior blocking
-- Block mode vs Audit mode
-- Notification configuration
-
-### SmartScreen
-
-**Windows SmartScreen:**
-- App and file SmartScreen filter
-- Warn/Block unrecognized apps
-- Admin approval for unrecognized apps
-
-**Microsoft Edge SmartScreen:**
-- Phishing and malware protection
-- Download reputation checking
-- PUA blocking in Edge
-
-### Device Guard / WDAC
-
-**Virtualization-based Security:**
-- VBS status and configuration
-- Secure Boot requirement
-- DMA protection
-
-**Code Integrity:**
-- Hypervisor-protected Code Integrity (HVCI)
-- Code Integrity Policy enforcement
-- Audit vs Enforcement mode
-
-**Credential Guard:**
-- Credentials isolated in VBS container
-- LSASS protection enhanced
-- Credential theft mitigation
-
-### Credential Protection
-
-- LSASS as Protected Process Light (PPL)
-- WDigest authentication disabled
-- Cached logon credential count
-- Smart card requirement options
-
-### Windows Hello for Business
-
-- WHFB policy configuration
-- PIN complexity requirements
-- Minimum PIN length
-- Biometric anti-spoofing
-- TPM requirement
-
-### Remote Desktop Security
-
-- RDP enablement status
-- Network Level Authentication
-- Encryption level (High/FIPS)
-- Security Layer (RDP/SSL/TLS)
-- Idle session timeout
-
-### PowerShell Security
-
-- PowerShell v2 removal
-- Script Block Logging
-- Module Logging
-- Transcription
-- Constrained Language Mode
-- Execution Policy
-
-### Usage
-
-```powershell
-# Microsoft baseline assessment
-.\Windows-Security-Audit.ps1 -Modules MS
-
-# Microsoft + industry standards
-.\Windows-Security-Audit.ps1 -Modules MS,CIS
-```
-
-### Security Compliance Toolkit
-
-Microsoft provides:
-- Group Policy Objects (GPO packages)
-- Policy Analyzer tool
-- LGPO tool for local application
-- Baseline documentation
-
-This module checks if systems align with these baselines.
-
-### When to Use
-
-- **All Windows environments** - Vendor recommendations
-- **Microsoft 365/Azure AD** - Ecosystem integration
-- **Modern Windows features** - Takes advantage of latest security capabilities
-- **Continuous updates** - Microsoft updates baselines with new Windows releases
-- **Integration with Microsoft security stack** - Defender, Intune, Sentinel
-
----
-
-## Module Comparison Matrix
-
-| Feature | Core | STIG | NIST | CIS | NSA | CISA | MS |
-|---------|------|------|------|-----|-----|------|-----|
-| **Checks** | 177 | 185 | 474 | 223 | 173 | 231 | 80+ |
-| **Execution Time** | ~30s | ~3m | ~2m | ~3m | ~2m | ~2m | ~2m |
-| **Framework Specific** | No | Yes | Yes | Yes | Yes | Yes | Yes |
-| **Severity Ratings** | No | CAT I/II/III | Control Families | Level 1/2 | Best Practices | CPGs | Recommendations |
-| **Compliance Mapping** | No | V-IDs | Control IDs | Section Numbers | CSI References | Performance Goals | Feature Names |
-| **Best For** | Quick checks | DoD/Federal | Federal/FISMA | All orgs | Nation-state threats | Critical infrastructure | Microsoft shops |
-
----
-
-## Running Multiple Modules
-
-### Comprehensive Audit
-```powershell
-# All 16 modules (3,994 checks)
-.\Windows-Security-Audit.ps1
-```
-
-### Federal/Government Systems
-```powershell
-# STIG, NIST, CISA combo
-.\Windows-Security-Audit.ps1 -Modules STIG,NIST,CISA
-```
-
-### Enterprise Best Practices
-```powershell
-# CIS and Microsoft baselines
-.\Windows-Security-Audit.ps1 -Modules CIS,MS
-```
-
-### High-Security Environment
-```powershell
-# STIG, NSA, CISA, MS
-.\Windows-Security-Audit.ps1 -Modules STIG,NSA,CISA,MS
-```
-
-### Quick + Compliance
-```powershell
-# Core baseline + specific framework
-.\Windows-Security-Audit.ps1 -Modules Core,STIG
-```
-
----
-
-**For detailed framework information:** See [Framework Reference](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Framework-Reference)  
-**For usage examples:** See [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide)  
-**For troubleshooting:** See [Troubleshooting](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Troubleshooting-Guide)
+### v6.1 Additions
+- Edge Browser section (~30 checks)
+- M365 Apps section (~25 checks)
+- Update Channels, Smart App Control, IE Mode (~30 checks combined)
 
 ---
 
 ## module-ms-defenderatp.ps1
 
-**Purpose:** Microsoft Defender for Endpoint (ATP/EDR) comprehensive assessment  
-**Checks:** 86  
-**Execution Time:** ~15-30 seconds  
-**Severity Coverage:** 85/85 (100%)  
-**Cross-References:** 71 mappings  
-**Best For:** Organizations using Microsoft Defender for Endpoint, EDR validation
+**Purpose:** Microsoft Defender for Endpoint (ATP/EDR) — onboarding, EDR, ASR per-rule, WDAC, Live Response, Cloud Apps, IOCs, Threat & Vulnerability Management
+**Checks:** 155
+**Lines:** 1,739
+**Execution Time:** ~15-30 seconds
+**Severity Coverage:** 155/155 (100%)
+**Best For:** Organizations deploying or auditing Microsoft Defender for Endpoint
 
-### Overview
+### Categories
 
-The MS-DefenderATP module provides deep analysis of Microsoft Defender for Endpoint capabilities, covering EDR functionality, threat and vulnerability management, and advanced protection features that go beyond the standard Defender AV checks in the MS module.
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | MS-DefenderATP - Component Currency | ~10 | Defender platform/engine/signature versions |
+| 2 | MS-DefenderATP - EDR Sensor | ~12 | Onboarding, sense service, telemetry |
+| 3 | MS-DefenderATP - TVM | ~15 | Threat & Vulnerability Mgmt evidence |
+| 4 | MS-DefenderATP - ASR (per-rule) | ~20 | All 15 ASR rule GUIDs explicitly checked |
+| 5 | MS-DefenderATP - Network Protection | ~10 | NP enforcement state |
+| 6 | MS-DefenderATP - CFA | ~10 | Controlled Folder Access state, allowed apps |
+| 7 | MS-DefenderATP - EPM | ~10 | Endpoint Privilege Management evidence |
+| 8 | MS-DefenderATP - Web Content Filtering | ~5 | Indicator usage |
+| 9 | MS-DefenderATP - WDAC Integration | ~10 | App control coverage |
+| 10 | MS-DefenderATP - MDI | ~10 | Defender for Identity AD sensor |
+| 11 | MS-DefenderATP - Live Response | ~10 | LR capability evidence |
+| 12 | MS-DefenderATP - Cloud Apps | ~10 | Defender for Cloud Apps integration |
+| 13 | MS-DefenderATP - IOC / IOA | ~8 | Custom indicator detection |
+| 14 | MS-DefenderATP - Tamper Protection | ~5 | TP state |
+| 15 | MS-DefenderATP - Behavior Monitoring | ~10 | AMSI integration, runtime detection |
 
-### Check Categories
+### v6.1 Additions
+- Per-rule ASR section (~20 checks) — all 15 GUIDs individually
+- WDAC Integration, MDI, Live Response, Cloud Apps (~40 checks total)
 
-| Category | Checks | Description |
-|----------|--------|-------------|
-| **Onboarding** | 9 | Defender for Endpoint onboarding status, Sense service health |
-| **EDR Block Mode** | 5 | EDR in block mode configuration and effectiveness |
-| **Connectivity** | 8 | Cloud connectivity, telemetry, service URLs |
-| **Scanning** | 13 | Advanced scanning capabilities, scan scheduling |
-| **Tamper Protection** | 6 | Anti-tampering configuration and status |
-| **ASR Details** | 5 | Advanced ASR rules analysis beyond basic MS module |
-| **Exclusions** | 7 | Exclusions and exceptions audit (security risk assessment) |
-| **AIR** | 6 | Automated Investigation and Response configuration |
-| **TVM** | 6 | Threat and Vulnerability Management integration |
-| **Custom Indicators** | 4 | Custom indicator (IoC) configuration |
-| **Device Control** | 4 | Device control policies and USB restrictions |
-| **Network Protection** | 3 | Network protection beyond standard firewall |
-| **Web Filtering** | 4 | Web content filtering and category blocking |
-| **Advanced Features** | 5 | Advanced ATP features and integrations |
+---
 
-### Key Checks
+## module-nist.ps1
 
-#### EDR and Onboarding
-- Defender for Endpoint onboarding status verification
-- Sense service (EDR agent) running and healthy
-- EDR in block mode for passive-mode coverage
-- Cloud connectivity to Defender for Endpoint service
-- Telemetry and diagnostic data configuration
+**Purpose:** NIST SP 800-53 R5 + Cybersecurity Framework 2.0 + SP 800-171 R3 + SP 800-207 Zero Trust + SP 800-161 Supply Chain Risk Management + FedRAMP R5 baselines
+**Checks:** 520
+**Lines:** 5,218 (largest module)
+**Execution Time:** ~45-75 seconds
+**Severity Coverage:** 520/520 (100%)
+**Best For:** Federal civilian/defense agencies, FedRAMP-pursuing CSPs, anyone seeking deep NIST coverage
 
-#### Threat and Vulnerability Management
-- TVM integration health and feature availability
-- Vulnerability assessment scanning status
-- Security recommendations tracking
-- Software inventory completeness
-- Exposure score and risk assessment
+### Categories (consolidated from 230 in v6.1.0)
 
-#### Advanced Protection
-- Automated Investigation and Response (AIR) enabled
-- Tamper protection preventing security setting changes
-- Custom IoC (Indicators of Compromise) configuration
-- Device control policies for removable media
-- Web content filtering categories
+The v6.1.0 release consolidated 230 control-specific categories into 20 framework-aligned groupings. Precise control IDs (e.g., AC-3, IA-5(1)) are preserved in each finding's `CrossReferences` hashtable for STIG Viewer / GRC platform import.
 
-### Usage
+#### 8 NIST 800-53 Control Families
 
-```powershell
-# Run Defender ATP module with standard MS module
-.\Windows-Security-Audit.ps1 -Modules MS,MS-DefenderATP
+| # | Category | Approx. Checks | NIST Family |
+|---|----------|----------------|-------------|
+| 1 | NIST - AC Access Control | ~70 | AC-1 through AC-25 |
+| 2 | NIST - AU Audit and Accountability | ~50 | AU-1 through AU-16 |
+| 3 | NIST - CM Configuration Management | ~40 | CM-1 through CM-14 |
+| 4 | NIST - IA Identification Authentication | ~45 | IA-1 through IA-12 |
+| 5 | NIST - IR Incident Response | ~25 | IR-1 through IR-10 |
+| 6 | NIST - MP Media Protection | ~20 | MP-1 through MP-8 |
+| 7 | NIST - SC System and Communications Protection | ~80 | SC-1 through SC-51 |
+| 8 | NIST - SI System and Information Integrity | ~60 | SI-1 through SI-23 |
 
-# Run standalone for quick EDR health check
-.\modules\module-ms-defenderatp.ps1
-```
+#### 12 Framework Extensions
 
-### Notes
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 9 | NIST - CSF 2.0 Govern | ~15 | CSF GV.* outcomes (new in CSF 2.0) |
+| 10 | NIST - CSF 2.0 Identify | ~15 | CSF ID.* outcomes |
+| 11 | NIST - CSF 2.0 Protect | ~20 | CSF PR.* outcomes |
+| 12 | NIST - CSF 2.0 Detect | ~15 | CSF DE.* outcomes |
+| 13 | NIST - CSF 2.0 Respond | ~10 | CSF RS.* outcomes |
+| 14 | NIST - CSF 2.0 Recover | ~10 | CSF RC.* outcomes |
+| 15 | NIST - 800-171 Rev 3 | ~25 | 110 controls aligned to revised 800-171 R3 |
+| 16 | NIST - 800-207 Zero Trust | ~25 | Zero Trust Architecture tenets |
+| 17 | NIST - 800-161 Supply Chain | ~15 | Cybersecurity Supply Chain Risk Management |
+| 18 | NIST - FedRAMP R5 Low | ~5 | FedRAMP Low baseline differential |
+| 19 | NIST - FedRAMP R5 Moderate | ~5 | FedRAMP Moderate baseline differential |
+| 20 | NIST - 800-218 SSDF | ~5 | Secure Software Development Framework markers |
 
-- Requires systems enrolled in Microsoft Defender for Endpoint
-- Some checks require Defender for Endpoint Plan 2 features
-- Results may show "Info" status on systems not onboarded to MDE
-- Complements (does not replace) the MS module Defender AV checks
+### v6.1 Additions
+- CSF 2.0 Govern function (~15 checks) — entirely new in CSF 2.0
+- 800-171 R3 alignment (~25 checks)
+- 800-207 Zero Trust (~25 checks)
+- 800-161 Supply Chain (~15 checks)
+- FedRAMP R5 Low/Moderate (~10 checks combined)
+- 800-218 SSDF (~5 checks)
+
+---
+
+## module-nsa.ps1
+
+**Purpose:** NSA Cybersecurity Information Sheets + Top 10 Cybersecurity Mitigation Strategies + Active Directory hardening guidance + BlackLotus mitigation
+**Checks:** 225
+**Lines:** 2,250
+**Execution Time:** ~20-35 seconds
+**Severity Coverage:** 225/225 (100%)
+**Best For:** US national security systems, high-assurance environments, AD/Kerberos hardening
+
+### Categories
+
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | NSA - Top 10 Mitigations | ~30 | Update/patch, control admin, app whitelisting, AV, etc. |
+| 2 | NSA - Credential Isolation | ~20 | Credential Guard, LSA Protection, Protected Users group |
+| 3 | NSA - Application Whitelisting | ~20 | AppLocker, WDAC, SRP enforcement |
+| 4 | NSA - HVCI / Memory Integrity | ~15 | Code integrity, kernel-mode integrity |
+| 5 | NSA - AD Domain Controller Hardening | ~25 | DC-specific protections |
+| 6 | NSA - AD Member Server Hardening | ~20 | Domain-member protections |
+| 7 | NSA - Kerberos Hardening | ~15 | KRBTGT rotation, AES enforcement, encryption types |
+| 8 | NSA - PowerShell Hardening | ~15 | ConstrainedLanguage, ScriptBlockLogging, AMSI |
+| 9 | NSA - BlackLotus Mitigation | ~10 | Secure Boot DBX, revoked bootloaders, May 2023 guidance |
+| 10 | NSA - CSfC Markers | ~10 | Commercial Solutions for Classified |
+| 11 | NSA - IPv6 Hardening | ~10 | IPv6 config, RA filtering |
+| 12 | NSA - Wireless Security | ~10 | WPA3, 802.1X enterprise |
+| 13 | NSA - DNS over HTTPS / DNSSEC | ~10 | DoH/DoT enforcement, DNSSEC validation |
+| 14 | NSA - Boot Chain Trust | ~10 | UEFI Secure Boot, Measured Boot, TPM PCR |
+| 15 | NSA - Remote Desktop Hardening | ~10 | RDP NLA, encryption, Restricted Admin |
+
+### v6.1 Additions
+- Top 10 Mitigations section (~30 checks) — explicit per-mitigation alignment
+- BlackLotus Mitigation, CSfC, IPv6 Hardening (~30 checks combined)
+
+---
+
+## module-pcidss.ps1
+
+**Purpose:** PCI DSS v4.0 / v4.0.1 (revised June 2024) + PCI PIN Security Requirements + 3-D Secure Core + PCI Software Security Framework (SSF)
+**Checks:** 279
+**Lines:** 2,495
+**Execution Time:** ~25-40 seconds
+**Severity Coverage:** 279/279 (100%)
+**Best For:** Merchants, service providers, payment processors handling cardholder data
+
+### Categories
+
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | PCI-DSS - Req 1 Network Security | ~25 | Firewalls, network segmentation, DMZ |
+| 2 | PCI-DSS - Req 2 Secure Configuration | ~25 | System hardening, vendor defaults |
+| 3 | PCI-DSS - Req 3 Stored CHD | ~25 | Encryption at rest, SAD prohibition, key management |
+| 4 | PCI-DSS - Req 4 Encryption in Transit | ~20 | TLS configuration, strong cryptography |
+| 5 | PCI-DSS - Req 5 Malware Protection | ~15 | Anti-malware on all systems |
+| 6 | PCI-DSS - Req 6 Secure Development | ~15 | Vulnerability scanning, change control |
+| 7 | PCI-DSS - Req 7 Access Restriction | ~20 | Need-to-know, role-based access |
+| 8 | PCI-DSS - Req 8 Authentication | ~25 | MFA, password complexity, account lockout |
+| 9 | PCI-DSS - Req 9 Physical | ~15 | Physical access markers, media controls |
+| 10 | PCI-DSS - Req 10 Logging | ~25 | Audit logs, log review, 1-year retention |
+| 11 | PCI-DSS - Req 11 Security Testing | ~15 | Vulnerability scan posture, IDS/IPS |
+| 12 | PCI-DSS - Req 12 Information Security Policy | ~10 | Policy evidence markers |
+| 13 | PCI-DSS - v4.0 Customized Approach | ~15 | CAT framework markers |
+| 14 | PCI-DSS - SAQ Detection | ~10 | Self-Assessment Questionnaire scope |
+| 15 | PCI-DSS - PIN Security | ~10 | PCI PIN Transaction Security |
+| 16 | PCI-DSS - 3DS Core | ~5 | 3-D Secure Core controls |
+| 17 | PCI-DSS - SSF | ~4 | PCI Software Security Framework |
+
+### v6.1 Additions
+- Customized Approach, SAQ Detection, PIN Security, 3DS Core, SSF (~44 checks combined)
+- Req 9 Physical section expanded (~15 checks)
+
+---
+
+## module-soc2.ps1
+
+**Purpose:** SOC 2 Trust Service Criteria (Common Criteria + Availability + Processing Integrity + Confidentiality + Privacy) + AICPA TSP Section 100 Points of Focus
+**Checks:** 162
+**Lines:** 1,506
+**Execution Time:** ~15-25 seconds
+**Severity Coverage:** 162/162 (100%)
+**Best For:** Service organizations pursuing SOC 2 Type II reports
+
+### Categories
+
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | SOC2 - CC1 Control Environment | ~10 | Tone at the top markers |
+| 2 | SOC2 - CC2 Communication | ~5 | Information flow indicators |
+| 3 | SOC2 - CC3 Risk Assessment | ~10 | Risk identification config |
+| 4 | SOC2 - CC4 Monitoring | ~15 | Continuous monitoring evidence |
+| 5 | SOC2 - CC5 Control Activities | ~15 | Configuration management |
+| 6 | SOC2 - CC6 Logical Access | ~25 | Authentication, authorization, sessions |
+| 7 | SOC2 - CC7 System Operations | ~25 | Vulnerability mgmt, incident detection, change mgmt |
+| 8 | SOC2 - CC8 Change Management | ~15 | Configuration change controls |
+| 9 | SOC2 - CC9 Risk Mitigation | ~10 | Vendor risk markers |
+| 10 | SOC2 - A Availability | ~10 | Backup, capacity, environmental markers |
+| 11 | SOC2 - PI Processing Integrity | ~5 | Data integrity controls |
+| 12 | SOC2 - C Confidentiality | ~10 | Confidentiality classification |
+| 13 | SOC2 - P Privacy | ~7 | Privacy notice, consent collection markers |
+
+### v6.1 Additions
+- P Privacy section (~7 checks)
+
+---
+
+## module-stig.ps1
+
+**Purpose:** DISA Security Technical Implementation Guides (STIGs) + Security Requirements Guides (SRGs) cross-mapping + Microsoft Defender STIG
+**Checks:** 225
+**Lines:** 2,264
+**Execution Time:** ~20-35 seconds
+**Severity Coverage:** 225/225 (100%)
+**Best For:** US Department of Defense systems, defense contractors, STIG-mandated environments
+
+### Categories
+
+| # | Category | Approx. Checks | Focus |
+|---|----------|----------------|-------|
+| 1 | STIG - Account Policy | ~15 | Password complexity per V-numbers |
+| 2 | STIG - Audit Policy | ~25 | All Advanced Audit Policy subcategories |
+| 3 | STIG - User Rights Assignments | ~30 | Per-V-finding user right configurations |
+| 4 | STIG - Security Options | ~30 | Per-V-finding security policy options |
+| 5 | STIG - Registry Hardening | ~30 | Per-V-finding registry configurations |
+| 6 | STIG - Service Hardening | ~15 | Service-specific V-findings |
+| 7 | STIG - System Hardening | ~25 | System-wide V-findings |
+| 8 | STIG - SRG Cross-Mapping | ~20 | Security Requirements Guide alignment |
+| 9 | STIG - Microsoft Defender STIG | ~15 | Defender-specific V-finding compliance |
+| 10 | STIG - BlackLotus Mitigation | ~10 | DBX update, revoked bootloaders |
+
+CAT I/II/III is reflected via `Severity` field on every finding (CAT I → Critical, CAT II → High, CAT III → Medium).
+
+### v6.1 Additions
+- SRG Cross-Mapping section (~20 checks)
+- Microsoft Defender STIG section (~15 checks)
+- BlackLotus Mitigation section (~10 checks)
+
+### V-Finding Format
+
+Every check's `CrossReferences` contains the V-number (e.g., `V-220903`, `V-253263`) for direct STIG Viewer / eMASS import.
+
+### POA&M Flagging
+
+Every Fail-status STIG finding is suitable for inclusion in a Plan of Action and Milestones (POA&M) per DoD eMASS workflow.
+
+---
+
+## Module Development
+
+To add a new module, see [Development Guide](Development-Guide). All modules must:
+
+1. Follow the canonical structure: header → param block → Initialize-Module → check sections → return $results
+2. Use shared library helpers for cache-aware reads
+3. Wrap every check in `try { ... } catch { Add-Result -Status Error ... }`
+4. Populate `CrossReferences` hashtable for multi-framework correlation
+5. Include severity rating on every check
+6. Pass all linter and integrity scans (no BOM, no non-ASCII, balanced braces, exactly one `return $results`)
+
+---
+
+**See also:**
+- [Framework Reference](Framework-Reference) — detailed framework background and specifications
+- [Output Reference](Output-Reference) — full result-object schema
+- [Architecture and Design](Architecture-and-Design) — internal architecture
+- [Usage Guide](Usage-Guide) — end-to-end usage walkthrough
