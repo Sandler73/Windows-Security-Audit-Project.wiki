@@ -1144,7 +1144,7 @@ This module checks if systems align with these baselines.
 
 ### Comprehensive Audit
 ```powershell
-# All 16 modules (3,199 checks)
+# All 16 modules (3,994 checks)
 .\Windows-Security-Audit.ps1
 ```
 
