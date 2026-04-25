@@ -59,17 +59,32 @@ Import-Module : The specified module 'module-stig.ps1' was not loaded because no
 
 **Solution 1: Verify Directory Structure**
 ```powershell
-# Check that Modules folder exists
-Test-Path ".\Modules"
+# Check that modules folder exists
+Test-Path ".\modules"
 
-# List module files
-Get-ChildItem ".\modules\*.ps1"
+# List module files (should show all 16)
+Get-ChildItem ".\modules\*.ps1" | Select-Object Name
 
 # Should show:
+# module-acsc.ps1
+# module-cis.ps1
+# module-cisa.ps1
+# module-cmmc.ps1
 # module-core.ps1
-# module-stig.ps1
+# module-enisa.ps1
+# module-gdpr.ps1
+# module-hipaa.ps1
+# module-iso27001.ps1
+# module-ms-defenderatp.ps1
+# module-ms.ps1
 # module-nist.ps1
-# etc.
+# module-nsa.ps1
+# module-pcidss.ps1
+# module-soc2.ps1
+# module-stig.ps1
+
+# Verify shared library
+Test-Path ".\shared_components\audit-common.ps1"
 ```
 
 **Solution 2: Run from Correct Directory**
@@ -291,11 +306,11 @@ $acl.Access | Where-Object { $_.IdentityReference -like "*$env:USERNAME*" }
 **Solution 1: Specify Browser**
 ```powershell
 # Open with specific browser
-Start-Process "chrome.exe" ".\Reports\SecurityAudit_Report_*.html"
+Start-Process "chrome.exe" ".\reports\audit-*.html"
 # or
-Start-Process "msedge.exe" ".\Reports\SecurityAudit_Report_*.html"
+Start-Process "msedge.exe" ".\reports\audit-*.html"
 # or
-Start-Process "firefox.exe" ".\Reports\SecurityAudit_Report_*.html"
+Start-Process "firefox.exe" ".\reports\audit-*.html"
 ```
 
 **Solution 2: Check File Association**
@@ -318,7 +333,7 @@ Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileE
 **Solution:**
 ```powershell
 # Open with Excel explicitly
-Start-Process "excel.exe" ".\Reports\SecurityAudit_Report_*.csv"
+Start-Process "excel.exe" ".\reports\audit-*.csv"
 
 # Or right-click file → Open With → Excel
 ```
@@ -332,7 +347,7 @@ Start-Process "excel.exe" ".\Reports\SecurityAudit_Report_*.csv"
 **To View Formatted:**
 ```powershell
 # PowerShell
-Get-Content ".\Reports\SecurityAudit_Report_*.json" | ConvertFrom-Json | ConvertTo-Json -Depth 10
+Get-Content ".\reports\audit-*.json" | ConvertFrom-Json | ConvertTo-Json -Depth 10
 
 # Or use online JSON viewer: https://jsonformatter.org/
 # Or use VS Code with JSON extension
@@ -344,11 +359,24 @@ Get-Content ".\Reports\SecurityAudit_Report_*.json" | ConvertFrom-Json | Convert
 
 ### Script Takes a Very Long Time (>10 minutes)
 
-**Normal Duration:** 2-5 minutes for all modules
+**Normal Duration (v6.1.2 with 3,994 checks across 16 modules):**
+- Sequential execution: ~75-150 seconds
+- Parallel execution (`-Parallel -Workers 8`): ~60-90 seconds
+
+If audit takes >10 minutes, something is wrong.
 
 **Potential Causes:**
 
-**1. Windows Update Enumeration**
+**1. Cache Warmup Stuck**
+```powershell
+# Run with -ShowProfile to see where time is spent
+.\Windows-Security-Audit.ps1 -ShowProfile
+
+# Try disabling cache to see if cache itself is the bottleneck
+.\Windows-Security-Audit.ps1 -NoCache -Modules Core
+```
+
+**2. Windows Update Enumeration**
 ```powershell
 # Check if Windows Update is stuck
 Get-Service wuauserv
@@ -358,24 +386,28 @@ Get-Service wuauserv
 Restart-Service wuauserv
 ```
 
-**2. Large Event Logs**
+**3. Large Event Logs**
 ```powershell
 # Check Security log size
 $log = Get-WinEvent -ListLog Security
 [math]::Round($log.FileSize / 1MB, 2)  # Size in MB
 
 # If > 2GB, log queries may be slow
-# Consider reducing log size or be patient
 ```
 
-**3. Network Timeouts**
-- Script may be waiting for network-dependent checks
-- Especially on systems with network issues
-
-**Solution: Run Fewer Modules**
+**4. Use Parallel Execution**
 ```powershell
-# Run quick assessment first
-.\Windows-Security-Audit.ps1 -Modules Core
+# Default is sequential; parallel is faster on multi-core systems
+.\Windows-Security-Audit.ps1 -Parallel -Workers 8 -ShowProfile
+```
+
+**5. Run Subset of Modules**
+```powershell
+# Quick assessment with just Core
+.\Windows-Security-Audit.ps1 -Modules core
+
+# Or any specific subset
+.\Windows-Security-Audit.ps1 -Modules cis,nist,stig
 ```
 
 ---
@@ -511,14 +543,16 @@ Script audits the local system, not:
 
 **Solution:** Run on each system individually or use remote execution (see [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide)).
 
-### 3. Read-Only
+### 3. Audit-Only by Default (Remediation Available)
 
-Script doesn't:
-- Fix issues automatically
-- Apply configurations
-- Modify system settings
+Script runs in **audit-only mode by default** (no system changes). Remediation is opt-in:
+- `-RemediateIssues` / `-RemediateIssues_Fail` / `-RemediateIssues_Warning` / `-RemediateIssues_Info` for interactive fixes
+- `-AutoRemediate` for automated remediation (requires `YES` confirmation)
+- `-RemediationBundle` for predefined hardening packages
+- `-RollbackPath` to capture inverse-operations script for safety
+- `-ExportGPO` to generate Group Policy `.pol` file from registry remediations
 
-**Solution:** Use remediation commands provided in reports.
+**Solution:** For automated remediation, use the built-in remediation features. For environments requiring manual control, use the remediation commands provided in reports.
 
 ### 4. Context-Unaware
 
@@ -575,10 +609,13 @@ Get-Content ".\Windows-Security-Audit.ps1" -TotalCount 10
 **GitHub Issues:** https://github.com/Sandler73/Windows-Security-Audit-Project/issues
 
 **What to include:**
-- Windows version (10/11, Server 2016/2019/2022)
-- PowerShell version
+- Windows version (10 21H2+, 11 21H2+, Server 2016/2019/2022/2025)
+- PowerShell version (`$PSVersionTable.PSVersion`)
+- Script version (e.g., 6.1.2)
 - Administrator rights (yes/no)
+- Modules invoked (e.g., `-Modules cis,stig`)
 - Full error message
+- Relevant log excerpts from `.\logs\audit-yyyyMMdd-HHmmss.log` (run with `-LogLevel Debug -Verbose` for detail)
 - Steps to reproduce
 - What you've already tried
 
