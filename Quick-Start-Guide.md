@@ -68,11 +68,12 @@ cd C:\Path\To\Windows-Security-Audit-Project
 ```
 
 **What happens next:**
-1. ⏱️ Script runs for 2-5 minutes (all 16 modules, ~230 checks per module)
+1. ⏱️ Script runs for ~60-90 seconds with parallel execution (~75-150 seconds sequential), totaling 3,994 checks across 16 modules
 2. 📊 Progress displays in real-time with color-coded results
-3. 📄 HTML report automatically opens in your browser
-4. ✅ Summary statistics displayed in console
-5. 📁 Report saved in current directory with timestamp
+3. 📄 HTML report saved in `.\reports\` (does not auto-open; open manually)
+4. 📋 JSON companion file generated alongside HTML
+5. 📝 Log file auto-created at `.\logs\audit-yyyyMMdd-HHmmss.log`
+6. ✅ Summary statistics displayed in console
 
 ## Understanding the Output
 
@@ -80,9 +81,9 @@ After the audit completes, you'll see a report file in the current directory:
 
 ### 📄 HTML Report (Default)
 ```
-Security-Audit-Report-20241230-143022.html
+.\reports\audit-20260425-143022.html
 ```
-- **Opens automatically** in your default browser
+- Saved in `.\reports\` directory (does not auto-open; open manually)
 - Interactive interface with dark mode toggle
 - Filter and sort results by module, status, or category
 - Export selected results to CSV, Excel, JSON, XML, or TXT
@@ -119,7 +120,7 @@ You can generate reports in different formats:
 
 ### 📋 JSON Report
 ```
-Security-Audit-Report-20241230-143022.json
+audit-20260425-143022.json
 ```
 - **Structured data** for automation and integration
 - Use with SIEM, ticketing systems, or custom analysis tools
@@ -128,7 +129,7 @@ Security-Audit-Report-20241230-143022.json
 
 ### 📊 CSV Report
 ```
-Security-Audit-Report-20241230-143022.csv
+audit-20260425-143022.csv
 ```
 - **Open in Excel** for filtering and analysis
 - Great for tracking remediation over time
@@ -137,7 +138,7 @@ Security-Audit-Report-20241230-143022.csv
 
 ### 📄 XML Report 
 ```
-Security-Audit-Report-20241230-143022.xml
+audit-20260425-143022.xml
 ```
 - **SIEM-compatible** format for security operations
 - Structured for automated ingestion
@@ -158,17 +159,26 @@ Results are categorized into 5 status levels:
 
 ## Available Security Modules
 
-The script includes 8 security framework modules:
+The script includes 16 compliance framework modules totaling 3,994 security checks:
 
 | Module | Description | Checks |
 |--------|-------------|--------|
-| **Core** | Baseline security essentials | Windows Defender, Firewall, UAC, Updates, BitLocker, Accounts |
-| **STIG** | DISA Security Technical Implementation Guides | CAT I/II/III findings, Password policies, Audit policies |
-| **NIST** | NIST 800-53 & Cybersecurity Framework | Access Control, Audit, Authentication, System Protection |
-| **CIS** | Center for Internet Security Benchmarks | Account Policies, Firewall, Services, Administrative Templates |
-| **NSA** | NSA Cybersecurity Guidance | Boot Security, Credential Protection, PowerShell Security |
-| **CISA** | CISA Cybersecurity Performance Goals | MFA, Patch Management, Logging, EDR, Encryption |
-| **MS** | Microsoft Security Baseline | Defender, Exploit Protection, ASR Rules, Device Guard |
+| **acsc** | ACSC Essential Eight + ISM/PSPF | 170 |
+| **cis** | CIS Controls v8 + IG2/IG3 + Cloud/Mobile/ICS-OT | 260 |
+| **cisa** | CISA Best Practices + KEV catalog + ZTMM + CPGs | 289 |
+| **cmmc** | CMMC 2.0 L1/L2/L3 + DFARS + NIST 800-172 | 145 |
+| **core** | Foundational Windows Security Baseline + Win11 modern features | 243 |
+| **enisa** | ENISA + NIS2 Directive + Cyber Resilience Act + DORA | 248 |
+| **gdpr** | GDPR Art. 5/15-21/28/32/35 + ePrivacy + Schrems II | 183 |
+| **hipaa** | HIPAA Security Rule + 405(d) HICP + HITECH + 800-66 R2 | 237 |
+| **iso27001** | ISO 27001:2022 + 27002/27017/27018/27701 | 286 |
+| **ms** | Microsoft Security Baseline (Win11 24H2/Server 2025) + Edge + M365 | 367 |
+| **ms-defenderatp** | Microsoft Defender for Endpoint (ATP/EDR) | 155 |
+| **nist** | NIST 800-53 R5 + CSF 2.0 + 800-171 R3 + 800-207 + FedRAMP | 520 |
+| **nsa** | NSA Cybersecurity (CSI + AD hardening + Top 10 Mitigations) | 225 |
+| **pcidss** | PCI DSS v4.0/v4.0.1 + PIN Security + 3DS + SSF | 279 |
+| **soc2** | SOC 2 Trust Service Criteria + AICPA TSP Section 100 | 162 |
+| **stig** | DISA STIGs + SRG cross-mapping + Microsoft Defender STIG | 225 |
 
 ## Common First-Run Scenarios
 
@@ -524,12 +534,14 @@ Each module displays statistics upon completion:
 
 **Current Version:** 6.1.2
 
-**What's New in v6.1.x (since v6.0 (historical)):**
-- ✅ Severity classification on every check (Critical/High/Medium/Low/Informational)
-- ✅ Cross-framework correlation (1,568 mappings linking checks across NIST, CIS, STIG, NSA, CISA)
-- ✅ 3,994 total security checks (up from 550+)
-- ✅ 8 compliance modules (new: Microsoft Defender for Endpoint ATP)
-- ✅ 9-field result objects (added Severity and CrossReferences)
-- ✅ Cache-aware registry helpers for performance optimization
-- ✅ Standalone module execution (run any module without the orchestrator)
-- ✅ Enhanced summary banners with severity distribution
+**What's New in v6.1.x:**
+- ✅ Risk Priority Scoring — 1-100 score combining severity, exploitability, exposure, asset criticality (`-ShowRiskPriority`)
+- ✅ Cross-Framework Correlations — group findings that test the same underlying control across modules (`-ShowCorrelations`)
+- ✅ Compensating Control Detection — flag failed checks where a passing related control mitigates risk (`-ShowCompensatingControls`)
+- ✅ Baseline Drift Comparison — diff against previous audit JSON (`-Baseline`)
+- ✅ Rollback Script Generation — auto-generate inverse-script from applied remediations (`-RollbackPath`)
+- ✅ Group Policy Export — generate `.pol` file from registry-modifying remediations (`-ExportGPO`)
+- ✅ Remediation Bundles — `DisableLegacyProtocols`, `HardenAuthentication`, `EnableAuditLogging`, `LockDownRDP`, `EssentialEightLevel1`
+- ✅ Comprehensive Help — robust 10-section in-script help with multiple invocation forms (`-Help`/`-H`/`-?`/`help`/`-help`/`--help`/`--h`)
+- ✅ Auto-Logging — log file auto-generated when `-LogFile` omitted; color-coded console output by default
+- ✅ +795 New Checks — every module expanded; total now 3,994 across 16 modules
