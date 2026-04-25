@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Sandler73/Windows-Security-Audit-Project/main/assets/header-wsap.png" 
+       alt="Windows Security Audit Project" 
+       width="50%" />
+</p>
+
 # Windows Security Audit Script - Documentation
 
 Welcome to the comprehensive documentation for the Windows Security Audit Script! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
