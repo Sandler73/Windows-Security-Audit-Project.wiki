@@ -4,9 +4,11 @@
        width="50%" />
 </p>
 
-# Windows Security Audit Script - Documentation
+<p align="center">
+# Windows Security Audit Script - Wiki
+</p>
 
-Welcome to the comprehensive documentation for the Windows Security Audit Script! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
+Welcome to the documentation for the Windows Security Audit Script! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
 
 ## 🚀 Quick Links
 
@@ -20,7 +22,7 @@ Welcome to the comprehensive documentation for the Windows Security Audit Script
 
 ## 📘 What Is This Tool?
 
-The Windows Security Audit Script is a comprehensive PowerShell-based security compliance auditing tool that:
+The Windows Security Audit Script is an expansive PowerShell-based security compliance auditing tool that:
 
 - ✅ Performs **3,994 automated security checks** across **16 compliance frameworks**
 - ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML, Console) plus 6 browser-based exports
