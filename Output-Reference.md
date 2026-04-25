@@ -34,10 +34,10 @@ The Windows Security Audit Script generates reports in multiple formats, plus re
 Security-Audit-Report-YYYYMMDD-HHMMSS.{html|json|csv|xml}
 
 Examples:
-Security-Audit-Report-20241230-143022.html
-Security-Audit-Report-20241230-143022.json
-Security-Audit-Report-20241230-143022.csv
-Security-Audit-Report-20241230-143022.xml
+audit-20260425-143022.html
+audit-20260425-143022.json
+audit-20260425-143022.csv
+audit-20260425-143022.xml
 ```
 
 **Naming Pattern:**
@@ -66,11 +66,12 @@ The HTML report is a **self-contained, interactive web application** designed fo
 
 ### Opening the HTML Report
 
-**Method 1: Automatic (Default)**
-- Script automatically opens report in default browser after completion
-- Skip with: `.\Windows-Security-Audit.ps1 -OutputFormat JSON` (or other non-HTML format)
+**Method 1: Manual Open from Reports Directory**
+- HTML reports are saved to `.\reports\audit-yyyyMMdd-HHmmss.html`
+- The script does NOT auto-open the report (it only writes the file)
+- Open manually with `Start-Process .\reports\audit-*.html` or by double-clicking in File Explorer
 
-**Method 2: Manual**
+**Method 2: Generate Different Format**
 ```powershell
 # Double-click the .html file in file explorer
 
@@ -104,10 +105,12 @@ Start-Process "firefox.exe" ".\Security-Audit-Report-*.html"
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
 │ Computer Name      │ WORKSTATION01                                          │
-│ Operating System   │ Microsoft Windows 11 Pro (Build 22631)                 │
-│ Scan Date          │ 2024-12-30 14:30:22                                    │
-│ Duration           │ 00:05:34                                                │
-│ Modules Executed   │ Core, STIG, NIST, CIS, NSA, CISA, MS                   │
+│ Operating System   │ Microsoft Windows 11 Pro (Build 26100)                 │
+│ Scan Date          │ 2026-04-25 14:30:22                                    │
+│ Duration           │ 00:01:18                                                │
+│ Modules Executed   │ acsc, cis, cisa, cmmc, core, enisa, gdpr, hipaa,       │
+│                    │ iso27001, ms, ms-defenderatp, nist, nsa, pcidss,       │
+│                    │ soc2, stig (16 modules)                                 │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -201,7 +204,7 @@ Click any row to expand inline details:
 │ REMEDIATION:                                                             │
 │ Disable-LocalUser -Name Guest                                           │
 │                                                                          │
-│ Timestamp: 2024-12-25 14:30:25                                          │
+│ Timestamp: 2026-04-25 14:30:25                                          │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -446,7 +449,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
   "ExecutionInfo": {
     "ComputerName": "WORKSTATION01",
     "OSVersion": "Microsoft Windows 11 Pro",
-    "ScanDate": "2024-12-30 14:30:22",
+    "ScanDate": "2026-04-25 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS"],
     "TotalChecks": 3994,
@@ -464,7 +467,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
       "Message": "Guest account is ENABLED",
       "Details": "STIG CAT I: Guest account must be disabled to prevent anonymous access",
       "Remediation": "Disable-LocalUser -Name Guest",
-      "Timestamp": "2024-12-30 14:30:25"
+      "Timestamp": "2026-04-25 14:30:25"
     },
     {
       "Module": "STIG",
@@ -473,7 +476,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
       "Message": "Minimum password length: 14 characters",
       "Details": "STIG: Passwords must be at least 14 characters to resist brute force",
       "Remediation": "",
-      "Timestamp": "2024-12-30 14:30:25"
+      "Timestamp": "2026-04-25 14:30:25"
     }
   ]
 }
@@ -484,7 +487,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
 When you export selected issues from the HTML report, the JSON structure is optimized for use with `-RemediationFile`:
 ```json
 {
-  "exportDate": "2024-12-30T14:30:22Z",
+  "exportDate": "2026-04-25T14:30:22Z",
   "modules": [
     {
       "moduleName": "STIG",
@@ -653,7 +656,7 @@ import json
 from datetime import datetime
 
 # Load JSON
-with open('Security-Audit-Report-20241230-143022.json', 'r') as f:
+with open('audit-20260425-143022.json', 'r') as f:
     report = json.load(f)
 
 # Access data
@@ -708,7 +711,7 @@ const fs = require('fs');
 
 // Load JSON
 const report = JSON.parse(
-  fs.readFileSync('Security-Audit-Report-20241230-143022.json', 'utf8')
+  fs.readFileSync('audit-20260425-143022.json', 'utf8')
 );
 
 // Access data
@@ -799,7 +802,7 @@ sourcetype="windows:security:audit" Results{}.Status="Fail" Results{}.Category="
 #### 2. Ticketing System (ServiceNow)
 ```javascript
 // Create incidents from failures
-const report = require('./Security-Audit-Report-20241230.json');
+const report = require('./Security-Audit-Report-20260425.json');
 const failures = report.Results.filter(r => r.Status === 'Fail');
 
 failures.forEach(fail => {
@@ -826,7 +829,7 @@ import json
 
 client = InfluxDBClient(host='localhost', port=8086, database='security_metrics')
 
-with open('Security-Audit-Report-20241230.json') as f:
+with open('Security-Audit-Report-20260425.json') as f:
     report = json.load(f)
 
 # Write metrics to InfluxDB
@@ -915,13 +918,13 @@ The CSV report provides **tabular data** optimized for spreadsheet analysis, tra
 ### CSV Structure
 ```csv
 Module,Category,Status,Message,Details,Remediation,Timestamp
-STIG,"STIG - V-220929 (CAT I)",Fail,Guest account is ENABLED,"STIG CAT I: Guest account must be disabled to prevent anonymous access",Disable-LocalUser -Name Guest,2024-12-30 14:30:25
-STIG,"STIG - V-220718 (CAT II)",Pass,Minimum password length: 14 characters,"STIG: Passwords must be at least 14 characters to resist brute force",,2024-12-30 14:30:25
-CIS,"CIS - Account Policy",Fail,Minimum password length is 8 characters,"CIS Benchmark: Set minimum password length to 14 or more characters",net accounts /minpwlen:14,2024-12-30 14:30:26
+STIG,"STIG - V-220929 (CAT I)",Fail,Guest account is ENABLED,"STIG CAT I: Guest account must be disabled to prevent anonymous access",Disable-LocalUser -Name Guest,2026-04-25 14:30:25
+STIG,"STIG - V-220718 (CAT II)",Pass,Minimum password length: 14 characters,"STIG: Passwords must be at least 14 characters to resist brute force",,2026-04-25 14:30:25
+CIS,"CIS - Account Policy",Fail,Minimum password length is 8 characters,"CIS Benchmark: Set minimum password length to 14 or more characters",net accounts /minpwlen:14,2026-04-25 14:30:26
 ```
 
 **Field Descriptions:**
-- **Module** - Framework name (Core, STIG, NIST, CIS, NSA, CISA, MS)
+- **Module** - Framework name (one of: acsc, cis, cisa, cmmc, core, enisa, gdpr, hipaa, iso27001, ms, ms-defenderatp, nist, nsa, pcidss, soc2, stig)
 - **Category** - Specific control or requirement ID
 - **Status** - Result status (Pass, Fail, Warning, Info, Error)
 - **Message** - Brief description of the finding
@@ -1065,7 +1068,7 @@ B6: [Table filtered to CAT I failures, top 5]
    - Column K: Status (Open/In Progress/Complete)
    - Column L: Completion Date
    - Column M: Notes
-5. Save as "Remediation-Tracker-2024-12.xlsx"
+5. Save as "Remediation-Tracker-2026-04.xlsx"
 ```
 
 #### Tracking Workflow
@@ -1190,7 +1193,7 @@ CREATE TABLE audit_results (
 
 -- Bulk import CSV
 BULK INSERT audit_results
-FROM 'C:\Audits\Security-Audit-Report-20241230.csv'
+FROM 'C:\Audits\Security-Audit-Report-20260425.csv'
 WITH (
     FORMAT = 'CSV',
     FIRSTROW = 2,
@@ -1285,10 +1288,10 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
 <?xml version="1.0" encoding="UTF-8"?>
 <security_audit>
   <metadata>
-    <export_date>2024-12-30T14:30:22Z</export_date>
+    <export_date>2026-04-25T14:30:22Z</export_date>
     <computer_name>WORKSTATION01</computer_name>
     <operating_system>Microsoft Windows 11 Pro</operating_system>
-    <scan_date>2024-12-30 14:30:22</scan_date>
+    <scan_date>2026-04-25 14:30:22</scan_date>
     <duration>00:05:34</duration>
     <total_checks>3994</total_checks>
     <pass_count>487</pass_count>
@@ -1299,7 +1302,7 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
   </metadata>
   <events>
     <event>
-      <timestamp>2024-12-30T14:30:25Z</timestamp>
+      <timestamp>2026-04-25T14:30:25Z</timestamp>
       <module>STIG</module>
       <status>Fail</status>
       <category>STIG - V-220929 (CAT I)</category>
@@ -1308,7 +1311,7 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
       <remediation>Disable-LocalUser -Name Guest</remediation>
     </event>
     <event>
-      <timestamp>2024-12-30T14:30:25Z</timestamp>
+      <timestamp>2026-04-25T14:30:25Z</timestamp>
       <module>STIG</module>
       <status>Pass</status>
       <category>STIG - V-220718 (CAT II)</category>
@@ -1371,7 +1374,7 @@ $critical | ForEach-Object {
 import xml.etree.ElementTree as ET
 
 # Parse XML
-tree = ET.parse('Security-Audit-Report-20241230-143022.xml')
+tree = ET.parse('audit-20260425-143022.xml')
 root = tree.getroot()
 
 # Access metadata
@@ -1449,9 +1452,9 @@ Real-time progress display during script execution with color-coded status indic
 ### Console Output Format
 
 ```
-[*] Starting Windows Security Audit Script v6.0 (historical)
+[*] Starting Windows Security Audit Script v6.1.2
 [*] Output Directory: C:\SecurityAudit\Reports
-[*] Running Modules: Core, STIG, NIST, CIS, NSA, CISA, MS
+[*] Running Modules: acsc, cis, cisa, cmmc, core, enisa, gdpr, hipaa, iso27001, ms, ms-defenderatp, nist, nsa, pcidss, soc2, stig (16 modules)
 
 [Core] Starting Core security baseline checks...
 [Core] Checking User Accounts...
@@ -1489,10 +1492,10 @@ Real-time progress display during script execution with color-coded status indic
 [*] Errors: 2 (0.4%)
 [*] 
 [*] Reports generated:
-[*]   HTML: C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.html
-[*]   JSON: C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.json
-[*]   CSV:  C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.csv
-[*]   XML:  C:\SecurityAudit\Reports\Security-Audit-Report-20241225-143022.xml
+[*]   HTML: C:\WinSecAudit\reports\audit-20260425-143022.html
+[*]   JSON: C:\WinSecAudit\reports\audit-20260425-143022.json
+[*]   CSV:  C:\WinSecAudit\reports\audit-20260425-143022.csv
+[*]   XML:  C:\WinSecAudit\reports\audit-20260425-143022.xml
 ```
 
 ### Color Coding
@@ -1537,7 +1540,7 @@ Receive-Job -Id 1
 Current directory where script is executed
 
 Example:
-C:\SecurityAudit\Security-Audit-Report-20241230-143022.html
+C:\SecurityAudit\audit-20260425-143022.html
 ```
 
 ### Custom Output Directory
@@ -1638,7 +1641,7 @@ import json
 
 es = Elasticsearch(['http://localhost:9200'])
 
-with open('Security-Audit-Report-20241230.json') as f:
+with open('Security-Audit-Report-20260425.json') as f:
     report = json.load(f)
     
 # Index document
