@@ -1,6 +1,6 @@
 # Frequently Asked Questions (FAQ)
 
-Common questions and answers about the Windows Security Audit Script.
+Common questions and answers about the Windows Security Audit Project.
 
 ## Table of Contents
 
@@ -21,10 +21,10 @@ Common questions and answers about the Windows Security Audit Script.
 
 ### What is this tool?
 
-The Windows Security Audit Script is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 16 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft Baselines, Microsoft Defender ATP, Core, ACSC Essential Eight, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, and SOC 2). It performs 3,994 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
+The Windows Security Audit Project is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 16 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft Baselines, Microsoft Defender ATP, Core, ACSC Essential Eight, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, and SOC 2). It performs 4,053 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
 
 **Key Features :**
-- ✅ 3,994 automated security checks across 16 frameworks
+- ✅ 4,053 automated security checks across 16 frameworks
 - ✅ Interactive HTML reports with dark mode and live filtering
 - ✅ Advanced remediation system (interactive, automatic, and targeted)
 - ✅ Multiple export formats (HTML, JSON, CSV, XML, TXT)
@@ -57,7 +57,7 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 ### How long does an audit take?
 
-**Typical execution times (v6.1.2):**
+**Typical execution times (v6.6.0):**
 - Core module only: ~20-35 seconds
 - Single small module (e.g., cmmc, soc2): ~15-25 seconds
 - Single large module (e.g., nist, ms): ~30-75 seconds
@@ -66,7 +66,7 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 Factors affecting speed:
 - System performance (CPU cores, disk speed)
-- Number of modules selected (16 modules total = 3,994 checks)
+- Number of modules selected (16 modules total = 4,053 checks)
 - Event log sizes
 - Whether parallel execution is enabled (`-Parallel`)
 - Whether shared cache is warmed (default ON)
@@ -86,7 +86,7 @@ The shared data cache typically delivers ~3.3× speedup over uncached execution.
 
 ### What's new in the current release?
 
-The current release (v6.1.2) provides comprehensive coverage with **3,994 security checks** across **16 compliance modules**. Key capabilities introduced over the v6.x release lineage:
+The current release (v6.6.0) provides coverage with **4,053 security checks** across **16 compliance modules**. Key capabilities introduced over the v6.x release lineage:
 
 **Severity Classification (since v6.0):**
 - Every check includes a Severity field (Critical, High, Medium, Low, Informational)
@@ -98,7 +98,7 @@ The current release (v6.1.2) provides comprehensive coverage with **3,994 securi
 - Enables multi-framework compliance scoring from a single audit run
 - `CrossReferences` field in every result object
 
-**Microsoft Defender for Endpoint module (155 checks as of v6.1.2):**
+**Microsoft Defender for Endpoint module (154 checks as of v6.6.0):**
 - EDR onboarding, Sense service health, block mode
 - Threat and Vulnerability Management (TVM)
 - Automated Investigation and Response (AIR)
@@ -118,19 +118,19 @@ The current release (v6.1.2) provides comprehensive coverage with **3,994 securi
 - Total checks expanded from 1,855 (v6.0.0) to 3,199 (v6.0.5)
 
 **v6.1.0 Cross-Cutting Capabilities:**
-- Risk Priority Scoring (`-ShowRiskPriority`) — 1-100 score
-- Cross-Framework Correlations (`-ShowCorrelations`) — group same-control findings
+- Risk Priority Scoring (`-ShowRiskPriority`) -- 1-100 score
+- Cross-Framework Correlations (`-ShowCorrelations`) -- group same-control findings
 - Compensating Control Detection (`-ShowCompensatingControls`)
 - Baseline Drift Comparison (`-Baseline`)
 - Rollback Script Generation (`-RollbackPath`)
 - Group Policy Export (`-ExportGPO`)
-- Remediation Bundles — 5 predefined hardening packages
+- Remediation Bundles -- 5 predefined hardening packages
 - 10 new helper functions in shared library (39 total)
-- Total checks expanded from 3,199 (v6.0.5) to 3,994 (v6.1.0)
+- Total checks expanded from 3,199 (v6.0.5) to 4,053 (v6.1.0)
 
 **v6.1.1 Help System:**
 - Multiple help invocation forms: `-Help`, `-H`, `-?`, `-ShowHelp`, `help`, `-help`, `--help`, `--h`, `/?`, `/help`, `/h`
-- 10-section comprehensive help screen
+- 10-section help screen
 - Fixed `Get-CachedAuditPolicy` automation regression
 
 **v6.1.2 Reliability and Logging:**
@@ -362,7 +362,7 @@ Common reasons:
 
 ### How does result validation work?
 
-The current version (6.1.2) includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp):
+The current version (6.6.0) includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp):
 
 **What it checks:**
 - Required properties present (Module, Category, Message, Status)
@@ -387,7 +387,7 @@ The current version (6.1.2) includes automatic validation with enhanced 9-field 
 
 ### How do I fix failed checks?
 
-The current version (6.1.2) offers three remediation approaches:
+The current version (6.6.0) offers three remediation approaches:
 
 **Approach 1: Manual Remediation**
 ```powershell
@@ -758,7 +758,7 @@ filebeat.inputs:
 ```powershell
 # Run audit and get JSON
 .\Windows-Security-Audit.ps1 -OutputFormat JSON
-$report = Get-Content "Security-Audit-Report-*.json" | ConvertFrom-Json
+$report = Get-Content "reports\<HOSTNAME>\Windows-Security-Audit-*.json" | ConvertFrom-Json
 
 # Get failures only
 $failures = $report.AllResults | Where-Object { $_.Status -eq "Fail" }
@@ -842,7 +842,7 @@ steps:
   inputs:
     targetType: 'inline'
     script: |
-      $report = Get-Content "Security-Audit-Report-*.json" | ConvertFrom-Json
+      $report = Get-Content "reports\<HOSTNAME>\Windows-Security-Audit-*.json" | ConvertFrom-Json
       $failures = @($report.AllResults | Where-Object { $_.Status -eq "Fail" })
       if ($failures.Count -gt 10) {
         Write-Error "Too many failures: $($failures.Count)"
@@ -875,7 +875,7 @@ jobs:
         uses: actions/upload-artifact@v2
         with:
           name: security-audit-report
-          path: Security-Audit-Report-*.json
+          path: reports/**/Windows-Security-Audit-*.json
 ```
 
 **Jenkins:**
@@ -898,14 +898,14 @@ pipeline {
         
         stage('Archive Report') {
             steps {
-                archiveArtifacts artifacts: 'Security-Audit-Report-*.json'
+                archiveArtifacts artifacts: 'Windows-Security-Audit-*.json'
             }
         }
         
         stage('Check Compliance') {
             steps {
                 powershell '''
-                    $report = Get-Content Security-Audit-Report-*.json | ConvertFrom-Json
+                    $report = Get-Content Windows-Security-Audit-*.json | ConvertFrom-Json
                     $catI = @($report.AllResults | Where-Object { $_.Category -match "CAT I" -and $_.Status -eq "Fail" })
                     if ($catI.Count -gt 0) {
                         Write-Error "CAT I failures detected: $($catI.Count)"
@@ -952,7 +952,7 @@ Version 6.0.5 introduced 8 new compliance modules:
 | **CMMC** | CMMC 2.0 Level 2 | 103 | U.S. DoD contractors, CUI protection |
 | **ENISA** | ENISA Good Practices | 198 | EU organizations, European cybersecurity standards |
 | **GDPR** | GDPR Technical Controls | 133 | EU data protection, processing EU personal data |
-| **HIPAA** | HIPAA Security Rule | 184 | Healthcare, handling electronic Protected Health Information |
+| **HIPAA** | HIPAA Security Rule | 241 | Healthcare, handling electronic Protected Health Information |
 | **ISO27001** | ISO 27001:2022 Annex A | 244 | International ISMS certification, multi-industry compliance |
 | **PCI-DSS** | PCI DSS v4.0 | 227 | Payment card processing, merchant compliance |
 | **SOC2** | SOC 2 Type II | 124 | Service organizations, SaaS providers, cloud services |
@@ -974,14 +974,14 @@ Version 6.0.5 introduced 8 new compliance modules:
 ### What are the new HTML report features?
 
 The v6.1 HTML report includes several new interactive elements:
-- **Severity cards** — clickable cards showing Critical/High/Medium/Low/Informational distribution
-- **Category detail tables** — per-module breakdown with per-category compliance scores
-- **Export modal** — "Export All" / "Export Selected" with 6 formats (CSV, XLS, JSON, XML Workbook, SIEM XML, TXT)
-- **XML Workbook** — XSL-styled XML that renders as a formatted table in browsers
-- **Remediation Priority Ranking** — Top 50 findings by severity
-- **4-card compliance summary** — Weighted Score, Overall Rating, Simple Score, Severity-Adjusted
-- **Deep navy dark theme** — matching Linux Security Audit styling
-- **Automatic JSON companion** — generated alongside every HTML report
+- **Severity cards** -- clickable cards showing Critical/High/Medium/Low/Informational distribution
+- **Category detail tables** -- per-module breakdown with per-category compliance scores
+- **Export modal** -- "Export All" / "Export Selected" with 6 formats (CSV, XLS, JSON, XML Workbook, SIEM XML, TXT)
+- **XML Workbook** -- XSL-styled XML that renders as a formatted table in browsers
+- **Remediation Priority Ranking** -- Top 50 findings by severity
+- **4-card compliance summary** -- Weighted Score, Overall Rating, Simple Score, Severity-Adjusted
+- **Deep navy dark theme** -- matching Linux Security Audit styling
+- **Automatic JSON companion** -- generated alongside every HTML report
 
 ## Troubleshooting
 
@@ -1108,7 +1108,7 @@ whoami /priv
 ### "Validation issues detected" message
 
 **What it means:**
-The current version (6.1.2) includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp). This message indicates some module results had minor issues that were automatically corrected.
+The current version (6.6.0) includes automatic validation with enhanced 9-field result objects (Module, Category, Status, Severity, Message, Details, Remediation, CrossReferences, Timestamp). This message indicates some module results had minor issues that were automatically corrected.
 
 **Check validation log:**
 ```powershell
@@ -1234,7 +1234,7 @@ The current version (6.1.2) includes automatic validation with enhanced 9-field 
 | **Financial services** | CIS, NIST, MS | Regulatory compliance |
 | **Healthcare** | NIST, CIS, MS | HIPAA alignment |
 | **General enterprise** | CIS, MS | Best practices |
-| **High-security** | All modules | Comprehensive coverage |
+| **High-security** | All modules | coverage |
 | **Small business** | Core, CIS | Essential security |
 
 ### Do I need to pass all checks to be compliant?
@@ -1394,7 +1394,7 @@ Severity is mapped from framework-native risk levels: STIG CAT I → Critical/Hi
 
 ### Can I run a single module without the full orchestrator?
 
-Yes! The current version (6.1.2) supports standalone module execution. Any module can be invoked directly:
+Yes! The current version (6.6.0) supports standalone module execution. Any module can be invoked directly:
 
 ```powershell
 # Run just the CIS module
@@ -1408,9 +1408,9 @@ Standalone mode automatically initializes SharedData (ComputerName, OSVersion, I
 
 ### What is the MS-DefenderATP module?
 
-The `module-ms-defenderatp.ps1` module (155 checks as of v6.1.2) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, per-rule ASR analysis (all 15 GUIDs), Controlled Folder Access, Endpoint Privilege Management, WDAC integration, Live Response, Cloud Apps integration, MDI sensor evidence, custom indicators, device control, and web filtering. For broader endpoint coverage across all 16 modules, run with `-Modules All`.
+The `module-ms-defenderatp.ps1` module (154 checks as of v6.6.0) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, per-rule ASR analysis (all 15 GUIDs), Controlled Folder Access, Endpoint Privilege Management, WDAC integration, Live Response, Cloud Apps integration, MDI sensor evidence, custom indicators, device control, and web filtering. For broader endpoint coverage across all 16 modules, run with `-Modules All`.
 
-This module complements (does not replace) the standard MS module's Defender AV checks. Use both together for comprehensive endpoint protection assessment:
+This module complements (does not replace) the standard MS module's Defender AV checks. Use both together for endpoint protection assessment:
 
 ```powershell
 .\Windows-Security-Audit.ps1 -Modules MS,MS-DefenderATP
