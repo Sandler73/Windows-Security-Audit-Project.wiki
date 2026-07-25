@@ -2,13 +2,13 @@
 
 This document analyzes three forward-looking expansion areas for the Windows Security Audit Project framework:
 
-1. **Legacy Windows support** — extending coverage to Server 2008 R2, 2012 R2, Windows 7, 8.1, and Windows 10 < 21H2
-2. **PowerShell ≤ 5.0 support** — supporting PS 2.0, 3.0, 4.0, and 5.0 runtimes
-3. **GitHub-based automated testing** — full CI/CD with Pester, PSScriptAnalyzer, and the Windows runner matrix
+1. **Legacy Windows support** -- extending coverage to Server 2008 R2, 2012 R2, Windows 7, 8.1, and Windows 10 < 21H2
+2. **PowerShell ≤ 5.0 support** -- supporting PS 2.0, 3.0, 4.0, and 5.0 runtimes
+3. **GitHub-based automated testing** -- full CI/CD with Pester, PSScriptAnalyzer, and the Windows runner matrix
 
 Each section includes the engineering work required, validated against current authoritative sources.
 
-**Version:** 6.1.2
+**Version:** 6.6.0
 **Audience:** Project maintainers, contributors evaluating compatibility expansion
 
 ---
@@ -79,7 +79,7 @@ The framework currently relies on cmdlets that are NOT available on legacy syste
 
 Cmdlet availability data: per the leedesmond and 4sysops references, updating Windows Server 2012 R2 (PS 4.0) with the corresponding version of WMF 5.x results in 39 and 60 cmdlets added in PS 5.0 and 5.1 respectively, but networking, BitLocker, and Defender modules require OS-level support not present in earlier Windows versions.
 
-**Microsoft Defender for Endpoint cmdlets** (`Get-MpComputerStatus`, `Get-MpPreference`, `Set-MpPreference`) are part of the Defender module, which is **not available** on Server 2012 R2 or earlier — Defender as a built-in security solution arrived with Windows Server 2016 / Windows 10 1607.
+**Microsoft Defender for Endpoint cmdlets** (`Get-MpComputerStatus`, `Get-MpPreference`, `Set-MpPreference`) are part of the Defender module, which is **not available** on Server 2012 R2 or earlier -- Defender as a built-in security solution arrived with Windows Server 2016 / Windows 10 1607.
 
 ### Required Engineering Work
 
@@ -105,7 +105,7 @@ function Get-CachedFirewallStatus {
     }
     else {
         # Legacy path - parse netsh output
-        $result = Get-FirewallStatusViaNetsh
+        $result = Get-FirewallStatusViaNetsh   # illustrative fallback helper, not a shipped function
     }
 
     if ($Cache) { $Cache.FirewallStatus = $result }
@@ -173,7 +173,7 @@ Add `NotApplicable` to the orchestrator's `Get-ValidatedResults` Status enum, th
 
 #### Stream 4: OS Detection and Auto-Skip
 
-Build a comprehensive OS capability matrix into the foundation library:
+Build a OS capability matrix into the foundation library:
 
 ```powershell
 function Get-OSCapabilities {
@@ -235,11 +235,11 @@ if (-not $caps.VBS) {
 
 | Work Item | Estimated Effort | Risk |
 |-----------|------------------|------|
-| Conditional helper rewrite (8-10 functions) | 2-3 weeks | Medium — netsh/net parsing is fragile |
+| Conditional helper rewrite (8-10 functions) | 2-3 weeks | Medium -- netsh/net parsing is fragile |
 | OS capability matrix + integration | 1 week | Low |
-| Module compatibility annotations (16 modules) | 2-3 weeks | Medium — requires per-check audit |
+| Module compatibility annotations (16 modules) | 2-3 weeks | Medium -- requires per-check audit |
 | Result schema extension (NotApplicable status) | 1 week | Low |
-| Legacy testing (5 OS versions) | 2-3 weeks | High — finding test environments |
+| Legacy testing (5 OS versions) | 2-3 weeks | High -- finding test environments |
 | Documentation updates | 1 week | Low |
 | **Total** | **9-12 weeks** | |
 
@@ -270,15 +270,15 @@ The framework uses several PowerShell language features that are version-depende
 
 | Feature | Required Version | Used In Framework |
 |---------|------------------|-------------------|
-| `$PSVersionTable` | 2.0+ | Yes — version detection |
-| `[CmdletBinding()]` | 2.0+ | Yes — every function |
-| `try`/`catch`/`finally` | 2.0+ | Yes — every check |
+| `$PSVersionTable` | 2.0+ | Yes -- version detection |
+| `[CmdletBinding()]` | 2.0+ | Yes -- every function |
+| `try`/`catch`/`finally` | 2.0+ | Yes -- every check |
 | Advanced parameter validation (`[ValidateSet]`, `[ValidateRange]`) | 2.0+ | Yes |
 | `Get-CimInstance` | 3.0+ | Yes (modern path) |
 | `Workflow` keyword | 3.0+ | Not used |
 | `Switch -Regex` improvements | 3.0+ | Yes |
 | Hash literal `@{ Key = Value }` | 2.0+ | Yes |
-| `ConvertTo-Json` / `ConvertFrom-Json` | 3.0+ | Yes — JSON output |
+| `ConvertTo-Json` / `ConvertFrom-Json` | 3.0+ | Yes -- JSON output |
 | `Invoke-WebRequest` / `Invoke-RestMethod` | 3.0+ | Not used |
 | **Classes** (`class Foo {}`) | 5.0+ | Not used (intentional) |
 | `[ordered]` hash literal | 3.0+ | Yes |
@@ -310,50 +310,50 @@ PowerShell 5.0 support is essentially a **free addition** once legacy OS support
 
 Substantial refactoring required:
 
-1. **Replace all `Get-CimInstance` calls with `Get-WmiObject`** — `Get-CimInstance` exists in 3.0+ but namespace handling differs; `Get-WmiObject` (deprecated in 6.0+ but still available in 5.x) is more universally portable. Approximately 15-20 call sites across modules and shared library.
+1. **Replace all `Get-CimInstance` calls with `Get-WmiObject`** -- `Get-CimInstance` exists in 3.0+ but namespace handling differs; `Get-WmiObject` (deprecated in 6.0+ but still available in 5.x) is more universally portable. Approximately 15-20 call sites across modules and shared library.
 
-2. **Replace `Get-CachedAuditPolicy` parsed-object mode** — relies on string parsing; works the same on PS 3.0/4.0 but the caller pattern with `Where-Object { $_.Subcategory -eq 'X' }` works fine since hashtables and PSCustomObject are 2.0+.
+2. **Replace `Get-CachedAuditPolicy` parsed-object mode** -- relies on string parsing; works the same on PS 3.0/4.0 but the caller pattern with `Where-Object { $_.Subcategory -eq 'X' }` works fine since hashtables and PSCustomObject are 2.0+.
 
-3. **Cannot use ScriptBlockLogging checks** — PowerShell ScriptBlockLogging requires PowerShell 5.0+. Mark as N/A.
+3. **Cannot use ScriptBlockLogging checks** -- PowerShell ScriptBlockLogging requires PowerShell 5.0+. Mark as N/A.
 
-4. **Pester 3.x for testing** — Pester 5.x requires PS 5.1; tests would need Pester 3.4-compatible syntax (`Describe`/`It`/`Should` only — no `BeforeDiscovery`, no `-Tag` on `It`, no Run.Container parameter sets).
+4. **Pester 3.x for testing** -- Pester 5.x requires PS 5.1; tests would need Pester 3.4-compatible syntax (`Describe`/`It`/`Should` only -- no `BeforeDiscovery`, no `-Tag` on `It`, no Run.Container parameter sets).
 
-5. **No `[ordered]` hashtables** — actually this works in 3.0+, but display ordering may differ. Code review needed.
+5. **No `[ordered]` hashtables** -- actually this works in 3.0+, but display ordering may differ. Code review needed.
 
-6. **No PSReadLine improvements** — purely UX, doesn't affect script logic.
+6. **No PSReadLine improvements** -- purely UX, doesn't affect script logic.
 
-7. **`-Parallel` execution via RunspacePool** — works the same 3.0+. Unaffected.
+7. **`-Parallel` execution via RunspacePool** -- works the same 3.0+. Unaffected.
 
 #### To support PowerShell 2.0:
 
 Major rewrite required:
 
-1. **No `Get-CimInstance` at all** — must use `Get-WmiObject` exclusively. ~40-60 call sites.
+1. **No `Get-CimInstance` at all** -- must use `Get-WmiObject` exclusively. ~40-60 call sites.
 
-2. **No `ConvertTo-Json` / `ConvertFrom-Json`** — JSON support added in 3.0. Would need to embed a pure-PowerShell JSON serializer/deserializer (~300-500 lines of code or take a dependency on a community module like `PSJson`).
+2. **No `ConvertTo-Json` / `ConvertFrom-Json`** -- JSON support added in 3.0. Would need to embed a pure-PowerShell JSON serializer/deserializer (~300-500 lines of code or take a dependency on a community module like `PSJson`).
 
-3. **No `Get-NetFirewallProfile`, `Get-NetIPConfiguration`, etc.** — must use `netsh advfirewall`, `ipconfig`, `route print`, `netstat -ano` parsing throughout.
+3. **No `Get-NetFirewallProfile`, `Get-NetIPConfiguration`, etc.** -- must use `netsh advfirewall`, `ipconfig`, `route print`, `netstat -ano` parsing throughout.
 
-4. **No `Test-NetConnection`** — use `Test-Connection`, `[System.Net.Sockets.TcpClient]` directly.
+4. **No `Test-NetConnection`** -- use `Test-Connection`, `[System.Net.Sockets.TcpClient]` directly.
 
-5. **Limited error handling** — `try/catch/finally` works in 2.0 but `-ErrorAction Continue` behavior differs subtly.
+5. **Limited error handling** -- `try/catch/finally` works in 2.0 but `-ErrorAction Continue` behavior differs subtly.
 
-6. **No `Invoke-Command` argument lists** — `-ArgumentList` was added in 3.0.
+6. **No `Invoke-Command` argument lists** -- `-ArgumentList` was added in 3.0.
 
-7. **Hashtable iteration order** — not preserved in 2.0 (no `[ordered]`), affects determinism of report output.
+7. **Hashtable iteration order** -- not preserved in 2.0 (no `[ordered]`), affects determinism of report output.
 
-8. **No splatting of `$PSBoundParameters`** — works but with quirks in 2.0.
+8. **No splatting of `$PSBoundParameters`** -- works but with quirks in 2.0.
 
-9. **Single-file size limits** — very large `.ps1` files (NIST module is 5,200+ lines) can hit parser issues in PS 2.0; may need to chunk.
+9. **Single-file size limits** -- very large `.ps1` files (NIST module is 5,200+ lines) can hit parser issues in PS 2.0; may need to chunk.
 
 ### Recommendation
 
 | Target | Effort | Recommended? |
 |--------|--------|---------------|
-| PowerShell 5.0 | 1-2 days (mostly free with legacy OS work) | ✅ Yes — minimal cost |
-| PowerShell 4.0 | 4-6 weeks | ⚠ Conditional — only if customer base requires |
+| PowerShell 5.0 | 1-2 days (mostly free with legacy OS work) | ✅ Yes -- minimal cost |
+| PowerShell 4.0 | 4-6 weeks | ⚠ Conditional -- only if customer base requires |
 | PowerShell 3.0 | 4-6 weeks (similar to 4.0) | ⚠ Conditional |
-| PowerShell 2.0 | 12-16 weeks | ❌ Not recommended — JSON serializer alone is significant cost; install WMF 5.1 instead |
+| PowerShell 2.0 | 12-16 weeks | ❌ Not recommended -- JSON serializer alone is significant cost; install WMF 5.1 instead |
 
 **Pragmatic alternative for PS 2.0 environments:** rather than refactoring the framework, document the **WMF 5.1 prerequisite** clearly. WMF 5.1 is a free Microsoft download supporting Win 7 SP1+ and Server 2008 R2 SP1+. An organization running PS 2.0 in 2026 has bigger problems than this audit framework.
 
@@ -387,7 +387,7 @@ GitHub-hosted runners ship with Pester pre-installed: Pester: 3.4.0, 5.7.1; PSSc
 
 The full CI/CD pipeline should consist of five workflows:
 
-#### Workflow 1: `lint.yml` — Static Analysis (every push/PR)
+#### Workflow 1: `lint.yml` -- Static Analysis (every push/PR)
 
 ```yaml
 name: Lint
@@ -463,7 +463,7 @@ jobs:
           }
 ```
 
-#### Workflow 2: `unit-tests.yml` — Pester Unit Tests (every push/PR)
+#### Workflow 2: `unit-tests.yml` -- Pester Unit Tests (every push/PR)
 
 ```yaml
 name: Unit Tests
@@ -513,7 +513,7 @@ jobs:
           path: coverage-${{ matrix.os }}-${{ matrix.ps }}.xml
 ```
 
-#### Workflow 3: `integration-tests.yml` — End-to-End Integration (every push/PR)
+#### Workflow 3: `integration-tests.yml` -- End-to-End Integration (every push/PR)
 
 ```yaml
 name: Integration Tests
@@ -597,7 +597,7 @@ jobs:
             logs/
 ```
 
-#### Workflow 4: `release.yml` — Release Pipeline (on tag push)
+#### Workflow 4: `release.yml` -- Release Pipeline (on tag push)
 
 ```yaml
 name: Release
@@ -643,7 +643,7 @@ jobs:
           body_path: docs/project/CHANGELOG.md
 ```
 
-#### Workflow 5: `compatibility.yml` — Self-Hosted Legacy Matrix (manual or scheduled)
+#### Workflow 5: `compatibility.yml` -- Self-Hosted Legacy Matrix (manual or scheduled)
 
 ```yaml
 name: Legacy Compatibility
@@ -796,7 +796,7 @@ Describe "Module File Structure" {
         ($bytes | Where-Object { $_ -gt 127 }).Count | Should -Be 0
     }
 
-    It "<_> declares Version 6.1.2" -ForEach $Modules {
+    It "<_> declares Version 6.6.0" -ForEach $Modules {
         $content = Get-Content $_.FullName -Raw
         $content | Should -Match 'moduleVersion\s*=\s*"6\.1\.2"'
     }
@@ -849,7 +849,7 @@ Describe "Orchestrator behavior" {
         $forms = @('-Help','-H','-?','-ShowHelp','help','-help','--help','--h')
         foreach ($form in $forms) {
             $output = & "$PSScriptRoot\..\Windows-Security-Audit.ps1" $form 2>&1
-            $output | Should -Match 'Windows Security Audit Script'
+            $output | Should -Match 'Windows Security Audit Project'
             $LASTEXITCODE | Should -Be 0
         }
     }
@@ -903,7 +903,7 @@ Recommended release workflow:
 1. **Developer pushes to feature branch** → `lint.yml` + `unit-tests.yml` + `integration-tests.yml` run on Windows Server 2022 + 2025
 2. **PR opened** → all tests + PSScriptAnalyzer + coverage threshold (≥75%) gates merge
 3. **PR merged to main** → all tests run on `main`; nightly `compatibility.yml` runs against self-hosted legacy runners
-4. **Release tagged** (`git tag v6.1.3 && git push --tags`) → `release.yml` builds zip, computes checksums, creates GitHub Release with auto-generated notes pulling from `CHANGELOG.md`
+4. **Release tagged** (`git tag v6.6.1 && git push --tags`) → `release.yml` builds zip, computes checksums, creates GitHub Release with auto-generated notes pulling from `CHANGELOG.md`
 
 ### Effort Estimate
 
@@ -912,7 +912,7 @@ Recommended release workflow:
 | Build out 5 GitHub Actions workflows | 1-2 weeks | Low |
 | Write Pester test suite (5 categories, ~150 tests) | 4-6 weeks | Medium |
 | Achieve ≥75% code coverage | 2-4 weeks | Medium |
-| Set up self-hosted legacy runners | 2-3 weeks | High — requires Windows licenses + VM infra |
+| Set up self-hosted legacy runners | 2-3 weeks | High -- requires Windows licenses + VM infra |
 | Documentation (testing guide, contributor onboarding) | 1 week | Low |
 | **Total** | **10-16 weeks** | |
 
@@ -940,6 +940,6 @@ Total cost to reach "production-grade modern CI/CD with current OS support only"
 ---
 
 **See also:**
-- [Architecture and Design](Architecture-and-Design) — current framework architecture
-- [Development Guide](Development-Guide) — coding standards
-- [Contributing](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/CONTRIBUTING.md) — contribution workflow
+- [Architecture and Design](Architecture-and-Design) -- current framework architecture
+- [Development Guide](Development-Guide) -- coding standards
+- [Contributing](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/CONTRIBUTING.md) -- contribution workflow
