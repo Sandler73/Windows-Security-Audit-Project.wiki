@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get up and running with the Windows Security Audit Script in under 5 minutes.
+Get up and running with the Windows Security Audit Project in under 5 minutes.
 
 ## Prerequisites Check
 
@@ -68,7 +68,7 @@ cd C:\Path\To\Windows-Security-Audit-Project
 ```
 
 **What happens next:**
-1. ⏱️ Script runs for ~60-90 seconds with parallel execution (~75-150 seconds sequential), totaling 3,994 checks across 16 modules
+1. ⏱️ Script runs for ~60-90 seconds with parallel execution (~75-150 seconds sequential), totaling 4,053 checks across 16 modules
 2. 📊 Progress displays in real-time with color-coded results
 3. 📄 HTML report saved in `.\reports\` (does not auto-open; open manually)
 4. 📋 JSON companion file generated alongside HTML
@@ -159,7 +159,7 @@ Results are categorized into 5 status levels:
 
 ## Available Security Modules
 
-The script includes 16 compliance framework modules totaling 3,994 security checks:
+The script includes 16 compliance framework modules totaling 4,053 security checks:
 
 | Module | Description | Checks |
 |--------|-------------|--------|
@@ -398,7 +398,7 @@ Get-ChildItem .\modules\
 ### HTML report doesn't open automatically
 ```powershell
 # Manually open the report
-Start-Process "Security-Audit-Report-*.html"
+Start-Process "Windows-Security-Audit-*.html"
 ```
 
 ### Results show many "Error" status findings
@@ -532,16 +532,16 @@ Each module displays statistics upon completion:
 
 ## Version Information
 
-**Current Version:** 6.1.2
+**Current Version:** 6.6.0
 
 **What's New in v6.1.x:**
-- ✅ Risk Priority Scoring — 1-100 score combining severity, exploitability, exposure, asset criticality (`-ShowRiskPriority`)
-- ✅ Cross-Framework Correlations — group findings that test the same underlying control across modules (`-ShowCorrelations`)
-- ✅ Compensating Control Detection — flag failed checks where a passing related control mitigates risk (`-ShowCompensatingControls`)
-- ✅ Baseline Drift Comparison — diff against previous audit JSON (`-Baseline`)
-- ✅ Rollback Script Generation — auto-generate inverse-script from applied remediations (`-RollbackPath`)
-- ✅ Group Policy Export — generate `.pol` file from registry-modifying remediations (`-ExportGPO`)
-- ✅ Remediation Bundles — `DisableLegacyProtocols`, `HardenAuthentication`, `EnableAuditLogging`, `LockDownRDP`, `EssentialEightLevel1`
-- ✅ Comprehensive Help — robust 10-section in-script help with multiple invocation forms (`-Help`/`-H`/`-?`/`help`/`-help`/`--help`/`--h`)
-- ✅ Auto-Logging — log file auto-generated when `-LogFile` omitted; color-coded console output by default
-- ✅ +795 New Checks — every module expanded; total now 3,994 across 16 modules
+- ✅ Risk Priority Scoring -- 1-100 score combining severity, exploitability, exposure, asset criticality (`-ShowRiskPriority`)
+- ✅ Cross-Framework Correlations -- group findings that test the same underlying control across modules (`-ShowCorrelations`)
+- ✅ Compensating Control Detection -- flag failed checks where a passing related control mitigates risk (`-ShowCompensatingControls`)
+- ✅ Baseline Drift Comparison -- diff against previous audit JSON (`-Baseline`)
+- ✅ Rollback Script Generation -- auto-generate inverse-script from applied remediations (`-RollbackPath`)
+- ✅ Group Policy Export -- generate `.pol` file from registry-modifying remediations (`-ExportGPO`)
+- ✅ Remediation Bundles -- `DisableLegacyProtocols`, `HardenAuthentication`, `EnableAuditLogging`, `LockDownRDP`, `EssentialEightLevel1`
+- ✅ Help -- in-script help via `-Help`, `-H`, `-help`, `-h`, `-ShowHelp` or `-?` (prefixed forms only)
+- ✅ Auto-Logging -- log file auto-generated when `-LogFile` omitted; color-coded console output by default
+- ✅ +795 New Checks -- every module expanded; total now 4,053 across 16 modules
