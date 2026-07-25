@@ -107,17 +107,22 @@ NIST 800-53 provides a catalog of security and privacy controls for federal info
 
 ### NIST Cybersecurity Framework (CSF)
 
-**Version:** 1.1 (April 2018)
+**Version:** 2.0 (February 2024)
 
-The CSF provides a policy framework of computer security guidance for how private sector organizations can assess and improve their ability to prevent, detect, and respond to cyber attacks.
+The CSF provides a policy framework of security guidance for how organizations can
+assess and improve their ability to govern, prevent, detect, and respond to cyber
+attacks. The NIST module maps its findings to CSF 2.0.
 
 ### CSF Core Functions
 
-1. **Identify** - Asset management, risk assessment
-2. **Protect** - Access control, data security, protective technology
-3. **Detect** - Anomaly detection, continuous monitoring
-4. **Respond** - Response planning, communications, analysis
-5. **Recover** - Recovery planning, improvements, communications
+CSF 2.0 added **Govern** as a sixth function, sitting across the other five:
+
+1. **Govern** - Organizational context, risk management strategy, roles and responsibilities, policy, oversight, supply chain risk management
+2. **Identify** - Asset management, risk assessment, improvement
+3. **Protect** - Identity management and access control, awareness and training, data security, platform security, technology infrastructure resilience
+4. **Detect** - Continuous monitoring, adverse event analysis
+5. **Respond** - Incident management, analysis, reporting and communication, mitigation
+6. **Recover** - Incident recovery plan execution, recovery communication
 
 ### NIST 800-171
 
@@ -391,7 +396,7 @@ The SCT provides tools and resources to help organizations configure Windows and
 
 | Feature | Purpose | Module Coverage |
 |---------|---------|-----------------|
-| **Windows Defender** | Antivirus, EDR, Application Guard | Comprehensive |
+| **Windows Defender** | Antivirus, EDR, Application Guard | |
 | **Exploit Protection** | EMET successor, ASLR, DEP, CFG | System-level checks |
 | **Attack Surface Reduction** | Block malicious behaviors | ASR rules configuration |
 | **Network Protection** | Block malicious connections | SmartScreen integration |
@@ -474,7 +479,7 @@ The Core module represents the "greatest hits" of Windows security - checks that
 - **Quick Assessment** - 5-minute security check
 - **Pre-Deployment Validation** - Verify basic security before production
 - **User Workstations** - Lightweight audit for endpoints
-- **Initial Triage** - First-pass assessment before comprehensive audit
+- **Initial Triage** - First-pass assessment before audit
 
 ### Applicability
 
@@ -498,14 +503,14 @@ The Core module represents the "greatest hits" of Windows security - checks that
 The Essential Eight is a set of eight baseline mitigation strategies that the ACSC recommends as a minimum standard for organizations. Each strategy targets specific threat vectors and is assessed at maturity levels 1 through 3.
 
 ### Strategies Covered
-1. **Application Control** — Prevent execution of unapproved applications
-2. **Patch Applications** — Apply patches to applications within 48 hours for critical vulnerabilities
-3. **Configure Microsoft Office Macro Settings** — Block macros from the internet
-4. **User Application Hardening** — Disable Flash, ads, Java in browsers
-5. **Restrict Administrative Privileges** — Minimize admin account usage
-6. **Patch Operating Systems** — Apply OS patches within 48 hours for critical vulnerabilities
-7. **Multi-Factor Authentication** — Require MFA for all remote access and privileged actions
-8. **Regular Backups** — Perform and test backups of important data
+1. **Application Control** -- Prevent execution of unapproved applications
+2. **Patch Applications** -- Apply patches to applications within 48 hours for critical vulnerabilities
+3. **Configure Microsoft Office Macro Settings** -- Block macros from the internet
+4. **User Application Hardening** -- Disable Flash, ads, Java in browsers
+5. **Restrict Administrative Privileges** -- Minimize admin account usage
+6. **Patch Operating Systems** -- Apply OS patches within 48 hours for critical vulnerabilities
+7. **Multi-Factor Authentication** -- Require MFA for all remote access and privileged actions
+8. **Regular Backups** -- Perform and test backups of important data
 
 ### Official Resources
 - [ACSC Essential Eight](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/essential-eight)
@@ -524,13 +529,13 @@ The Essential Eight is a set of eight baseline mitigation strategies that the AC
 CMMC Level 2 aligns with NIST SP 800-171 Rev. 2 and requires implementation of 110 security practices. The module evaluates the technical controls that can be assessed at the endpoint level.
 
 ### Control Families Covered
-- **AC** — Access Control
-- **AU** — Audit and Accountability
-- **CM** — Configuration Management
-- **IA** — Identification and Authentication
-- **MP** — Media Protection
-- **SC** — System and Communications Protection
-- **SI** — System and Information Integrity
+- **AC** -- Access Control
+- **AU** -- Audit and Accountability
+- **CM** -- Configuration Management
+- **IA** -- Identification and Authentication
+- **MP** -- Media Protection
+- **SC** -- System and Communications Protection
+- **SI** -- System and Information Integrity
 
 ### Official Resources
 - [CMMC Program](https://dodcio.defense.gov/CMMC/)
@@ -549,16 +554,16 @@ CMMC Level 2 aligns with NIST SP 800-171 Rev. 2 and requires implementation of 1
 ENISA publishes guidelines for cybersecurity best practices targeting SMEs and organizations across the EU. The module implements technical checks aligned with ENISA's Good Practice categories.
 
 ### Good Practice Categories Covered
-- **GP.1** — Network Security
-- **GP.2** — Identity and Access Management
-- **GP.3** — Patch Management
-- **GP.4** — Cryptographic Controls
-- **GP.5** — Logging and Monitoring
-- **GP.6** — Data Protection
-- **GP.7** — Incident Response
-- **GP.8** — System Hardening
-- **GP.9** — Email and Web Security
-- **GP.10** — Endpoint Protection
+- **GP.1** -- Network Security
+- **GP.2** -- Identity and Access Management
+- **GP.3** -- Patch Management
+- **GP.4** -- Cryptographic Controls
+- **GP.5** -- Logging and Monitoring
+- **GP.6** -- Data Protection
+- **GP.7** -- Incident Response
+- **GP.8** -- System Hardening
+- **GP.9** -- Email and Web Security
+- **GP.10** -- Endpoint Protection
 
 ### Official Resources
 - [ENISA Cybersecurity Guide for SMEs](https://www.enisa.europa.eu/publications/cybersecurity-guide-for-smes)
@@ -577,10 +582,10 @@ ENISA publishes guidelines for cybersecurity best practices targeting SMEs and o
 The GDPR module evaluates the technical controls relevant to GDPR compliance, focusing on Articles 5 (Principles), 25 (Data Protection by Design), 32 (Security of Processing), and 33-34 (Breach Notification).
 
 ### Articles Covered
-- **Article 5** — Principles (integrity, confidentiality, storage limitation)
-- **Article 25** — Data Protection by Design and by Default
-- **Article 32** — Security of Processing (encryption, confidentiality, availability, testing)
-- **Articles 33-34** — Notification of breaches and communication to data subjects
+- **Article 5** -- Principles (integrity, confidentiality, storage limitation)
+- **Article 25** -- Data Protection by Design and by Default
+- **Article 32** -- Security of Processing (encryption, confidentiality, availability, testing)
+- **Articles 33-34** -- Notification of breaches and communication to data subjects
 
 ### Official Resources
 - [GDPR Full Text](https://gdpr-info.eu/)
@@ -599,14 +604,14 @@ The GDPR module evaluates the technical controls relevant to GDPR compliance, fo
 The HIPAA Security Rule requires covered entities and business associates to implement administrative, physical, and technical safeguards. The module assesses technical safeguards that can be evaluated at the endpoint level.
 
 ### Safeguard Areas Covered
-- **Access Control** — Unique user identification, emergency access, automatic logoff, encryption
-- **Administrative Safeguards** — Security management, workforce security, information access management
-- **Audit Controls** — Audit logging, review mechanisms, log protection
-- **Person or Entity Authentication** — Password policy, multi-factor authentication
-- **Integrity** — Data integrity mechanisms, transmission integrity
-- **Physical Safeguards** — Workstation security, device controls
-- **Transmission Security** — Encryption in transit, integrity controls
-- **ePHI Protection** — Data at rest encryption, backup, access trails
+- **Access Control** -- Unique user identification, emergency access, automatic logoff, encryption
+- **Administrative Safeguards** -- Security management, workforce security, information access management
+- **Audit Controls** -- Audit logging, review mechanisms, log protection
+- **Person or Entity Authentication** -- Password policy, multi-factor authentication
+- **Integrity** -- Data integrity mechanisms, transmission integrity
+- **Physical Safeguards** -- Workstation security, device controls
+- **Transmission Security** -- Encryption in transit, integrity controls
+- **ePHI Protection** -- Data at rest encryption, backup, access trails
 
 ### Official Resources
 - [HIPAA Security Rule](https://www.hhs.gov/hipaa/for-professionals/security/index.html)
@@ -625,10 +630,10 @@ The HIPAA Security Rule requires covered entities and business associates to imp
 ISO 27001:2022 reorganized Annex A controls into 4 themes (Organizational, People, Physical, Technological). The module evaluates the technological controls applicable to Windows endpoints.
 
 ### Annex A Categories Covered
-- **A.5** — Organizational Controls
-- **A.6** — People Controls
-- **A.7** — Physical Controls
-- **A.8** — Technological Controls (Authentication, Backup, Configuration, Cryptography, Endpoint Devices, Hardening, Logging, Network Security, Privileged Access, Vulnerabilities)
+- **A.5** -- Organizational Controls
+- **A.6** -- People Controls
+- **A.7** -- Physical Controls
+- **A.8** -- Technological Controls (Authentication, Backup, Configuration, Cryptography, Endpoint Devices, Hardening, Logging, Network Security, Privileged Access, Vulnerabilities)
 
 ### Official Resources
 - [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
@@ -647,17 +652,17 @@ ISO 27001:2022 reorganized Annex A controls into 4 themes (Organizational, Peopl
 PCI DSS v4.0, effective March 2024, defines 12 requirements across 6 goals. The module evaluates Requirements 1-8 and 10-12 at the endpoint level.
 
 ### Requirements Covered
-- **Req 1** — Install and Maintain Network Security Controls
-- **Req 2** — Apply Secure Configurations to All System Components
-- **Req 3** — Protect Stored Account Data
-- **Req 4** — Protect Cardholder Data with Strong Cryptography During Transmission
-- **Req 5** — Protect All Systems and Networks from Malicious Software
-- **Req 6** — Develop and Maintain Secure Systems and Software
-- **Req 7** — Restrict Access to System Components and Cardholder Data by Business Need to Know
-- **Req 8** — Identify Users and Authenticate Access to System Components
-- **Req 10** — Log and Monitor All Access to System Components and Cardholder Data
-- **Req 11** — Test Security of Systems and Networks Regularly
-- **Req 12** — Support Information Security with Organizational Policies and Programs
+- **Req 1** -- Install and Maintain Network Security Controls
+- **Req 2** -- Apply Secure Configurations to All System Components
+- **Req 3** -- Protect Stored Account Data
+- **Req 4** -- Protect Cardholder Data with Strong Cryptography During Transmission
+- **Req 5** -- Protect All Systems and Networks from Malicious Software
+- **Req 6** -- Develop and Maintain Secure Systems and Software
+- **Req 7** -- Restrict Access to System Components and Cardholder Data by Business Need to Know
+- **Req 8** -- Identify Users and Authenticate Access to System Components
+- **Req 10** -- Log and Monitor All Access to System Components and Cardholder Data
+- **Req 11** -- Test Security of Systems and Networks Regularly
+- **Req 12** -- Support Information Security with Organizational Policies and Programs
 
 ### Official Resources
 - [PCI DSS v4.0](https://www.pcisecuritystandards.org/document_library/)
@@ -676,12 +681,12 @@ PCI DSS v4.0, effective March 2024, defines 12 requirements across 6 goals. The 
 SOC 2 Type II evaluates the design and operating effectiveness of controls over a period. The module assesses technical controls aligned with the Trust Service Criteria relevant to endpoint security.
 
 ### Trust Service Criteria Covered
-- **CC5** — Control Activities (security configuration, policy enforcement)
-- **CC6** — Logical and Physical Access Controls (authentication, authorization)
-- **CC7** — System Operations (monitoring, incident detection, response)
-- **CC8** — Change Management (configuration baselines, change control)
-- **A1** — Availability (backup, recovery, resilience)
-- **C1** — Confidentiality (encryption, data classification, access restrictions)
+- **CC5** -- Control Activities (security configuration, policy enforcement)
+- **CC6** -- Logical and Physical Access Controls (authentication, authorization)
+- **CC7** -- System Operations (monitoring, incident detection, response)
+- **CC8** -- Change Management (configuration baselines, change control)
+- **A1** -- Availability (backup, recovery, resilience)
+- **C1** -- Confidentiality (encryption, data classification, access restrictions)
 
 ### Official Resources
 - [AICPA SOC 2](https://www.aicpa.org/interestareas/frc/assuranceadvisoryservices/sorhome)
@@ -749,9 +754,9 @@ This project gratefully acknowledges the work of security professionals, researc
 If you use this tool in research or publications, please cite:
 
 ```
-Windows Security Audit Script
+Windows Security Audit Project
 https://github.com/Sandler73/Windows-Security-Audit-Project
-A comprehensive PowerShell-based security compliance auditing tool implementing
+A PowerShell-based security compliance auditing tool implementing
 DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, and Microsoft security frameworks.
 ```
 
@@ -797,10 +802,10 @@ Defender for Endpoint checks map to:
 
 | MDE Capability | NIST 800-53 | CIS Benchmark | STIG |
 |---------------|-------------|---------------|------|
-| EDR Sensors | SI-4 (Information System Monitoring) | 8.1 | — |
-| TVM | RA-5 (Vulnerability Monitoring and Scanning) | — | — |
-| Tamper Protection | SC-3 (Security Function Isolation) | — | — |
-| AIR | IR-4 (Incident Handling) | — | — |
+| EDR Sensors | SI-4 (Information System Monitoring) | 8.1 | -- |
+| TVM | RA-5 (Vulnerability Monitoring and Scanning) | -- | -- |
+| Tamper Protection | SC-3 (Security Function Isolation) | -- | -- |
+| AIR | IR-4 (Incident Handling) | -- | -- |
 
 ### Resources
 
