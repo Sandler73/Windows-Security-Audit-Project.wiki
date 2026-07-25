@@ -2,7 +2,7 @@
 
 Thank you for considering contributing to the Windows Security Audit Project! This page provides a guided overview; the canonical contributing document is [CONTRIBUTING.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/CONTRIBUTING.md).
 
-**Version:** 6.1.2
+**Version:** 6.6.0
 
 ## Table of Contents
 
@@ -50,7 +50,7 @@ When reporting a bug, include:
 
 - **Windows version** (e.g., Windows 11 Pro 23H2)
 - **PowerShell version** (`$PSVersionTable.PSVersion`)
-- **Script version** (e.g., 6.1.2)
+- **Script version** (e.g., 6.6.0)
 - **Module(s) affected**
 - **Steps to reproduce** (with the exact command line used)
 - **Expected behavior**
@@ -70,7 +70,7 @@ When proposing a feature:
 
 ### 📝 Documentation Improvements
 
-Doc improvements are highly welcome — typos, clarifications, expanded examples, missing edge cases. Edit any `.md` file under `docs/` and submit a PR.
+Doc improvements are highly welcome -- typos, clarifications, expanded examples, missing edge cases. Edit any `.md` file under `docs/` and submit a PR.
 
 ### 🔍 Adding New Compliance Modules
 
@@ -132,8 +132,8 @@ Every `.ps1` file must have a comment-based help block:
     Detailed description, usage context, dependencies, design notes.
 .NOTES
     Author: Your Name
-    Version: 6.1.2
-    Last Updated: 2026-04-25
+    Version: 6.6.0
+    Last Updated: 2026-07-25
 .EXAMPLE
     .\module-cis.ps1
 .EXAMPLE
@@ -149,10 +149,10 @@ Every `.ps1` file must have a comment-based help block:
 - **Use try/catch** around external system calls; catch should populate Status=Error result
 - **Avoid `Write-Host`** in modules; use `Add-Result` and `Write-AuditLog`
 - **Avoid `$null` on the right side** of comparisons; use `$null -eq $var` not `$var -eq $null`
-- **No external dependencies** — pure PowerShell stdlib only
-- **No BOM characters** — files must be UTF-8 without BOM
-- **No non-ASCII characters** — use plain ASCII; no smart quotes, em-dashes, or special characters
-- **Balanced braces** — every `{` must have a matching `}`
+- **No external dependencies** -- pure PowerShell stdlib only
+- **No BOM characters** -- files must be UTF-8 without BOM
+- **No non-ASCII characters** -- use plain ASCII; no smart quotes, em-dashes, or special characters
+- **Balanced braces** -- every `{` must have a matching `}`
 - **Exactly one `return $results`** per module file
 
 ### Coding Rule Reference
@@ -250,7 +250,7 @@ Describe "ConvertTo-SafeInt" {
 }
 ```
 
-For comprehensive test suite design, see [Future Compatibility and Testing](Future-Compatibility-and-Testing).
+For test suite design, see [Future Compatibility and Testing](Future-Compatibility-and-Testing).
 
 ---
 
@@ -313,7 +313,7 @@ Every module follows the same structure:
 .DESCRIPTION
     Detailed module description.
 .NOTES
-    Version: 6.1.2
+    Version: 6.6.0
 #>
 
 param(
@@ -322,7 +322,7 @@ param(
 
 # Module variables
 $moduleName = "MyFramework"
-$moduleVersion = "6.1.2"
+$moduleVersion = "6.6.0"
 
 # Module banner
 Write-Host ""
@@ -388,7 +388,7 @@ return $results
 - [ ] Located in `modules/` directory
 - [ ] Comment-based help present
 - [ ] `param([hashtable]$SharedData = @{})` block present
-- [ ] `$moduleVersion = "6.1.2"` declared
+- [ ] `$moduleVersion = "6.6.0"` declared
 - [ ] Results array initialized as `@()`
 - [ ] `Add-Result` helper function defined
 - [ ] All checks wrapped in `try/catch`
@@ -409,7 +409,7 @@ return $results
 ### Wiki Pages
 
 - Every page starts with `# Page Title`
-- Include `**Version:** 6.1.2` near the top
+- Include `**Version:** 6.6.0` near the top
 - Use `## Table of Contents` for any page over 200 lines
 - Cross-reference related pages: `[Page Name](Page-Name)`
 - Include code examples for any user-facing feature
@@ -417,11 +417,11 @@ return $results
 
 ### Project Files
 
-- README.md — overview and quick reference
-- CHANGELOG.md — release history
-- CONTRIBUTING.md — contribution guidelines (this page mirrors)
-- LICENSE.md — MIT license text
-- SECURITY.md — security policy and disclosure
+- README.md -- overview and quick reference
+- CHANGELOG.md -- release history
+- CONTRIBUTING.md -- contribution guidelines (this page mirrors)
+- LICENSE.md -- MIT license text
+- SECURITY.md -- security policy and disclosure
 
 ---
 
