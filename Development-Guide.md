@@ -1,6 +1,6 @@
 # Development Guide
 
-Comprehensive guide for developers contributing to the Windows Security Audit Script project.
+guide for developers contributing to the Windows Security Audit Project project.
 
 ## Table of Contents
 
@@ -148,22 +148,22 @@ Windows-Security-Audit-Project/
     ├── shared_components/
     │   └── audit-common.ps1                     # Foundation library (39 helper functions)
     ├── modules/                                 # 16 compliance modules
-    │   ├── module-acsc.ps1                      # ACSC Essential Eight (170 checks)
-    │   ├── module-cis.ps1                       # CIS Controls v8 (260 checks)
-    │   ├── module-cisa.ps1                      # CISA Best Practices (289 checks)
-    │   ├── module-cmmc.ps1                      # CMMC 2.0 (145 checks)
-    │   ├── module-core.ps1                      # Core Security Baseline (243 checks)
-    │   ├── module-enisa.ps1                     # ENISA + NIS2 + DORA (248 checks)
-    │   ├── module-gdpr.ps1                      # GDPR (183 checks)
-    │   ├── module-hipaa.ps1                     # HIPAA + HITECH + 405(d) (237 checks)
-    │   ├── module-iso27001.ps1                  # ISO 27001:2022 (286 checks)
-    │   ├── module-ms.ps1                        # MS Security Baseline (367 checks)
-    │   ├── module-ms-defenderatp.ps1            # Defender for Endpoint (155 checks)
-    │   ├── module-nist.ps1                      # NIST 800-53 R5 + CSF 2.0 (520 checks)
-    │   ├── module-nsa.ps1                       # NSA Cybersecurity (225 checks)
-    │   ├── module-pcidss.ps1                    # PCI DSS v4.0 (279 checks)
-    │   ├── module-soc2.ps1                      # SOC 2 TSC (162 checks)
-    │   └── module-stig.ps1                      # DISA STIGs (225 checks)
+    │   ├── module-acsc.ps1                      # ACSC Essential Eight (169 checks)
+    │   ├── module-cis.ps1                       # CIS Controls v8 (271 checks)
+    │   ├── module-cisa.ps1                      # CISA Best Practices (291 checks)
+    │   ├── module-cmmc.ps1                      # CMMC 2.0 (150 checks)
+    │   ├── module-core.ps1                      # Core Security Baseline (242 checks)
+    │   ├── module-enisa.ps1                     # ENISA + NIS2 + DORA (251 checks)
+    │   ├── module-gdpr.ps1                      # GDPR (182 checks)
+    │   ├── module-hipaa.ps1                     # HIPAA + HITECH + 405(d) (241 checks)
+    │   ├── module-iso27001.ps1                  # ISO 27001:2022 (285 checks)
+    │   ├── module-ms.ps1                        # MS Security Baseline (385 checks)
+    │   ├── module-ms-defenderatp.ps1            # Defender for Endpoint (154 checks)
+    │   ├── module-nist.ps1                      # NIST 800-53 R5 + CSF 2.0 (526 checks)
+    │   ├── module-nsa.ps1                       # NSA Cybersecurity (224 checks)
+    │   ├── module-pcidss.ps1                    # PCI DSS v4.0 (287 checks)
+    │   ├── module-soc2.ps1                      # SOC 2 TSC (161 checks)
+    │   └── module-stig.ps1                      # DISA STIGs (234 checks)
     ├── docs/
     │   ├── project/
     │   │   ├── README.md
@@ -192,11 +192,21 @@ Windows-Security-Audit-Project/
     ├── tasks/
     │   └── sync_function.md                     # Component manifest
     ├── tests/                                   # Pester test suite
+    │   ├── attack-surface.Tests.ps1
     │   ├── audit-common.Tests.ps1
+    │   ├── audit-pipeline.Tests.ps1
+    │   ├── canonical-remediations.Tests.ps1
+    │   ├── e2e.Tests.ps1
     │   ├── module-schema.Tests.ps1
-    │   ├── result-schema.Tests.ps1
     │   ├── orchestrator.Tests.ps1
-    │   └── e2e.Tests.ps1
+    │   ├── profiles.Tests.ps1
+    │   ├── remediation-integration.Tests.ps1
+    │   ├── remediation-library.Tests.ps1
+    │   ├── report-templates.Tests.ps1
+    │   ├── result-schema.Tests.ps1
+    │   ├── risk-and-threshold.Tests.ps1
+    │   ├── rollback-generator.Tests.ps1
+    │   └── shared-assessments.Tests.ps1
     └── .github/
         └── workflows/                           # GitHub Actions CI/CD
             ├── lint.yml
@@ -206,7 +216,7 @@ Windows-Security-Audit-Project/
             └── release.yml
 ```
 
-**Total:** 18 PowerShell files (1 orchestrator + 1 shared library + 16 modules) totaling ~38,000 lines and 3,994 security checks.
+**Total:** 18 PowerShell files (1 orchestrator + 1 shared library + 16 modules) totaling ~38,000 lines and 4,053 security checks.
 
 ### Component Responsibilities
 
@@ -348,7 +358,7 @@ Copy this template to your new module:
 ```powershell
 # Module-FrameworkName.ps1
 # Brief Description
-# Version: 6.1.2
+# Version: 6.6.0
 # Based on: Framework Name and Version
 
 <#
@@ -367,7 +377,7 @@ Copy this template to your new module:
 
 .NOTES
     Author: Your Name
-    Version: 6.1.2
+    Version: 6.6.0
     Based on: Framework Name Version X.X
     Last Updated: YYYY-MM-DD
 #>
@@ -734,7 +744,7 @@ $results | ForEach-Object {
 
 ### Unit Testing with Pester
 
-Create `Tests/Module-YourModule.Tests.ps1`:
+Create `tests/<component>.Tests.ps1` (for example `tests/profiles.Tests.ps1`):
 ```powershell
 Describe "Module-YourModule" {
     BeforeAll {
@@ -792,7 +802,7 @@ If your module includes remediation commands:
 
 ### Overview
 
-The current version (6.1.2) includes a comprehensive remediation system that can fix security issues automatically or interactively.
+The current version (6.6.0) includes a remediation system that can fix security issues automatically or interactively.
 
 ### Remediation Modes
 
@@ -1116,7 +1126,7 @@ Measure-Command {
 }
 
 # Target: < 1 minute for most modules
-# Acceptable: < 3 minutes for comprehensive modules
+# Acceptable: < 3 minutes for modules
 ```
 
 ---
@@ -1155,9 +1165,9 @@ Measure-Command {
 
 .NOTES
     Author: Your Name
-    Version: 6.1.2
+    Version: 6.6.0
     Based on: Framework Name Version 1.0
-    Last Updated: 2026-04-25
+    Last Updated: 2026-07-25
     
 .LINK
     https://framework-website.org/documentation
@@ -1288,7 +1298,7 @@ Before submitting a pull request:
 
 ## Version History
 
-**Version 6.1.2** (Current)
+**Version 6.6.0** (Current)
 - Added result validation and normalization system
 - Enhanced remediation with auto-mode and targeted fixing
 - Improved HTML report with dark mode and export options
@@ -1304,4 +1314,4 @@ Before submitting a pull request:
 
 ---
 
-**Ready to contribute?** See [CONTRIBUTING.md](../../CONTRIBUTING.md) for submission process!
+**Ready to contribute?** See [CONTRIBUTING.md](../project/CONTRIBUTING.md) for submission process!
