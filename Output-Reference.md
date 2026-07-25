@@ -1,6 +1,6 @@
 # Output Reference
 
-Comprehensive guide to understanding and using the audit report outputs.
+guide to understanding and using the audit report outputs.
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ Comprehensive guide to understanding and using the audit report outputs.
 
 ## Output Formats Overview
 
-The Windows Security Audit Script generates reports in multiple formats, plus real-time console output:
+The Windows Security Audit Project generates reports in multiple formats, plus real-time console output:
 
 | Format | Best For | File Extension | Typical Size |
 |--------|----------|----------------|--------------|
@@ -29,21 +29,61 @@ The Windows Security Audit Script generates reports in multiple formats, plus re
 | **JSON** _(auto-generated)_ | Machine-readable companion file | `.json` | 200-500 KB |
 | **Console** | Real-time monitoring, quick checks | N/A | N/A |
 
-### File Naming Convention
-```
-Security-Audit-Report-YYYYMMDD-HHMMSS.{html|json|csv|xml}
+### Report Types
 
-Examples:
-audit-20260425-143022.html
-audit-20260425-143022.json
-audit-20260425-143022.csv
-audit-20260425-143022.xml
+Beyond the combined report, two additional report types are produced on request:
+
+| Report type | Switch | Location | Contents |
+|-------------|--------|----------|----------|
+| **Combined report** | (default) | `reports\` | All modules in one document: executive summary, module compliance, module summary at-a-glance, result distribution, overall compliance, top priority findings, and the full findings tables |
+| **Per-framework split reports** | `-SplitReports` / `-SplitOnly` | `reports\by-framework\` | One tailored report per framework, each using that framework's native grouping and scoring (for example STIG scores as Open / Not a Finding with a CAT distribution and V-ID column; CMMC carries an SPRS panel; HIPAA separates current-rule findings from clearly labelled proposed-rule indicators). Companion CSV/JSON/XML are emitted according to `-OutputFormat`. |
+| **Attack-surface report** | `-AttackSurfaceReport` | `reports\` | Exposure assessment across ten Windows domains synthesized from the audit findings, with an overall exposure score and rating, per-domain scores and contributing findings, and cross-domain highlights |
+
+### Output Layout
+
+All reports are written beneath a unified `reports\` directory, with one
+sub-directory per audited host. This keeps results for different hosts cleanly
+separated, so an operator can copy a single host directory and carry everything
+for that audit with it:
+
+```
+reports\
+  <HOSTNAME>\
+    Windows-Security-Audit-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.html   # composite report
+    Windows-Security-Audit-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.json   # composite data
+    Attack-Surface-Report-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.html    # -AttackSurfaceReport
+    by-framework\                                                # -SplitReports / -SplitOnly
+      STIG-Report-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.html
+      STIG-Report-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.json
+      NIST-Report-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.html
+      ...one set per framework present in the run
+```
+
+An explicit `-OutputPath` still takes precedence; the hostname sub-directory is
+created beneath it so the same separation holds wherever output is directed.
+Characters that are not valid in a directory name are replaced with an
+underscore when the hostname folder is created.
+
+### File Naming Convention
+
+Every report file carries the hostname and the run timestamp, so a file remains
+identifiable after being copied out of its directory:
+
+```
+Windows-Security-Audit-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.{html|json|csv|xml}
+Attack-Surface-Report-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.html
+<Module>-Report-<HOSTNAME>-<YYYY-MM-DD_HHMMSS>.{html|json|csv|xml}
 ```
 
 **Naming Pattern:**
 - `YYYYMMDD` - Date (Year, Month, Day)
 - `HHMMSS` - Time (Hour, Minute, Second in 24-hour format)
-- Same timestamp for all formats from single execution
+- Same timestamp for all formats from a single execution
+
+**Report provenance.** Every generated report embeds the renderer build identifier in
+an HTML comment near the top of the document and in the page footer. When comparing a
+report against expected behavior, check that stamp first to confirm which build
+produced the artifact.
 
 ---
 
@@ -76,12 +116,12 @@ The HTML report is a **self-contained, interactive web application** designed fo
 # Double-click the .html file in file explorer
 
 # Or open via PowerShell
-Start-Process ".\Security-Audit-Report-*.html"
+Start-Process ".\Windows-Security-Audit-*.html"
 
 # Specify browser
-Start-Process "chrome.exe" ".\Security-Audit-Report-*.html"
-Start-Process "msedge.exe" ".\Security-Audit-Report-*.html"
-Start-Process "firefox.exe" ".\Security-Audit-Report-*.html"
+Start-Process "chrome.exe" ".\Windows-Security-Audit-*.html"
+Start-Process "msedge.exe" ".\Windows-Security-Audit-*.html"
+Start-Process "firefox.exe" ".\Windows-Security-Audit-*.html"
 ```
 
 ### HTML Report Structure
@@ -92,7 +132,7 @@ Start-Process "firefox.exe" ".\Security-Audit-Report-*.html"
 ```
 ========================================================================================================
                         Windows Security Audit Report
-                   Comprehensive Multi-Framework Security Assessment
+                   Multi-Framework Security Assessment
 ========================================================================================================
 ```
 
@@ -119,7 +159,7 @@ Start-Process "firefox.exe" ".\Security-Audit-Report-*.html"
 **Visual Status Cards:**
 ```
 ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
-│     3994     │  │     487      │  │      34      │  │      18      │
+│     4053     │  │     487      │  │      34      │  │      18      │
 │ Total Checks │  │    Passed    │  │    Failed    │  │   Warnings   │
 └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
 
@@ -154,12 +194,12 @@ Located below the summary dashboard:
 
 #### New Report Features (v6.1)
 
-- **Severity Cards** — Row of 5 cards below status summary showing Critical/High/Medium/Low/Informational distribution; click to filter
-- **Category Detail Tables** — Each module section includes an expanded table showing every check category with pass/fail/warn/info/error counts and per-category compliance percentage
-- **Overall Compliance Cards** — 4 color-coded cards: Weighted Score (color-coded by result), Overall Rating, Simple Score, Severity-Adjusted Score
-- **Remediation Priority Ranking (Top 50)** — Collapsible section after all modules listing the 50 most critical findings ranked by severity
-- **Deep Navy Dark Theme** — Theme toggle in top-right banner corner; dark mode uses #0b0e14, #111822, #1a2332 matching the Linux Security Audit report
-- **Table of Contents** — Collapsible section below host info cards with links to all modules and Remediation Priority
+- **Severity Cards** -- Row of 5 cards below status summary showing Critical/High/Medium/Low/Informational distribution; click to filter
+- **Category Detail Tables** -- Each module section includes an expanded table showing every check category with pass/fail/warn/info/error counts and per-category compliance percentage
+- **Overall Compliance Cards** -- 4 color-coded cards: Weighted Score (color-coded by result), Overall Rating, Simple Score, Severity-Adjusted Score
+- **Remediation Priority Ranking (Top 50)** -- Collapsible section after all modules listing the 50 most critical findings ranked by severity
+- **Deep Navy Dark Theme** -- Theme toggle in top-right banner corner; dark mode uses #0b0e14, #111822, #1a2332 matching the Linux Security Audit report
+- **Table of Contents** -- Collapsible section below host info cards with links to all modules and Remediation Priority
 
 #### 5. Module Results Sections
 
@@ -408,7 +448,7 @@ Search: "password"   → Find all password-related checks
 **Secure Sharing Example:**
 ```powershell
 # Compress report with password
-Compress-Archive -Path "Security-Audit-Report-*.html" -DestinationPath "Audit-Report.zip"
+Compress-Archive -Path "Windows-Security-Audit-*.html" -DestinationPath "Audit-Report.zip"
 # Use 7-Zip or similar to add password protection
 
 # Send via secure email
@@ -452,7 +492,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
     "ScanDate": "2026-04-25 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS"],
-    "TotalChecks": 3994,
+    "TotalChecks": 4053,
     "PassCount": 487,
     "FailCount": 34,
     "WarningCount": 18,
@@ -530,7 +570,7 @@ When you export selected issues from the HTML report, the JSON structure is opti
 #### Basic Analysis
 ```powershell
 # Load JSON file
-$report = Get-Content ".\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
+$report = Get-Content ".\Windows-Security-Audit-*.json" -Raw | ConvertFrom-Json
 
 # Access execution information
 $report.ExecutionInfo.ComputerName
@@ -644,7 +684,7 @@ Warnings: $($report.ExecutionInfo.WarningCount)
 Top Issues:
 $($failures | Select-Object -First 5 | ForEach-Object { "- $($_.Message)" } | Out-String)
 
-Full report: Security-Audit-Report-$(Get-Date -Format 'yyyyMMdd-HHmmss').html
+Full report: Windows-Security-Audit-$(Get-Date -Format 'yyyyMMdd-HHmmss').html
 "@
 
 $summary | Out-File "Executive-Summary.txt"
@@ -802,7 +842,7 @@ sourcetype="windows:security:audit" Results{}.Status="Fail" Results{}.Category="
 #### 2. Ticketing System (ServiceNow)
 ```javascript
 // Create incidents from failures
-const report = require('./Security-Audit-Report-20260425.json');
+const report = require('./Windows-Security-Audit-20260425.json');
 const failures = report.Results.filter(r => r.Status === 'Fail');
 
 failures.forEach(fail => {
@@ -829,7 +869,7 @@ import json
 
 client = InfluxDBClient(host='localhost', port=8086, database='security_metrics')
 
-with open('Security-Audit-Report-20260425.json') as f:
+with open('Windows-Security-Audit-20260425.json') as f:
     report = json.load(f)
 
 # Write metrics to InfluxDB
@@ -874,7 +914,7 @@ client.write_points(points)
 
 #### 4. Email Alerts
 ```powershell
-$report = Get-Content ".\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
+$report = Get-Content ".\Windows-Security-Audit-*.json" -Raw | ConvertFrom-Json
 $failures = $report.Results | Where-Object { $_.Status -eq "Fail" }
 
 # Alert on critical failures
@@ -1124,7 +1164,7 @@ Improvement: [=Baseline-Current]
 ### CSV in PowerShell
 ```powershell
 # Import CSV
-$audit = Import-Csv ".\Security-Audit-Report-*.csv"
+$audit = Import-Csv ".\Windows-Security-Audit-*.csv"
 
 # Basic statistics
 $total = $audit.Count
@@ -1193,7 +1233,7 @@ CREATE TABLE audit_results (
 
 -- Bulk import CSV
 BULK INSERT audit_results
-FROM 'C:\Audits\Security-Audit-Report-20260425.csv'
+FROM 'C:\Audits\Windows-Security-Audit-20260425.csv'
 WITH (
     FORMAT = 'CSV',
     FIRSTROW = 2,
@@ -1219,7 +1259,7 @@ ORDER BY audit_date;
 ```
 1. Open PowerBI Desktop
 2. Get Data → CSV
-3. Select Security-Audit-Report-*.csv
+3. Select Windows-Security-Audit-*.csv
 4. Transform Data:
    - Set data types (Module=Text, Status=Text, etc.)
    - Add calculated column: Priority
@@ -1254,7 +1294,7 @@ Critical Failures =
 #### 3. Compliance Tracking Database
 ```powershell
 # Create tracking database
-$trackingData = Import-Csv ".\Security-Audit-Report-*.csv" | 
+$trackingData = Import-Csv ".\Windows-Security-Audit-*.csv" | 
     Where-Object { $_.Status -eq "Fail" } |
     Select-Object @{N='AuditDate';E={Get-Date -Format 'yyyy-MM-dd'}},
                   @{N='Hostname';E={$env:COMPUTERNAME}},
@@ -1293,7 +1333,7 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
     <operating_system>Microsoft Windows 11 Pro</operating_system>
     <scan_date>2026-04-25 14:30:22</scan_date>
     <duration>00:05:34</duration>
-    <total_checks>3994</total_checks>
+    <total_checks>4053</total_checks>
     <pass_count>487</pass_count>
     <fail_count>34</fail_count>
     <warning_count>18</warning_count>
@@ -1336,7 +1376,7 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
 ### Reading XML in PowerShell
 ```powershell
 # Load XML
-[xml]$report = Get-Content ".\Security-Audit-Report-*.xml"
+[xml]$report = Get-Content ".\Windows-Security-Audit-*.xml"
 
 # Access metadata
 $report.security_audit.metadata.computer_name
@@ -1452,7 +1492,7 @@ Real-time progress display during script execution with color-coded status indic
 ### Console Output Format
 
 ```
-[*] Starting Windows Security Audit Script v6.1.2
+[*] Starting Windows Security Audit Project v6.6.0
 [*] Output Directory: C:\SecurityAudit\Reports
 [*] Running Modules: acsc, cis, cisa, cmmc, core, enisa, gdpr, hipaa, iso27001, ms, ms-defenderatp, nist, nsa, pcidss, soc2, stig (16 modules)
 
@@ -1484,7 +1524,7 @@ Real-time progress display during script execution with color-coded status indic
 [*] ========================================
 [*] Audit Complete!
 [*] ========================================
-[*] Total Checks: 3994
+[*] Total Checks: 4053
 [*] Passed: 487 (88.5%)
 [*] Failed: 34 (6.2%)
 [*] Warnings: 18 (3.3%)
@@ -1564,19 +1604,19 @@ $date = Get-Date -Format "yyyy-MM-dd"
 
 ```powershell
 # List recent HTML reports
-Get-ChildItem ".\Security-Audit-Report-*.html" | 
+Get-ChildItem ".\Windows-Security-Audit-*.html" | 
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 5
 
 # Find today's reports
 $today = Get-Date -Format "yyyyMMdd"
-Get-ChildItem ".\Security-Audit-Report-$today*.html"
+Get-ChildItem ".\Windows-Security-Audit-$today*.html"
 
 # Find all reports
-Get-ChildItem ".\Security-Audit-Report-*.html"
-Get-ChildItem ".\Security-Audit-Report-*.json"
-Get-ChildItem ".\Security-Audit-Report-*.csv"
-Get-ChildItem ".\Security-Audit-Report-*.xml"
+Get-ChildItem ".\Windows-Security-Audit-*.html"
+Get-ChildItem ".\Windows-Security-Audit-*.json"
+Get-ChildItem ".\Windows-Security-Audit-*.csv"
+Get-ChildItem ".\Windows-Security-Audit-*.xml"
 ```
 
 ---
@@ -1587,7 +1627,7 @@ Get-ChildItem ".\Security-Audit-Report-*.xml"
 
 ```powershell
 # Load and analyze JSON
-$report = Get-Content ".\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
+$report = Get-Content ".\Windows-Security-Audit-*.json" -Raw | ConvertFrom-Json
 
 # Extract key metrics
 $metrics = @{
@@ -1615,7 +1655,7 @@ const app = express();
 
 // Endpoint to retrieve audit results
 app.get('/api/audit/:hostname', (req, res) => {
-  const reportPath = `./Reports/Security-Audit-Report-*.json`;
+  const reportPath = `./Reports/Windows-Security-Audit-*.json`;
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   
   if (report.ExecutionInfo.ComputerName === req.params.hostname) {
@@ -1641,7 +1681,7 @@ import json
 
 es = Elasticsearch(['http://localhost:9200'])
 
-with open('Security-Audit-Report-20260425.json') as f:
+with open('Windows-Security-Audit-20260425.json') as f:
     report = json.load(f)
     
 # Index document
@@ -1679,7 +1719,7 @@ es.index(
 
 ```powershell
 # Compress old reports (>90 days)
-$oldReports = Get-ChildItem ".\Security-Audit-Report-*" | 
+$oldReports = Get-ChildItem ".\Windows-Security-Audit-*" | 
     Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-90) }
 
 $archiveName = "SecurityAudits_Archive_$(Get-Date -Format 'yyyyMM').zip"
@@ -1747,11 +1787,11 @@ $outputPath = "\\FileServer\Security\Audits\$env:COMPUTERNAME"
 if ((Get-Date).Day -le 7) {
     $monthlyPath = "\\FileServer\Security\Monthly\$env:COMPUTERNAME"
     New-Item -ItemType Directory -Force -Path $monthlyPath | Out-Null
-    Copy-Item "$outputPath\Security-Audit-Report-*.html" -Destination $monthlyPath
+    Copy-Item "$outputPath\Windows-Security-Audit-*.html" -Destination $monthlyPath
 }
 
 # Email summary to security team
-$report = Get-Content "$outputPath\Security-Audit-Report-*.json" -Raw | ConvertFrom-Json
+$report = Get-Content "$outputPath\Windows-Security-Audit-*.json" -Raw | ConvertFrom-Json
 if ($report.ExecutionInfo.FailCount -gt 10) {
     Send-MailMessage -To "security@company.com" `
         -Subject "Security Audit Alert - $env:COMPUTERNAME" `
