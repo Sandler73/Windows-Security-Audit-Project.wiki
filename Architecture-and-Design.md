@@ -2,7 +2,7 @@
 
 This document describes the internal architecture, design rationale, and runtime behavior of the Windows Security Audit Project framework. It complements the user-facing [Usage Guide](Usage-Guide) and [Module Documentation](Module-Documentation) by providing the detailed mental model needed to extend, debug, or integrate with the framework.
 
-**Version:** 6.1.2
+**Version:** 6.6.0
 **Audience:** Contributors, security engineers integrating the framework, anyone tracing execution behavior
 
 ---
@@ -12,18 +12,19 @@ This document describes the internal architecture, design rationale, and runtime
 1. [Design Goals](#design-goals)
 2. [High-Level Architecture](#high-level-architecture)
 3. [Component Diagram](#component-diagram)
-4. [Audit Execution Lifecycle](#audit-execution-lifecycle)
-5. [Module Internal Structure](#module-internal-structure)
-6. [Shared Data Cache Topology](#shared-data-cache-topology)
-7. [Result Object Schema](#result-object-schema)
-8. [Parallel Execution Model](#parallel-execution-model)
-9. [Cross-Cutting v6.1 Capabilities](#cross-cutting-v61-capabilities)
-10. [Logging Subsystem](#logging-subsystem)
-11. [Remediation Subsystem](#remediation-subsystem)
-12. [Report Generation Pipeline](#report-generation-pipeline)
-13. [Standalone Execution Path](#standalone-execution-path)
-14. [Extension Points](#extension-points)
-15. [Design Decisions and Trade-offs](#design-decisions-and-trade-offs)
+4. [Shared Component Inventory](#shared-component-inventory)
+5. [Audit Execution Lifecycle](#audit-execution-lifecycle)
+6. [Module Internal Structure](#module-internal-structure)
+7. [Shared Data Cache Topology](#shared-data-cache-topology)
+8. [Result Object Schema](#result-object-schema)
+9. [Parallel Execution Model](#parallel-execution-model)
+10. [Post-Execution Pipeline](#post-execution-pipeline)
+11. [Logging Subsystem](#logging-subsystem)
+12. [Remediation Subsystem](#remediation-subsystem)
+13. [Report Generation Pipeline](#report-generation-pipeline)
+14. [Standalone Execution Path](#standalone-execution-path)
+15. [Extension Points](#extension-points)
+16. [Design Decisions and Trade-offs](#design-decisions-and-trade-offs)
 
 ---
 
@@ -34,7 +35,7 @@ The framework was designed around six explicit goals:
 | Goal | Implementation |
 |------|----------------|
 | **Zero external dependencies** | Pure PowerShell stdlib; no npm, pip, NuGet, or external HTTP calls at runtime |
-| **Standalone module execution** | Each module file is fully self-contained — runnable directly without the orchestrator |
+| **Standalone module execution** | Each module file is fully self-contained -- runnable directly without the orchestrator |
 | **Multi-framework correlation** | Every check carries a `CrossReferences` hashtable mapping it to equivalent controls in other frameworks |
 | **Performance at scale** | Shared data cache eliminates redundant queries; optional parallel RunspacePool execution |
 | **Safe-by-default remediation** | Audit-only by default; all remediation modes require explicit opt-in switches; auto-remediation requires `YES` confirmation |
@@ -48,70 +49,88 @@ The framework consists of three architectural layers:
 
 ```mermaid
 graph TB
-    subgraph "Presentation Layer"
+    subgraph PRES["Presentation Layer"]
         CLI[Command-Line Interface]
-        HTML[Interactive HTML Report]
-        EXPORTS["Multi-Format Exports<br/>(JSON, CSV, XML, Console, .pol)"]
-        LOGS[Logs<br/>Console + File]
+        COMP_RPT[Composite HTML Report]
+        SPLIT_RPT["Per-Framework Reports<br/>reports/&lt;host&gt;/by-framework/"]
+        AS_RPT[Attack-Surface Report]
+        EXPORTS["Data Exports<br/>JSON, CSV, XML, Console, .pol"]
+        LOGS[Logs<br/>Console + File + JSON]
     end
 
-    subgraph "Orchestration Layer"
-        ORCH[Windows-Security-Audit.ps1<br/>Main Orchestrator<br/>~2,400 lines]
-        REPORT[Report Generator]
-        REMED[Remediation Engine]
-        VAL[Result Validator]
+    subgraph ORCH_L["Orchestration Layer -- Windows-Security-Audit.ps1"]
+        ORCH[Start-SecurityAudit<br/>module dispatch]
+        VAL[Get-ValidatedResults<br/>schema validation]
+        SCORE[Get-ComplianceScore<br/>weighted / simple / severity-adjusted]
+        PIPE[audit-pipeline.ps1<br/>composed post-execution pass]
+        REMED[Invoke-Remediation<br/>gated remediation engine]
+        EXPORT[Export-Results<br/>format dispatch]
     end
 
-    subgraph "Module Layer"
-        M1[acsc 170 checks]
-        M2[cis 260 checks]
-        M3[cisa 289 checks]
-        M4[cmmc 145 checks]
-        M5[core 243 checks]
-        M6[enisa 248 checks]
-        M7[gdpr 183 checks]
-        M8[hipaa 237 checks]
-        M9[iso27001 286 checks]
-        M10[ms 367 checks]
-        M11[ms-defenderatp 155 checks]
-        M12[nist 520 checks]
-        M13[nsa 225 checks]
-        M14[pcidss 279 checks]
-        M15[soc2 162 checks]
-        M16[stig 225 checks]
+    subgraph MOD_L["Module Layer -- 16 compliance modules"]
+        MODS["ACSC 169 | CIS 271 | CISA 291 | CMMC 150<br/>Core 242 | ENISA 251 | GDPR 182 | HIPAA 241<br/>ISO27001 285 | MS 385 | MS-DefenderATP 154 | NIST 526<br/>NSA 224 | PCI-DSS 287 | SOC2 161 | STIG 234"]
     end
 
-    subgraph "Foundation Layer"
-        SHARED[shared_components/audit-common.ps1<br/>39 helper functions<br/>~1,800 lines]
+    subgraph FOUND["Foundation Layer"]
+        SHARED[audit-common.ps1<br/>logging, caching, registry,<br/>services, policies]
+        FACTS[host-facts.ps1<br/>40 derived facts + raw objects]
+        ASSESS[shared-assessments.ps1<br/>one-shot host collections]
+        PROF[profiles.ps1<br/>role-based module sets]
         CACHE[(Shared Data Cache)]
     end
 
-    subgraph "Windows OS Surface"
+    subgraph REPORT_L["Reporting Layer"]
+        RPT[report-templates.ps1<br/>split-report renderers + shared spine]
+        ATK[attack-surface.ps1<br/>10 exposure domains]
+    end
+
+    subgraph REMED_L["Remediation Layer"]
+        CANON[canonical-remediations.ps1<br/>28 topics + classifier]
+        RLIB[remediation-library.ps1<br/>apply / verify / impact / capture]
+        RBUN[remediation-bundles.ps1<br/>10 bundles + confirmation tiers]
+        ROLL[rollback-generator.ps1<br/>state capture + restore script]
+    end
+
+    subgraph OS_L["Windows OS Surface"]
         REG[(Registry)]
         SVC[(Services)]
-        AUDITPOL[(Audit Policy)]
-        SECPOL[(Security Policy)]
-        CIM[(WMI/CIM)]
+        POL[(Audit / Security Policy)]
+        CIM[(WMI / CIM)]
         FW[(Firewall)]
-        PS[(PowerShell)]
+        PSH[(PowerShell / Defender)]
     end
 
     CLI --> ORCH
-    ORCH --> M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8
-    ORCH --> M9 & M10 & M11 & M12 & M13 & M14 & M15 & M16
-    M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 -.-> SHARED
-    M9 & M10 & M11 & M12 & M13 & M14 & M15 & M16 -.-> SHARED
+    PROF -.->|resolves module set| ORCH
+    ORCH --> FACTS --> ASSESS
+    ORCH --> MODS
+    MODS -.->|helpers| SHARED
+    MODS -.->|registry-first reads| FACTS
+    MODS -.->|shared collections| ASSESS
     SHARED --> CACHE
-    SHARED --> REG & SVC & AUDITPOL & SECPOL & CIM & FW & PS
-    ORCH --> VAL --> REPORT
-    REPORT --> HTML & EXPORTS
+    SHARED --> REG & SVC & POL & CIM & FW & PSH
+
+    MODS --> VAL --> SCORE --> PIPE
+    PIPE --> EXPORT
+    PIPE -.->|risk, correlation,<br/>compensating, drift| ORCH
+
+    EXPORT --> COMP_RPT & EXPORTS
+    EXPORT --> RPT --> SPLIT_RPT
+    EXPORT --> ATK --> AS_RPT
+    RPT -.->|shared spine| ATK
+
     ORCH --> REMED
+    REMED --> CANON --> RLIB
+    RLIB --> RBUN
+    RLIB --> ROLL
+    ROLL -.->|capture before apply| REG & SVC & POL
     ORCH --> LOGS
 
     style ORCH fill:#1f4e79,color:#fff
+    style PIPE fill:#1f4e79,color:#fff
     style SHARED fill:#1f4e79,color:#fff
     style CACHE fill:#2e7d32,color:#fff
-    style HTML fill:#7b1fa2,color:#fff
+    style COMP_RPT fill:#7b1fa2,color:#fff
 ```
 
 ---
@@ -122,59 +141,116 @@ Each component's responsibilities and dependencies:
 
 ```mermaid
 graph LR
-    subgraph Orchestrator["Windows-Security-Audit.ps1"]
-        PARAM[Parameter Block<br/>25 params + RemainingArgs]
-        HELP[Show-DetailedHelp<br/>10-section help]
-        START[Start-SecurityAudit<br/>Main entry]
-        DISCOVER[Get-AvailableModules<br/>Module discovery]
-        INVOKE[Invoke-SecurityModule<br/>Per-module execution]
-        EXPORT[Export-Results<br/>Format dispatch]
-        BAN[Show-Banner<br/>Visual identity]
+    subgraph Orchestrator["Windows-Security-Audit.ps1 (2,987 lines)"]
+        PARAM[Parameter Block<br/>34 named parameters]
+        HELP[Show-DetailedHelp]
+        START[Start-SecurityAudit<br/>main entry]
+        DISCOVER[Get-AvailableModules]
+        INVOKE[Invoke-SecurityModule<br/>sequential or runspace]
+        VALID[Get-ValidatedResults<br/>Test-ResultObject<br/>Repair-ResultObject]
+        SCORE[Get-ComplianceScore<br/>Get-ModuleStatistics]
+        REMED[Invoke-Remediation]
+        EXPORT[Export-Results<br/>ConvertTo-HTMLReport<br/>Export-JSONResults<br/>Export-CSVResults<br/>Export-XMLResults]
     end
 
-    subgraph SharedLib["shared_components/audit-common.ps1"]
-        LOG[Logging<br/>Initialize-AuditLogging<br/>Write-AuditLog]
-        OS[OS Info<br/>Get-OSInfo]
-        REG[Registry<br/>Get-CachedRegistryValue<br/>Test-RegistryValue]
-        SVC[Services<br/>Get-CachedService<br/>Test-ServiceEnabled<br/>Test-ServiceRunning]
-        POL[Policies<br/>Get-CachedAuditPolicy<br/>Get-SecurityPolicyValue<br/>Get-CachedPasswordPolicy]
-        FW[Firewall<br/>Get-CachedFirewallStatus]
-        USR[Users<br/>Get-CachedLocalUsers<br/>Get-LocalAdministrators]
-        NET[Network<br/>Get-ListeningPorts<br/>Get-SystemIPAddresses]
-        SEC[Security State<br/>Get-DefenderStatus<br/>Test-CredentialGuardEnabled<br/>Test-SecureBootEnabled<br/>Get-BitLockerStatus]
-        SW[Software<br/>Get-InstalledSoftware<br/>Test-WindowsFeatureEnabled]
-        UTIL[Utilities<br/>ConvertTo-SafeInt<br/>New-CheckId<br/>New-AuditResult]
-        V61[v6.1 Cross-Cutting<br/>ConvertTo-RegistryRollback<br/>ConvertTo-ServiceRollback<br/>Get-RemediationImpact<br/>Get-RiskPriorityScore<br/>Find-CompensatingControls<br/>Find-CrossFrameworkCorrelations<br/>Compare-ToBaseline<br/>Export-RegistryPolicyFile<br/>Test-InternetFacingHost<br/>Test-DomainControllerHost]
+    subgraph Foundation["Foundation components"]
+        LIB[audit-common.ps1<br/>logging, caching, registry,<br/>services, policies, users,<br/>network, security state,<br/>v6.1 cross-cutting helpers]
+        HF[host-facts.ps1<br/>New-HostFactsRegistry]
+        SA[shared-assessments.ps1<br/>Initialize-SharedAssessments<br/>Get-SharedAssessment]
+        PR[profiles.ps1<br/>Get-AuditProfile<br/>Get-SuggestedProfile]
+    end
+
+    subgraph Analysis["Analysis and reporting components"]
+        PIPE[audit-pipeline.ps1<br/>Invoke-AuditPipeline<br/>Get-PipelineSummary]
+        RT[report-templates.ps1<br/>Export-FrameworkReports<br/>New-FrameworkReportHtml]
+        AS[attack-surface.ps1<br/>Build-AttackSurface<br/>Export-AttackSurfaceReport]
+    end
+
+    subgraph Remediation["Remediation components"]
+        CR[canonical-remediations.ps1<br/>Get-RemediationTopic<br/>Get-CanonicalRemediation]
+        RL[remediation-library.ps1<br/>Get-RemediationEntry<br/>Build-RemediationPlan<br/>Test-RemediationApplied]
+        RB[remediation-bundles.ps1<br/>Get-BundlePlan<br/>Resolve-BundleName]
+        RG[rollback-generator.ps1<br/>Invoke-RollbackCapture<br/>New-RollbackScript]
     end
 
     subgraph ModuleLayer["Module Layer (16 files)"]
-        MODHEAD[Module Header<br/>Synopsis/Description/Notes]
-        MODINIT[Initialize-Module<br/>Define Add-Result, Get-RegValue]
-        MODCHECKS[Check Sections<br/>Try/Catch blocks<br/>Cross-references]
-        MODSUM[Module Summary<br/>Statistics counters]
-        MODRET[return $results]
+        MODINIT[Module-scope helpers<br/>Add-Result, Get-RegValue<br/>Get-ModOSInfo<br/>Get-ModDefenderStatus<br/>Get-ModFirewallProfiles<br/>Get-ModHostFact]
+        MODCHECKS[Check sections<br/>try/catch per section<br/>cross-references]
+        MODSUM[Module summary counters]
     end
 
-    PARAM --> HELP
     PARAM --> START
-    START --> DISCOVER
-    DISCOVER --> INVOKE
-    INVOKE --> ModuleLayer
-    ModuleLayer -.-> SharedLib
-    INVOKE --> EXPORT
-    START --> BAN
+    PARAM -.-> HELP
+    START --> DISCOVER --> INVOKE
+    START --> HF --> SA
+    PR -.-> START
+    INVOKE --> MODINIT --> MODCHECKS --> MODSUM
+    MODCHECKS -.-> LIB
+    MODINIT -.-> HF
+    MODSUM --> VALID --> SCORE --> PIPE
+    PIPE --> EXPORT
+    EXPORT --> RT
+    EXPORT --> AS
+    RT -.->|CSS/JS spine| AS
+    START --> REMED
+    REMED --> CR --> RL
+    RL --> RB
+    RL --> RG
 
-    MODHEAD --> MODINIT
-    MODINIT --> MODCHECKS
-    MODCHECKS --> MODSUM
-    MODSUM --> MODRET
-
-    style Orchestrator fill:#e3f2fd,stroke:#1976d2,color:#000
-    style SharedLib fill:#f3e5f5,stroke:#7b1fa2,color:#000
-    style ModuleLayer fill:#e8f5e9,stroke:#388e3c,color:#000
+    style START fill:#1f4e79,color:#fff
+    style LIB fill:#1f4e79,color:#fff
+    style PIPE fill:#1f4e79,color:#fff
 ```
 
 ---
+
+## Shared Component Inventory
+
+The orchestrator loads each shared component defensively: presence is tested, the
+file is dot-sourced inside a try/catch, and a `HAS_*` availability flag records the
+outcome. Every consumer checks its flag before calling into a component, so the
+framework degrades to earlier behavior rather than failing when a component is
+absent.
+
+| Component | Introduced | Responsibility | Availability flag |
+|---|---|---|---|
+| `audit-common.ps1` | v5.x | Core helper library: logging, caching, registry/service/policy access, result construction, and the v6.1 cross-cutting helpers (risk priority, correlations, compensating controls, baseline comparison, rollback derivation, impact analysis) | always required |
+| `host-facts.ps1` | v6.3.0 | HostFacts registry: 40 derived facts about role, platform, exposure and protection state, computed once per run and published as `$SharedData.HostFacts` with null-vs-false semantics | `HAS_HOST_FACTS` |
+| `report-templates.ps1` | v6.3.0 | Per-framework tailored split reports: framework specification table, native grouping and scoring, framework panels, and the shared interactive report spine | `HAS_REPORT_TEMPLATES` |
+| `profiles.ps1` | v6.3.0 | Role-based audit profiles and the HostFacts-driven profile suggestion | `HAS_PROFILES` |
+| `shared-assessments.ps1` | v6.4.0 | Expensive host-wide collections computed once and shared with all modules, with capped uniform records and error-record discipline | `HAS_SHARED_ASSESSMENTS` |
+| `canonical-remediations.ps1` | v6.4.0 | Canonical remediation topic table and the finding-to-topic classifier used by bundles, rollback capture and verification | `HAS_CANONICAL_REMEDIATIONS` |
+| `remediation-library.ps1` | v6.4.0 | Per-topic apply command, read-only verification, impact profile, rollback-capture specification and prerequisites; remediation plan construction | `HAS_REMEDIATION_LIBRARY` |
+| `remediation-bundles.ps1` | v6.4.0 | Named remediation bundles, aggregate impact, confirmation-tier mapping, and the deprecated v6.1 bundle-name aliases | `HAS_REMEDIATION_BUNDLES` |
+| `rollback-generator.ps1` | v6.4.0 | Read-only pre-change state capture and generation of a standalone reverse-order rollback script | `HAS_ROLLBACK_GENERATOR` |
+| `attack-surface.ps1` | v6.4.0 | Attack-surface exposure assessment across ten Windows domains, and its report | `HAS_ATTACK_SURFACE` |
+| `audit-pipeline.ps1` | v6.5.0 | Composes the post-execution phases (compliance scoring, risk priority, correlation, compensating controls, baseline drift) into one pass with per-phase timing, run metadata, and a machine-readable summary | `HAS_AUDIT_PIPELINE` |
+
+### Component Load Order
+
+Load order matters because later components consume earlier ones. The orchestrator
+loads them in dependency order:
+
+```
+audit-common.ps1
+  -> host-facts.ps1            (publishes $SharedData.HostFacts)
+  -> report-templates.ps1      (report spine reused by attack-surface)
+  -> profiles.ps1              (consumes HostFacts for suggestions)
+  -> shared-assessments.ps1    (pre-warmed after HostFacts)
+  -> canonical-remediations.ps1
+  -> remediation-library.ps1   (resolves Apply text from canonical topics at load)
+  -> remediation-bundles.ps1   (resolves impact through the library)
+  -> rollback-generator.ps1    (consumes library capture specifications)
+  -> attack-surface.ps1        (renders through the report spine)
+  -> audit-pipeline.ps1        (composes the enrichment phases above)
+```
+
+Two consequences are worth noting. First, `remediation-library.ps1` resolves every
+apply command from the canonical topic table at load time, so the canonical table
+is the single source of truth and the library cannot drift from it. Second,
+`attack-surface.ps1` renders through the report spine when it is present and falls
+back to a self-contained stylesheet when it is not, so an attack-surface report is
+still produced in a reduced deployment.
 
 ## Audit Execution Lifecycle
 
@@ -281,44 +357,38 @@ Every module follows the same structural template, enabling consistent testing a
 
 ```mermaid
 graph TD
-    HEAD[Module Header<br/>Comment-based help<br/>Version/Synopsis/Notes]
-    
-    PARAM[param block<br/>SharedData hashtable]
-    
-    INIT[Initialize-Module function<br/>Create local results array<br/>Define Add-Result helper<br/>Define Get-RegValue helper<br/>Set $moduleVersion]
-    
-    DISCOVER[Module banner output<br/>Write-Host module name + version]
-    
-    SECTION1[Check Section 1<br/>e.g., Account Policy]
-    SECTION2[Check Section 2<br/>e.g., Audit Policy]
-    SECTION3[Check Section 3<br/>e.g., User Rights]
-    SECTIONN[Check Section N]
-    
-    V61SECTION[v6.1 Sections<br/>e.g., KEV catalog<br/>Zero Trust Maturity<br/>Customized Approach]
-    
-    SUMMARY[Module Summary<br/>Pass/Fail/Warning/Info/Error counts<br/>Compliance percentage<br/>Severity breakdown]
-    
-    RETURN[return $results]
+    HEAD["Module header<br/>comment-based help<br/>Synopsis / Description / Notes / Version"]
+    PARAM["param block<br/>[hashtable]$SharedData"]
 
-    HEAD --> PARAM
-    PARAM --> INIT
-    INIT --> DISCOVER
-    DISCOVER --> SECTION1
-    SECTION1 --> SECTION2
-    SECTION2 --> SECTION3
-    SECTION3 --> SECTIONN
-    SECTIONN --> V61SECTION
-    V61SECTION --> SUMMARY
-    SUMMARY --> RETURN
+    INIT["Module-scope initialisation<br/>$moduleVersion, results list"]
+    HELPERS["Local helpers<br/>Add-Result -- result construction<br/>Get-RegValue -- guarded registry read<br/>Test-RegistryValue, Get-SecurityPolicy"]
+    HFACC["HostFacts-first accessors<br/>Get-ModHostFact<br/>Get-ModOSInfo<br/>Get-ModDefenderStatus<br/>Get-ModFirewallProfiles"]
 
-    SECTION1 -.-> CHECK1[Individual Check<br/>try/catch block<br/>Add-Result with severity<br/>CrossReferences hashtable]
-    SECTION2 -.-> CHECK2[Individual Check]
-    
-    style HEAD fill:#fff3e0,color:#000
-    style INIT fill:#e8f5e9,color:#000
-    style RETURN fill:#fce4ec,color:#000
-    style CHECK1 fill:#e3f2fd,color:#000
-    style CHECK2 fill:#e3f2fd,color:#000
+    BANNER["Module banner<br/>name + version + framework releases"]
+
+    SECTION1["Check section 1<br/>try / catch, cross-references"]
+    SECTION2["Check section 2"]
+    SECTIONN["Check section N"]
+    CURRENCY["Framework-currency section<br/>current release deltas"]
+
+    SUMMARY["Module summary<br/>Pass / Fail / Warning / Info / Error<br/>category counts, severity breakdown"]
+    RET["return $results"]
+
+    STANDALONE{"Run standalone?"}
+    SASETUP["Build a local SharedData<br/>and cache, then run"]
+
+    HEAD --> PARAM --> INIT --> HELPERS --> HFACC --> BANNER
+    BANNER --> SECTION1 --> SECTION2 --> SECTIONN --> CURRENCY --> SUMMARY --> RET
+
+    PARAM --> STANDALONE
+    STANDALONE -->|yes| SASETUP --> BANNER
+    STANDALONE -->|no, orchestrator supplied| BANNER
+
+    HFACC -.->|registry first,<br/>live query as fallback| SECTION1
+    SECTION1 -.->|one catch per section:<br/>a failed section emits an<br/>Error result, never silence| SUMMARY
+
+    style HFACC fill:#2e7d32,color:#fff
+    style RET fill:#1f4e79,color:#fff
 ```
 
 ### Check Implementation Pattern
@@ -369,47 +439,45 @@ The cache eliminates redundant queries across all 16 modules by warming once and
 
 ```mermaid
 graph TB
-    subgraph "Cache Initialization (5-7s typical)"
-        WARMUP[Invoke-CacheWarmUp]
-        WARMUP --> Q1[Get-Service all]
-        WARMUP --> Q2[auditpol /get /category:*]
-        WARMUP --> Q3[secedit /export]
-        WARMUP --> Q4[net accounts]
-        WARMUP --> Q5[Get-LocalUser]
-        WARMUP --> Q6[Get-HotFix]
-        WARMUP --> Q7[Get-NetIPConfiguration]
-        WARMUP --> Q8[12x Registry paths]
+    ORCH["Orchestrator"]
+    WARM["Warm-up phase"]
+
+    subgraph SharedData["$SharedData passed to every module"]
+        CACHE[("Cache<br/>registry / service / policy<br/>lookups, memoised")]
+        FACTS[("HostFacts<br/>40 derived facts +<br/>RawOSCim, RawDefenderStatus,<br/>RawFirewallProfiles")]
+        ASSESS[("Assessments<br/>LocalUsers, LocalAdministrators,<br/>InstalledHotfixes, ListeningTcpPorts")]
+        META["ComputerName, OSVersion,<br/>IPAddresses, IsAdmin"]
     end
 
-    subgraph "SharedDataCache Hashtable"
-        ROOT[("$Cache root")]
-        ROOT --> SVCS[Services<br/>278 entries typical]
-        ROOT --> AP[AuditPolicy<br/>String array]
-        ROOT --> SP[SecurityPolicy<br/>secedit INI]
-        ROOT --> PP[PasswordPolicy<br/>Hashtable]
-        ROOT --> LU[LocalUsers<br/>5 entries typical]
-        ROOT --> HF[Hotfixes<br/>5 entries typical]
-        ROOT --> NC[NetworkConfig<br/>2 entries typical]
-        ROOT --> RC[RegistryCache<br/>7-12 path entries]
-        ROOT --> OSI[OSInfo<br/>v6.1.2: cached]
-        ROOT --> BL[BitLocker<br/>v6.1.2: per-drive cache]
-        ROOT --> DEF[DefenderStatus<br/>Cached on first call]
-        ROOT --> CG[CredentialGuard]
-        ROOT --> SB[SecureBoot]
-        ROOT --> FW[FirewallStatus]
+    subgraph Module["Module execution"]
+        ACC["Get-ModOSInfo<br/>Get-ModDefenderStatus<br/>Get-ModFirewallProfiles"]
+        MEMO[("Module-scope memo<br/>$script:HFMemo")]
+        CHECKS["Check sections"]
     end
 
-    subgraph "Module Consumption (zero-cost lookups)"
-        M1[Module 1<br/>e.g., CIS]
-        M2[Module 2<br/>e.g., NIST]
-        M3[Module N<br/>...]
-        M1 -.-> ROOT
-        M2 -.-> ROOT
-        M3 -.-> ROOT
-    end
+    OS[(Windows OS)]
 
-    style WARMUP fill:#fff3e0,color:#000
-    style ROOT fill:#1f4e79,color:#fff
+    ORCH --> WARM
+    WARM -->|New-HostFactsRegistry| FACTS
+    WARM -->|Initialize-SharedAssessments| ASSESS
+    WARM --> CACHE
+    FACTS --> OS
+    ASSESS --> OS
+    CACHE --> OS
+
+    SharedData --> Module
+    META -.->|execution context| CHECKS
+    ACC -->|1. registry first| FACTS
+    ACC -->|2. fallback| OS
+    ACC --> MEMO --> CHECKS
+    CHECKS -.->|helpers| CACHE
+
+    NOTE["With HostFacts present a module issues 0 live queries<br/>for OS, Defender and firewall state; standalone runs<br/>fall back to one query per module."]
+    ACC -.-> NOTE
+
+    style FACTS fill:#2e7d32,color:#fff
+    style ASSESS fill:#2e7d32,color:#fff
+    style CACHE fill:#2e7d32,color:#fff
 ```
 
 ### Cache Hit Performance
@@ -420,13 +488,13 @@ graph TB
 | Audit policy subcategory | ~150ms | ~1ms | 150x |
 | Registry value | ~5ms | ~0.05ms | 100x |
 | Password policy field | ~40ms | ~0.1ms | 400x |
-| Full audit (3,994 checks) | ~250s estimated | ~75s typical | ~3.3x overall |
+| Full audit (4,053 checks) | ~250s estimated | ~75s typical | ~3.3x overall |
 
 ---
 
 ## Result Object Schema
 
-Every check produces a 9-field PSCustomObject. All 3,994 checks across 16 modules conform to this schema:
+Every check produces a 9-field PSCustomObject. All 4,053 checks across 16 modules conform to this schema:
 
 ```mermaid
 classDiagram
@@ -539,81 +607,62 @@ graph TB
 
 **Key design considerations:**
 - Each runspace receives a **shallow copy** of the warmed cache (read-only access)
-- Modules **cannot** mutate shared state — they return their own results array
+- Modules **cannot** mutate shared state -- they return their own results array
 - Aggregation happens in the main thread after `EndInvoke` on all jobs
 - Worker count is automatically clamped: `min($Workers, $modulesToRun.Count, 16)`
 - If parallel execution fails, automatic fallback to sequential mode preserves run completion
 
 ---
 
-## Cross-Cutting v6.1 Capabilities
+## Post-Execution Pipeline
 
 The seven v6.1 cross-cutting features are implemented as orchestrator-level enrichments that augment results post-collection:
 
 ```mermaid
 flowchart TB
-    RAW[Raw Module Results<br/>3,994 checks]
-    
-    BASE{-Baseline<br/>provided?}
-    BASEDIFF[Compare-ToBaseline<br/>Tag each result with<br/>BaselineDelta]
-    
-    PRIORITY{-ShowRiskPriority?}
-    PRSCORE[Get-RiskPriorityScore<br/>Compute 1-100 score<br/>per result]
-    
-    CORR{-ShowCorrelations?}
-    CORRGRP[Find-CrossFrameworkCorrelations<br/>Group by underlying control]
-    
-    COMP{-ShowCompensatingControls?}
-    COMPDET[Find-CompensatingControls<br/>Match Fail to passing related]
-    
-    GPO{-ExportGPO<br/>provided?}
-    GPOGEN[Export-RegistryPolicyFile<br/>Generate .pol from<br/>registry remediations]
-    
-    BUNDLE{-RemediationBundle<br/>provided?}
-    BUNDLEFILTER[Filter results by<br/>bundle definition]
-    
-    ROLLBACK{-RollbackPath<br/>provided?}
-    ROLLGEN[ConvertTo-RegistryRollback<br/>ConvertTo-ServiceRollback<br/>Generate inverse script]
-    
-    IMPACT{Auto-remediation?}
-    IMPACTSUM[Get-RemediationImpact<br/>Pre-confirmation summary]
-    
-    ENRICHED[Enriched Results]
-    
-    RAW --> BASE
-    BASE -->|yes| BASEDIFF --> PRIORITY
-    BASE -->|no| PRIORITY
-    
-    PRIORITY -->|yes| PRSCORE --> CORR
-    PRIORITY -->|no| CORR
-    
-    CORR -->|yes| CORRGRP --> COMP
-    CORR -->|no| COMP
-    
-    COMP -->|yes| COMPDET --> ENRICHED
-    COMP -->|no| ENRICHED
-    
-    ENRICHED --> GPO
-    GPO -->|yes| GPOGEN
-    
-    ENRICHED --> BUNDLE
-    BUNDLE -->|yes| BUNDLEFILTER
-    
-    ENRICHED --> ROLLBACK
-    ROLLBACK -->|yes| ROLLGEN
-    
-    ENRICHED --> IMPACT
-    IMPACT -->|yes| IMPACTSUM
+    RAW["Aggregated module results"]
+    SCORE["Get-ComplianceScore<br/>per module + overall<br/>threshold from -ComplianceThreshold"]
 
-    style RAW fill:#fff3e0,color:#000
-    style ENRICHED fill:#c8e6c9,color:#000
+    PIPE{{"Invoke-AuditPipeline<br/>composed post-execution pass"}}
+
+    P1["Phase 1 -- Compliance scoring<br/>reuses upstream scores when supplied"]
+    P2{"-ShowRiskPriority?"}
+    P2Y["Phase 2 -- Get-RiskPriorityScore<br/>severity + exploitability + exposure<br/>+ asset criticality (-AssetCriticality)"]
+    P3{"-ShowCorrelations?"}
+    P3Y["Phase 3 -- Find-CrossFrameworkCorrelations"]
+    P4{"-ShowCompensatingControls?"}
+    P4Y["Phase 4 -- Find-CompensatingControls"]
+    TS["Fix run timestamp<br/>(before drift, which embeds it)"]
+    P5{"-Baseline provided?"}
+    P5Y["Phase 5 -- Compare-ToBaseline<br/>new / resolved / regressions"]
+
+    OUT["PipelineResult<br/>results + scores + enrichment<br/>+ per-phase timing + metadata"]
+    SUMM["Get-PipelineSummary<br/>machine-readable payload"]
+
+    RAW --> SCORE --> PIPE --> P1 --> P2
+    P2 -->|yes| P2Y --> P3
+    P2 -->|no| P3
+    P3 -->|yes| P3Y --> P4
+    P3 -->|no| P4
+    P4 -->|yes| P4Y --> TS
+    P4 -->|no| TS
+    TS --> P5
+    P5 -->|yes| P5Y --> OUT
+    P5 -->|no| OUT
+    OUT --> SUMM
+
+    NOTE["Every phase is availability-guarded.<br/>A phase that is not requested is recorded as Skipped with a reason;<br/>a phase that throws is recorded as Error and the pipeline continues."]
+    OUT -.-> NOTE
+
+    style PIPE fill:#1f4e79,color:#fff
+    style OUT fill:#2e7d32,color:#fff
 ```
 
 ---
 
 ## Logging Subsystem
 
-The v6.1.2 logging architecture provides dual-target output (console + file) with auto-creation, color coding, and level filtering:
+The logging architecture provides dual-target output (console + file) with auto-creation, color coding, and level filtering:
 
 ```mermaid
 graph TB
@@ -684,74 +733,81 @@ graph TB
 
 ## Remediation Subsystem
 
-The remediation engine balances safety and automation through layered guards:
+The remediation engine balances safety and automation through layered guards. Since
+v6.4.0 the flow is: resolve each finding to a canonical topic, capture the actual
+pre-change system state, escalate confirmation by declared impact, apply, then verify
+by reading the setting back.
+
+**Capture before apply.** For any finding that resolves to a canonical remediation
+topic, the engine captures real pre-change state (registry value and its kind,
+service status and start type, security policy export, audit policy backup, and so
+on) *before* the fix runs. This supersedes the earlier approach of deriving a
+rollback command by parsing the forward command string, which is retained as the
+fallback for findings that do not classify. When `-RollbackPath` is supplied and any
+state was captured, the generated rollback script restores captured state in reverse
+order rather than replaying derived commands.
+
+**Verification after apply.** Earlier releases reported a remediation as successful
+whenever its command did not throw. The engine now reads the setting back through the
+remediation library's verification scriptblock and reports three distinct outcomes:
+verified, did not take effect (for example, a Group Policy is overriding the local
+setting), or not independently verifiable. Counts appear in the run summary.
+
+**Impact-tiered confirmation.** Declared impact profiles drive additional
+confirmation on top of the existing typed gate; tiers only ever add requirements:
+
+| Tier | Impact profiles | Additional requirement |
+|---|---|---|
+| 1 Standard | None, RestartService | The existing `YES` confirmation only |
+| 2 Elevated | RequireReboot, BreakSessions | Typed `ACKNOWLEDGE` naming the disruption |
+| 3 Critical | BreakNetwork, BreakBoot | Typed `PREREQUISITES MET` plus `I ACCEPT THE RISK` |
+
+An unrecognized impact profile maps to Tier 3, so an unclassified risk is treated as
+the most dangerous rather than the least.
+
+The pre-v6.4 flow is preserved end to end when the v6.4 components are unavailable:
 
 ```mermaid
 graph TB
-    AUDIT[Audit Complete<br/>3,994 results]
-    
-    REMEDFLAG{Any remediation<br/>switch set?}
-    EXIT([Exit cleanly])
-    
-    FILTER[Filter results by<br/>RemediateIssues_Fail/Warning/Info]
-    
-    BUNDLE{-RemediationBundle?}
-    BUNDLECOLLECT[Collect remediations<br/>matching bundle definition]
-    
-    PARSE[Parse Remediation<br/>strings into commands]
-    
-    IMPACTANALYSIS[Get-RemediationImpact<br/>Classify each remediation]
-    
-    SHOWIMPACT[Display impact summary<br/>reboot/logoff/service/<br/>network/destructive counts]
-    
-    AUTO{-AutoRemediate?}
-    
-    CONFIRM[Type YES to proceed<br/>prompt]
-    CONFIRMED{User typed YES?}
-    
-    INTERACTIVE[Per-item interactive<br/>Y/N/A/S/Q prompt]
-    
-    ROLLBACK{-RollbackPath?}
-    GENROLL[ConvertTo-*Rollback<br/>Capture pre-state]
-    
-    APPLY[Execute remediation<br/>Set-ItemProperty<br/>Set-Service<br/>auditpol]
-    
-    LOG[Write-AuditLog<br/>per remediation]
-    
-    GPOEXPORT{-ExportGPO?}
-    GPOGEN[Export-RegistryPolicyFile<br/>Build .pol binary]
-    
-    COMPLETE([Remediation complete])
-    
-    AUDIT --> REMEDFLAG
-    REMEDFLAG -->|no| EXIT
-    REMEDFLAG -->|yes| FILTER
-    FILTER --> BUNDLE
-    BUNDLE -->|yes| BUNDLECOLLECT
-    BUNDLE -->|no| PARSE
-    BUNDLECOLLECT --> PARSE
-    PARSE --> IMPACTANALYSIS
-    IMPACTANALYSIS --> SHOWIMPACT
-    SHOWIMPACT --> AUTO
-    AUTO -->|yes| CONFIRM
-    AUTO -->|no| INTERACTIVE
-    CONFIRM --> CONFIRMED
-    CONFIRMED -->|no| EXIT
-    CONFIRMED -->|yes| ROLLBACK
-    INTERACTIVE --> ROLLBACK
-    ROLLBACK -->|yes| GENROLL
-    ROLLBACK -->|no| APPLY
-    GENROLL --> APPLY
-    APPLY --> LOG
-    LOG --> GPOEXPORT
-    GPOEXPORT -->|yes| GPOGEN
-    GPOEXPORT -->|no| COMPLETE
-    GPOGEN --> COMPLETE
+    FINDINGS["Findings selected for remediation<br/>(status filters, -RemediationFile,<br/>-RemediationBundle)"]
 
-    style CONFIRM fill:#fff9c4,color:#000
-    style APPLY fill:#ffcdd2,color:#000
-    style EXIT fill:#c8e6c9,color:#000
-    style COMPLETE fill:#c8e6c9,color:#000
+    BUNDLE{"-RemediationBundle?"}
+    RESOLVE["Resolve-BundleName<br/>v6.4 name or deprecated v6.1 alias"]
+    TOPICS["Get-ResolvedBundleTopics<br/>select findings by classified topic"]
+
+    CLASSIFY["Get-RemediationTopic<br/>classify finding to a canonical topic"]
+    PLAN["Build-RemediationPlan<br/>order lowest-impact first<br/>aggregate max impact"]
+
+    TIER{"Confirmation tier<br/>from declared impact"}
+    T1["Tier 1 -- Standard<br/>typed YES"]
+    T2["Tier 2 -- Elevated<br/>YES + typed ACKNOWLEDGE"]
+    T3["Tier 3 -- Critical<br/>YES + PREREQUISITES MET<br/>+ I ACCEPT THE RISK"]
+
+    CAPTURE["Invoke-RollbackCapture<br/>CAPTURE PRE-CHANGE STATE<br/>registry / service / secedit /<br/>auditpol / MpPreference / feature"]
+    APPLY["Apply canonical remediation"]
+    VERIFY["Test-RemediationApplied<br/>read the setting back"]
+
+    VOK["Verified"]
+    VNO["Did not take effect<br/>(policy override)"]
+    VUN["Not independently verifiable"]
+
+    ROLLBACK["New-RollbackScript<br/>standalone LIFO restore script<br/>typed ROLLBACK confirmation"]
+    SUMMARY["Remediation summary<br/>applied / failed / skipped<br/>+ verification counts"]
+
+    FINDINGS --> BUNDLE
+    BUNDLE -->|yes| RESOLVE --> TOPICS --> CLASSIFY
+    BUNDLE -->|no| CLASSIFY
+    CLASSIFY --> PLAN --> TIER
+    TIER --> T1 & T2 & T3
+    T1 & T2 & T3 --> CAPTURE
+    CAPTURE --> APPLY --> VERIFY
+    VERIFY --> VOK & VNO & VUN
+    VOK & VNO & VUN --> SUMMARY
+    CAPTURE -.->|-RollbackPath| ROLLBACK
+
+    style CAPTURE fill:#b71c1c,color:#fff
+    style VERIFY fill:#1f4e79,color:#fff
+    style ROLLBACK fill:#2e7d32,color:#fff
 ```
 
 ---
@@ -762,59 +818,47 @@ The report generator produces all output formats from a single normalized result
 
 ```mermaid
 graph TB
-    RESULTS[Aggregated Results<br/>+ Compliance Scores<br/>+ Execution Info]
-    
-    DISPATCH{OutputFormat}
-    
-    HTML[Build HTML]
-    HTMLINJECT[Inject JSON data<br/>Embedded charts<br/>Filter UI<br/>Export modal]
-    HTMLOUT[Write .html file]
-    
-    JSON[Build JSON tree]
-    JSONOUT[ConvertTo-Json -Depth 10]
-    
-    CSV[Flatten to rows]
-    CSVOUT[Export-Csv]
-    
-    XML[Build XML tree]
-    XSL[Inject XSL stylesheet]
-    XMLOUT[Save with XSL ref]
-    
-    CONSOLE[Format-Table]
-    CONSOLEOUT[Write-Host]
-    
-    ALL{Format=All?}
-    
-    JSONCOMPANION[Always emit JSON<br/>companion alongside HTML]
-    
-    PRESENT[present_files<br/>final paths to user]
-    
-    RESULTS --> DISPATCH
-    DISPATCH -->|HTML| HTML
-    DISPATCH -->|JSON| JSON
-    DISPATCH -->|CSV| CSV
-    DISPATCH -->|XML| XML
-    DISPATCH -->|Console| CONSOLE
-    DISPATCH -->|All| ALL
-    
-    HTML --> HTMLINJECT --> HTMLOUT
-    JSON --> JSONOUT
-    CSV --> CSVOUT
-    XML --> XSL --> XMLOUT
-    CONSOLE --> CONSOLEOUT
-    
-    ALL --> HTML & JSON & CSV & XML
-    
-    HTMLOUT --> JSONCOMPANION
-    JSONCOMPANION --> JSONOUT
-    
-    HTMLOUT --> PRESENT
-    JSONOUT --> PRESENT
-    CSVOUT --> PRESENT
-    XMLOUT --> PRESENT
+    RESULTS["Aggregated results<br/>+ compliance scores<br/>+ execution info"]
+    HOSTDIR["Resolve output directory<br/>reports/&lt;hostname&gt;/<br/>(hostname sanitised for filesystem)"]
 
-    style RESULTS fill:#fff3e0,color:#000
-    style PRESENT fill:#c8e6c9,color:#000
+    SPLITONLY{"-SplitOnly?"}
+    COMPOSITE["ConvertTo-HTMLReport<br/>composite report"]
+    DISPATCH{"-OutputFormat"}
+    JSONOUT["Export-JSONResults"]
+    CSVOUT["Export-CSVResults"]
+    XMLOUT["Export-XMLResults<br/>+ XSL stylesheet"]
+    CONSOLEOUT["Console table"]
+
+    SPLITSW{"-SplitReports<br/>or -SplitOnly?"}
+    SPLIT["Export-FrameworkReports<br/>one tailored report per framework<br/>native grouping and scoring"]
+    SPLITFMT["Format-aware companions<br/>CSV / JSON / XML per framework"]
+
+    ASSW{"-AttackSurfaceReport?"}
+    ASBUILD["Build-AttackSurface<br/>10 exposure domains"]
+    ASRENDER["Export-AttackSurfaceReport"]
+
+    OUT1["reports/&lt;host&gt;/<br/>Windows-Security-Audit-&lt;host&gt;-&lt;date&gt;.html|json|csv|xml"]
+    OUT2["reports/&lt;host&gt;/<br/>Attack-Surface-Report-&lt;host&gt;-&lt;date&gt;.html"]
+    OUT3["reports/&lt;host&gt;/by-framework/<br/>&lt;Module&gt;-Report-&lt;host&gt;-&lt;date&gt;.html|json|csv|xml"]
+
+    RESULTS --> HOSTDIR --> SPLITONLY
+    SPLITONLY -->|no| COMPOSITE --> OUT1
+    SPLITONLY -->|yes| DISPATCH
+    COMPOSITE --> DISPATCH
+    DISPATCH -->|JSON| JSONOUT --> OUT1
+    DISPATCH -->|CSV| CSVOUT --> OUT1
+    DISPATCH -->|XML| XMLOUT --> OUT1
+    DISPATCH -->|Console| CONSOLEOUT
+
+    HOSTDIR --> SPLITSW
+    SPLITSW -->|yes| SPLIT --> SPLITFMT --> OUT3
+    HOSTDIR --> ASSW
+    ASSW -->|yes| ASBUILD --> ASRENDER --> OUT2
+
+    style HOSTDIR fill:#1f4e79,color:#fff
+    style OUT1 fill:#7b1fa2,color:#fff
+    style OUT2 fill:#7b1fa2,color:#fff
+    style OUT3 fill:#7b1fa2,color:#fff
 ```
 
 ### HTML Report Internal Structure
@@ -823,34 +867,42 @@ The HTML report is a single self-contained file with embedded JavaScript:
 
 ```mermaid
 graph LR
-    HTML[HTML Document]
-    HEAD[<head><br/>CSS theming<br/>Chart.js inline<br/>Embedded fonts]
-    BODY[<body>]
-    BANNER[Banner<br/>Theme toggle<br/>Version]
-    SUMMARY[Executive Summary<br/>Status distribution chart<br/>Module compliance chart<br/>Severity distribution chart]
-    FILTERS[Filter Bar<br/>Module/Status/Severity/Search]
-    TABLE[Results Table<br/>Sortable columns<br/>Per-row checkboxes<br/>Expand/collapse for details]
-    EXPORT[Export Modal<br/>6 format options<br/>Selected vs All]
-    DATA[Embedded JSON<br/>Full result set]
-    
-    HTML --> HEAD
-    HTML --> BODY
-    BODY --> BANNER
-    BODY --> SUMMARY
-    BODY --> FILTERS
-    BODY --> TABLE
-    BODY --> EXPORT
-    BODY --> DATA
+    subgraph Composite["Composite report"]
+        C1[Header + theme toggle] --> C2["Host info cards<br/>Computer Name, OS,<br/>IP Addresses, Scan Date"]
+        C2 --> C3[Table of contents] --> C4["Result Distribution<br/>+ severity cards"]
+        C4 --> C5[Module Compliance] --> C6["Overall Compliance<br/>weighted / rating /<br/>simple / severity-adjusted"]
+        C6 --> C7["Module Summary<br/>(At-a-Glance) tiles"] --> C8[Top Priority Findings]
+        C8 --> C9[Search &amp; export controls] --> C10[Per-module findings tables]
+    end
 
-    style HTML fill:#f3e5f5,color:#000
-    style DATA fill:#bbdefb,color:#000
+    subgraph Split["Per-framework report"]
+        S1[Header + theme toggle] --> S2["Host info cards<br/>+ Module"]
+        S2 --> S3["Executive Summary<br/>donut + result cards<br/>(colour-edged)"]
+        S3 --> S4["Overall Compliance<br/>+ Overall Rating"] --> S5[Top Priority Findings]
+        S5 --> S6[Table of contents] --> S7["Regulatory &amp; Framework Context<br/>framework-native panels"]
+        S7 --> S8["Findings grouped by<br/>framework-native area"] --> S9[Remediation Index]
+    end
+
+    subgraph AS["Attack-surface report"]
+        A1[Header + theme toggle] --> A2[Host info cards] --> A3[Table of contents]
+        A3 --> A4["Executive Summary<br/>radial gauge + rating scale<br/>+ finding mix + domain bars"]
+        A4 --> A5[Cross-domain highlights] --> A6["Exposure domains<br/>collapsible, ranked"]
+    end
+
+    SPINE["Shared spine<br/>collapsible sections, light/dark toggle,<br/>global search include/exclude,<br/>per-column filters, resizable columns,<br/>row selection, export modal,<br/>print stylesheet"]
+
+    SPINE -.-> Composite
+    SPINE -.-> Split
+    SPINE -.-> AS
+
+    style SPINE fill:#1f4e79,color:#fff
 ```
 
 ---
 
 ## Standalone Execution Path
 
-Each module file can run independently — useful for unit testing, CI/CD pipelines, or quick spot-checks:
+Each module file can run independently -- useful for unit testing, CI/CD pipelines, or quick spot-checks:
 
 ```mermaid
 sequenceDiagram
@@ -868,7 +920,7 @@ sequenceDiagram
         Module->>Module: Define inline fallbacks<br/>(Get-RegValue, Add-Result)
     end
     
-    Module->>Module: Initialize-Module
+    Module->>Module: Module-scope initialisation
     Note over Module: Create $results = @()
     
     loop For each check section
@@ -909,7 +961,7 @@ The framework provides clear extension points for adding new modules, frameworks
 ### Adding a New Compliance Module
 
 1. Create `modules/module-<name>.ps1`
-2. Follow the canonical module structure (header, param, Initialize-Module, checks, summary, return)
+2. Follow the canonical module structure (header, param, Module-scope initialisation, checks, summary, return)
 3. Use shared library helpers wherever possible
 4. Place all checks in try/catch blocks; emit Error results on exceptions
 5. Populate CrossReferences hashtable to map to equivalent controls in other frameworks
@@ -931,12 +983,56 @@ The orchestrator's `Get-AvailableModules` automatically discovers any `module-*.
 3. Implement the format conversion function (e.g., `ConvertTo-CustomXml`)
 4. Update help in `Show-DetailedHelp` Output Formats section
 
+### Adding a New Remediation Topic
+
+Topics are the unit of remediation knowledge; bundles are built from them. Add the
+topic first, then reference it from a bundle.
+
+1. Add the topic to `$script:CanonicalTopics` in `shared_components/canonical-remediations.ps1`
+   with its canonical command, rationale, value-independence flag, and match patterns.
+   Source the command from remediation text already present in the module tree rather
+   than inventing a new form; where existing variants disagree, choose the stricter
+   form and record the choice in the rationale.
+2. Test the classifier against at least three realistic phrasings of the finding,
+   including compressed forms (for example `ScriptBlockLogging` written as one word).
+   Patterns written against a single phrasing are the most common source of
+   classification misses.
+3. Add the matching entry to `$script:RemediationEntries` in
+   `shared_components/remediation-library.ps1`: impact profile, reboot flag,
+   rollback-capture specification, prerequisites, and a guarded read-only `Verify`
+   scriptblock that returns `$true`, `$false`, or `$null` (unverifiable) and never
+   throws. Do not restate the apply command; it is resolved from the canonical table
+   at load time.
+4. Confirm the capture types used are handled by `Invoke-RollbackCapture` in
+   `shared_components/rollback-generator.ps1`; add a handler if not.
+5. Extend `tests/canonical-remediations.Tests.ps1` and `tests/remediation-library.Tests.ps1`.
+   The coverage tests assert that every topic has a library entry, that every entry is
+   bundled, and that no entry is orphaned, so an incomplete addition fails the suite.
+6. Document in the CHANGELOG.
+
 ### Adding a New Remediation Bundle
 
-1. Define bundle name in `Get-RemediationBundle` function in orchestrator
-2. List qualifying check Categories or Messages that match bundle scope
-3. Update help in `Show-DetailedHelp` REMEDIATION BUNDLES section
-4. Document in CHANGELOG
+1. Add the bundle to `$script:RemediationBundles` in
+   `shared_components/remediation-bundles.ps1` with a description and its member topic
+   ids. Aggregate impact and confirmation tier are derived automatically from the
+   library, so no tier is declared by hand.
+2. Add the bundle name to the `-RemediationBundle` `ValidateSet` in the orchestrator.
+3. If the bundle replaces an earlier name, add the old name to
+   `$script:V61BundleAliases` rather than removing it, so existing command lines keep
+   working and the operator receives a deprecation notice.
+4. Document in the Usage Guide bundle table and in the CHANGELOG.
+
+### Adding a New Attack-Surface Domain
+
+1. Append the domain to `$script:AS_Domains` in `shared_components/attack-surface.ps1`
+   with its keywords and description.
+2. Add its index to `$script:AS_DomainPriority`, positioned by specificity: more
+   specific domains must precede broader ones so the single-primary resolution picks
+   the intended domain. The priority array must remain a permutation of all domain
+   indices; the test suite asserts this.
+3. Prefer whole-word keywords. Resolution is word-boundary matched against the
+   category and then the message, never the details text, which is where
+   host-specific noise lives.
 
 ---
 
@@ -961,30 +1057,39 @@ The orchestrator's `Get-AvailableModules` automatically discovers any `module-*.
 
 | Component | Lines | Functions | Notes |
 |-----------|-------|-----------|-------|
-| `Windows-Security-Audit.ps1` | ~2,400 | ~25 | Orchestrator + report generator + remediation engine |
-| `shared_components/audit-common.ps1` | ~1,800 | 39 | Foundation library (29 v6.0 + 10 v6.1) |
-| `modules/module-acsc.ps1` | ~1,420 | 1 | 170 checks |
-| `modules/module-cis.ps1` | ~2,710 | 1 | 260 checks |
-| `modules/module-cisa.ps1` | ~2,790 | 1 | 289 checks |
-| `modules/module-cmmc.ps1` | ~1,420 | 1 | 145 checks |
-| `modules/module-core.ps1` | ~2,545 | 1 | 243 checks |
-| `modules/module-enisa.ps1` | ~1,875 | 1 | 248 checks |
-| `modules/module-gdpr.ps1` | ~1,690 | 1 | 183 checks |
-| `modules/module-hipaa.ps1` | ~2,125 | 1 | 237 checks |
-| `modules/module-iso27001.ps1` | ~2,520 | 1 | 286 checks |
-| `modules/module-ms-defenderatp.ps1` | ~1,740 | 1 | 155 checks |
-| `modules/module-ms.ps1` | ~3,650 | 1 | 367 checks |
-| `modules/module-nist.ps1` | ~5,220 | 1 | 520 checks |
-| `modules/module-nsa.ps1` | ~2,250 | 1 | 225 checks |
-| `modules/module-pcidss.ps1` | ~2,495 | 1 | 279 checks |
-| `modules/module-soc2.ps1` | ~1,505 | 1 | 162 checks |
-| `modules/module-stig.ps1` | ~2,265 | 1 | 225 checks |
-| **Total** | **~38,000** | **~80** | **3,994 checks** |
+| `Windows-Security-Audit.ps1` | 2,987 | 42 | Orchestrator: module dispatch, report generation, remediation engine |
+| `shared_components/attack-surface.ps1` | 498 | 5 | Attack-surface exposure assessment and report |
+| `shared_components/audit-common.ps1` | 2,027 | 39 | Foundation library: logging, caching, registry/service/policy access, cross-cutting helpers |
+| `shared_components/audit-pipeline.ps1` | 370 | 5 | Composed post-execution pipeline with per-phase timing |
+| `shared_components/canonical-remediations.ps1` | 313 | 6 | Canonical remediation topic table and finding classifier |
+| `shared_components/host-facts.ps1` | 326 | 3 | HostFacts registry: 40 derived facts plus raw object retention |
+| `shared_components/profiles.ps1` | 118 | 4 | Role-based audit profiles |
+| `shared_components/remediation-bundles.ps1` | 261 | 9 | Named remediation bundles and confirmation tiers |
+| `shared_components/remediation-library.ps1` | 346 | 7 | Per-topic apply, verify, impact, and rollback specification |
+| `shared_components/report-templates.ps1` | 1,114 | 45 | Per-framework split-report renderers and the shared report spine |
+| `shared_components/rollback-generator.ps1` | 402 | 5 | Pre-change state capture and rollback script generation |
+| `shared_components/shared-assessments.ps1` | 233 | 6 | One-shot host-wide collections shared across modules |
+| `modules/module-acsc.ps1` | 1,480 | 6 | 169 checks |
+| `modules/module-cis.ps1` | 2,851 | 7 | 271 checks |
+| `modules/module-cisa.ps1` | 2,863 | 6 | 291 checks |
+| `modules/module-cmmc.ps1` | 1,537 | 6 | 150 checks |
+| `modules/module-core.ps1` | 2,602 | 8 | 242 checks |
+| `modules/module-enisa.ps1` | 1,983 | 6 | 251 checks |
+| `modules/module-gdpr.ps1` | 1,750 | 6 | 182 checks |
+| `modules/module-hipaa.ps1` | 2,240 | 6 | 241 checks |
+| `modules/module-iso27001.ps1` | 2,578 | 6 | 285 checks |
+| `modules/module-ms-defenderatp.ps1` | 1,797 | 6 | 154 checks |
+| `modules/module-ms.ps1` | 3,891 | 6 | 385 checks |
+| `modules/module-nist.ps1` | 5,348 | 10 | 526 checks |
+| `modules/module-nsa.ps1` | 2,306 | 6 | 224 checks |
+| `modules/module-pcidss.ps1` | 2,654 | 6 | 287 checks |
+| `modules/module-soc2.ps1` | 1,563 | 6 | 161 checks |
+| `modules/module-stig.ps1` | 2,411 | 6 | 234 checks |
+| `tests/` (15 Pester files) | 2,763 | - | Component, schema, and integration contracts |
 
----
+**Totals:** 28 PowerShell files excluding tests | 48,849 lines | 4,053 defined checks across 16 compliance modules.
 
-**See also:**
-- [Development Guide](Development-Guide) — coding standards, testing, contributing patterns
-- [Module Documentation](Module-Documentation) — per-module details
-- [Output Reference](Output-Reference) — complete schema documentation
-- [Framework Reference](Framework-Reference) — compliance framework details
+The number of checks *executed* on a given host is lower and host-dependent: many
+are conditional on installed roles, features, and privilege level. These figures are
+regenerated from source; `tasks/sync_function.md` carries the per-file manifest.
+
