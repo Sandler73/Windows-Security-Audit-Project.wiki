@@ -5,10 +5,9 @@
 </p>
 
 
-## Windows Security Audit Script - Wiki
+# Windows Security Audit Project - Documentation
 
-
-Welcome to the documentation for the Windows Security Audit Script! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
+Welcome to the documentation for the Windows Security Audit Project! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
 
 ## 🚀 Quick Links
 
@@ -22,17 +21,17 @@ Welcome to the documentation for the Windows Security Audit Script! This wiki pr
 
 ## 📘 What Is This Tool?
 
-The Windows Security Audit Script is an expansive PowerShell-based security compliance auditing tool that:
+The Windows Security Audit Project is a PowerShell-based security compliance auditing tool that:
 
-- ✅ Performs **3,994 automated security checks** across **16 compliance frameworks**
+- ✅ Performs **4,053 automated security checks** across **16 compliance frameworks**
 - ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML, Console) plus 6 browser-based exports
 - ✅ Provides **detailed remediation guidance** with PowerShell commands and severity ratings
-- ✅ Operates **audit-only by default** — opt-in remediation modes (`-RemediateIssues_Fail`, `-AutoRemediate`, `-RemediationBundle`) require explicit user confirmation
-- ✅ **Cross-framework correlation** — every check carries `CrossReferences` mapping it to equivalent controls in other frameworks
-- ✅ **Zero external dependencies** — pure PowerShell stdlib; no npm, pip, NuGet, or external HTTP at runtime
-- ✅ **Standalone module execution** — any module is fully runnable on its own
-- ✅ **Cache-aware architecture** — shared data cache delivers ~3.3× audit speedup
-- ✅ **Parallel execution** — RunspacePool-based parallel module execution (1-16 workers)
+- ✅ Operates **audit-only by default** -- opt-in remediation modes (`-RemediateIssues_Fail`, `-AutoRemediate`, `-RemediationBundle`) require explicit user confirmation
+- ✅ **Cross-framework correlation** -- every check carries `CrossReferences` mapping it to equivalent controls in other frameworks
+- ✅ **Zero external dependencies** -- pure PowerShell stdlib; no npm, pip, NuGet, or external HTTP at runtime
+- ✅ **Standalone module execution** -- any module is fully runnable on its own
+- ✅ **Cache-aware architecture** -- shared data cache delivers ~3.3× audit speedup
+- ✅ **Parallel execution** -- RunspacePool-based parallel module execution (1-16 workers)
 - ✅ **Open source** under MIT license
 
 ### Supported Frameworks
@@ -55,7 +54,7 @@ The Windows Security Audit Script is an expansive PowerShell-based security comp
 | **pcidss** | PCI DSS v4.0/v4.0.1 + PIN Security + 3DS Core + SSF | 279 |
 | **soc2** | SOC 2 Trust Service Criteria + AICPA TSP Section 100 | 162 |
 | **stig** | DISA STIGs + SRG cross-mapping + Microsoft Defender STIG | 225 |
-| **TOTAL** | **16 frameworks** | **3,994** |
+| **TOTAL** | **16 frameworks** | **4,053** |
 
 ---
 
@@ -86,7 +85,7 @@ Detailed installation instructions including:
 ### Using the Tool
 
 #### [Usage Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Usage-Guide)
-**Comprehensive usage instructions for all scenarios**
+**usage instructions for all scenarios**
 
 Learn how to:
 - Use command-line parameters
@@ -125,7 +124,7 @@ Detailed guide to:
 #### [Framework Reference](Framework-Reference)
 **Detailed information about each security framework**
 
-Comprehensive documentation on:
+documentation on:
 - **DISA STIG**: CAT I/II/III severity ratings, V-IDs, DoD requirements
 - **NIST**: 800-53 control families, Cybersecurity Framework, 800-171
 - **CIS**: Benchmark levels, scored recommendations, sections
@@ -168,7 +167,7 @@ For each of the 16 modules:
 #### [Troubleshooting Guide](https://github.com/Sandler73/Windows-Security-Audit-Project/wiki/Troubleshooting-Guide)
 **Solve common issues quickly**
 
-Comprehensive troubleshooting for:
+troubleshooting for:
 - **Execution Issues**: Script won't run, module not found, etc.
 - **Permission Errors**: Access denied, admin privileges
 - **Module Errors**: Individual module failures
@@ -354,7 +353,7 @@ See [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audi
 | **Enterprise Best Practices** | CIS, MS |
 | **Critical Infrastructure** | CISA, NSA |
 | **Quick Assessment** | Core |
-| **Comprehensive Audit** | All modules |
+| **Audit** | All modules |
 
 ### Status Level Quick Reference
 
@@ -372,12 +371,12 @@ See [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audi
 
 See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/CHANGELOG.md) for complete version history.
 
-**Current Version: 6.1.2**
+**Current Version: 6.6.0**
 - Complete modular rewrite
-- 3,994 security checks across 16 frameworks
+- 4,053 security checks across 16 frameworks
 - Multiple output formats (HTML, JSON, CSV)
 - Improved error handling
-- Comprehensive documentation
+- documentation
 
 ---
 
@@ -415,7 +414,7 @@ See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/b
 
 ## 🎉 Thank You!
 
-Thank you for using the Windows Security Audit Script! This tool is maintained by volunteers and supported by the security community.
+Thank you for using the Windows Security Audit Project! This tool is maintained by volunteers and supported by the security community.
 
 **Questions? Issues? Ideas?** We'd love to hear from you:
 - [Open a Discussion](https://github.com/Sandler73/Windows-Security-Audit-Project/discussions)
