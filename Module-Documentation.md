@@ -1,13 +1,15 @@
 # Module Documentation
 
-Comprehensive reference for every security audit module in the framework. Each module is fully self-contained and can be invoked standalone or via the orchestrator. All modules conform to the 9-field result-object schema documented in [Output Reference](Output-Reference).
+reference for every security audit module in the framework. Each module is fully self-contained and can be invoked standalone or via the orchestrator. All modules conform to the 9-field result-object schema documented in [Output Reference](Output-Reference).
 
-**Version:** 6.1.2
+**Version:** 6.6.0
 **Total modules:** 16
-**Total checks:** 3,994
+**Total checks:** 4,053
 **Total module code:** ~36,000 lines
 
 ## Table of Contents
+
+- [Module Summary](#module-summary)
 
 | Module | Framework Focus | Checks | Lines |
 |--------|-----------------|--------|-------|
@@ -29,6 +31,35 @@ Comprehensive reference for every security audit module in the framework. Each m
 | [module-stig.ps1](#module-stigps1) | DISA STIGs + SRG cross-mapping + Defender STIG | 225 | 2,264 |
 
 ---
+
+## Module Summary
+
+| Module | Framework | Checks | Authority |
+|--------|-----------|-------:|-----------|
+| `module-acsc.ps1` | ACSC Essential Eight | 169 | ACSC Essential Eight Maturity Model (Nov 2023) and ISM |
+| `module-cis.ps1` | CIS Benchmarks / Controls | 271 | CIS Windows Benchmarks and CIS Controls v8.1 |
+| `module-cisa.ps1` | CISA Directives | 291 | CISA KEV, BOD 22-01/23-01/23-02, CPGs, Zero Trust Maturity Model |
+| `module-cmmc.ps1` | CMMC 2.0 | 150 | 32 CFR Part 170 and the 48 CFR acquisition rule; SPRS scoring |
+| `module-core.ps1` | Core Security Baseline | 242 | Platform security, credential protection, modern Windows features |
+| `module-enisa.ps1` | ENISA / EU Instruments | 251 | ENISA guidance, NIS2, CRA (Art. 14 from 2026-09-11), DORA |
+| `module-gdpr.ps1` | GDPR Technical Measures | 182 | GDPR Art. 32 technical and organisational measures |
+| `module-hipaa.ps1` | HIPAA Security Rule | 241 | 45 CFR Part 164 Subpart C; Jan 2025 NPRM as labelled indicators |
+| `module-iso27001.ps1` | ISO/IEC 27001 | 285 | ISO/IEC 27001:2022 incl. Amd 1:2024, with 27002:2022 guidance |
+| `module-ms.ps1` | Microsoft Security Baselines | 385 | Windows 11 25H2 and Server 2025 v2602 baselines |
+| `module-ms-defenderatp.ps1` | Microsoft Defender for Endpoint | 154 | Defender for Endpoint configuration and per-rule ASR inventory |
+| `module-nist.ps1` | NIST Frameworks | 526 | SP 800-53 Rev 5 Release 5.2.0, CSF 2.0, SP 800-171, 800-207, 800-161 |
+| `module-nsa.ps1` | NSA Cybersecurity Guidance | 224 | NSA CSI guidance incl. BlackLotus (CVE-2023-24932) mitigation |
+| `module-pcidss.ps1` | PCI DSS | 287 | PCI DSS v4.0.1, sole active version since 2024-12-31 |
+| `module-soc2.ps1` | SOC 2 | 161 | AICPA 2017 TSC with 2022 Revised Points of Focus |
+| `module-stig.ps1` | DISA STIGs | 234 | Windows 11 STIG V2R8, Windows 10 STIG V3R6, Server STIGs |
+| **Total** | **16 modules** | **4,053** | |
+
+Check counts are the number of assessments *defined* in each module. The number
+**executed** on a given host is lower and host-dependent: many checks are conditional
+on installed roles, features, and privilege level, so a workstation and a domain
+controller will legitimately report different totals from the same module set.
+
+Figures are regenerated from source at documentation-sync time.
 
 ## Common Module Conventions
 
@@ -69,9 +100,9 @@ Every module shares the same conventions:
 | 11 | PSPF Controls | ~2 | Protective Security Policy Framework alignment |
 
 ### v6.1 Additions
-- ISM Controls section (~5 checks) — direct ISM control number mapping
-- Privacy Principles section (~5 checks) — APP 1, APP 11 technical controls
-- PSPF section (~2 checks) — Australian government information protection alignment
+- ISM Controls section (~5 checks) -- direct ISM control number mapping
+- Privacy Principles section (~5 checks) -- APP 1, APP 11 technical controls
+- PSPF section (~2 checks) -- Australian government information protection alignment
 
 ### Standalone Usage
 
@@ -219,8 +250,8 @@ The module's pass/fail data feeds Supplier Performance Risk System (SPRS) scorin
 | 16 | Core - Update Posture | ~15 | Windows Update, hotfix recency, deferral policies |
 
 ### v6.1 Additions
-- Win11 Modern Features section (~25 checks) — Smart App Control, Pluton, kCET, MOTW
-- Modern Authentication section (~15 checks) — Hello for Business, FIDO2
+- Win11 Modern Features section (~25 checks) -- Smart App Control, Pluton, kCET, MOTW
+- Modern Authentication section (~15 checks) -- Hello for Business, FIDO2
 
 ---
 
@@ -254,9 +285,9 @@ The module's pass/fail data feeds Supplier Performance Risk System (SPRS) scorin
 | 15 | ENISA - IoC Indicators | ~8 | ENISA-published indicator detection |
 
 ### v6.1 Additions
-- NIS2 Directive section (~30 checks) — Article 21 measures
+- NIS2 Directive section (~30 checks) -- Article 21 measures
 - EUCC Scheme section (~10 checks)
-- Cyber Resilience Act section (~20 checks) — Annex I requirements
+- Cyber Resilience Act section (~20 checks) -- Annex I requirements
 - DORA section (~15 checks)
 - AI Threat Landscape (~5 checks)
 
@@ -291,7 +322,7 @@ The module's pass/fail data feeds Supplier Performance Risk System (SPRS) scorin
 
 ### v6.1 Additions
 - Art. 28 Processor section (~10 checks)
-- International Transfers section (~10 checks) — Schrems II
+- International Transfers section (~10 checks) -- Schrems II
 
 ---
 
@@ -407,7 +438,7 @@ The module's pass/fail data feeds Supplier Performance Risk System (SPRS) scorin
 
 ## module-ms-defenderatp.ps1
 
-**Purpose:** Microsoft Defender for Endpoint (ATP/EDR) — onboarding, EDR, ASR per-rule, WDAC, Live Response, Cloud Apps, IOCs, Threat & Vulnerability Management
+**Purpose:** Microsoft Defender for Endpoint (ATP/EDR) -- onboarding, EDR, ASR per-rule, WDAC, Live Response, Cloud Apps, IOCs, Threat & Vulnerability Management
 **Checks:** 155
 **Lines:** 1,739
 **Execution Time:** ~15-30 seconds
@@ -435,7 +466,7 @@ The module's pass/fail data feeds Supplier Performance Risk System (SPRS) scorin
 | 15 | MS-DefenderATP - Behavior Monitoring | ~10 | AMSI integration, runtime detection |
 
 ### v6.1 Additions
-- Per-rule ASR section (~20 checks) — all 15 GUIDs individually
+- Per-rule ASR section (~20 checks) -- all 15 GUIDs individually
 - WDAC Integration, MDI, Live Response, Cloud Apps (~40 checks total)
 
 ---
@@ -484,7 +515,7 @@ The v6.1.0 release consolidated 230 control-specific categories into 20 framewor
 | 20 | NIST - 800-218 SSDF | ~5 | Secure Software Development Framework markers |
 
 ### v6.1 Additions
-- CSF 2.0 Govern function (~15 checks) — entirely new in CSF 2.0
+- CSF 2.0 Govern function (~15 checks) -- entirely new in CSF 2.0
 - 800-171 R3 alignment (~25 checks)
 - 800-207 Zero Trust (~25 checks)
 - 800-161 Supply Chain (~15 checks)
@@ -523,7 +554,7 @@ The v6.1.0 release consolidated 230 control-specific categories into 20 framewor
 | 15 | NSA - Remote Desktop Hardening | ~10 | RDP NLA, encryption, Restricted Admin |
 
 ### v6.1 Additions
-- Top 10 Mitigations section (~30 checks) — explicit per-mitigation alignment
+- Top 10 Mitigations section (~30 checks) -- explicit per-mitigation alignment
 - BlackLotus Mitigation, CSfC, IPv6 Hardening (~30 checks combined)
 
 ---
@@ -642,7 +673,7 @@ Every Fail-status STIG finding is suitable for inclusion in a Plan of Action and
 
 To add a new module, see [Development Guide](Development-Guide). All modules must:
 
-1. Follow the canonical structure: header → param block → Initialize-Module → check sections → return $results
+1. Follow the canonical structure: header → param block → module-scope initialisation (results list, `Add-Result`, `Get-RegValue`, HostFacts accessors) → check sections → summary → `return $results`
 2. Use shared library helpers for cache-aware reads
 3. Wrap every check in `try { ... } catch { Add-Result -Status Error ... }`
 4. Populate `CrossReferences` hashtable for multi-framework correlation
@@ -652,7 +683,7 @@ To add a new module, see [Development Guide](Development-Guide). All modules mus
 ---
 
 **See also:**
-- [Framework Reference](Framework-Reference) — detailed framework background and specifications
-- [Output Reference](Output-Reference) — full result-object schema
-- [Architecture and Design](Architecture-and-Design) — internal architecture
-- [Usage Guide](Usage-Guide) — end-to-end usage walkthrough
+- [Framework Reference](Framework-Reference) -- detailed framework background and specifications
+- [Output Reference](Output-Reference) -- full result-object schema
+- [Architecture and Design](Architecture-and-Design) -- internal architecture
+- [Usage Guide](Usage-Guide) -- end-to-end usage walkthrough
