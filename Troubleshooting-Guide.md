@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-Common issues and solutions for the Windows Security Audit Script.
+Common issues and solutions for the Windows Security Audit Project.
 
 ## Table of Contents
 
@@ -359,7 +359,7 @@ Get-Content ".\reports\audit-*.json" | ConvertFrom-Json | ConvertTo-Json -Depth 
 
 ### Script Takes a Very Long Time (>10 minutes)
 
-**Normal Duration (v6.1.2 with 3,994 checks across 16 modules):**
+**Normal Duration (v6.6.0 with 4,053 checks across 16 modules):**
 - Sequential execution: ~75-150 seconds
 - Parallel execution (`-Parallel -Workers 8`): ~60-90 seconds
 
@@ -611,7 +611,7 @@ Get-Content ".\Windows-Security-Audit.ps1" -TotalCount 10
 **What to include:**
 - Windows version (10 21H2+, 11 21H2+, Server 2016/2019/2022/2025)
 - PowerShell version (`$PSVersionTable.PSVersion`)
-- Script version (e.g., 6.1.2)
+- Script version (e.g., 6.6.0)
 - Administrator rights (yes/no)
 - Modules invoked (e.g., `-Modules cis,stig`)
 - Full error message
