@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Sandler73/Windows-Security-Audit-Project/main/assets/header-wsap.png" 
+  <img src="https://raw.githubusercontent.com/Sandler73/Windows-Security-Audit-Project/main/assets/Windows-Security-Audit-Project-Updated-Banner.png" 
        alt="Windows Security Audit Project" 
        width="50%" />
 </p>
