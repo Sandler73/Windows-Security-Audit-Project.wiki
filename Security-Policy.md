@@ -2,7 +2,7 @@
 
 This page covers security considerations, vulnerability reporting, and the security guarantees of the Windows Security Audit Project. It mirrors the canonical [SECURITY.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/SECURITY.md).
 
-**Version:** 6.1.2
+**Version:** 6.6.0
 **Last Updated:** 2026-04-25
 
 ## Table of Contents
@@ -24,12 +24,12 @@ The security of the Windows Security Audit Project and the systems it runs on is
 
 This project's design principles directly support security:
 
-- **Zero external runtime dependencies** — no supply-chain risk from third-party packages
-- **Read-only by default** — system changes require explicit opt-in
-- **Multiple safety gates** — auto-remediation requires `YES` confirmation
-- **Rollback support** — every remediation can generate inverse-operations script
-- **Comprehensive audit logging** — all actions logged to file
-- **Open source** — full code transparency for inspection
+- **Zero external runtime dependencies** -- no supply-chain risk from third-party packages
+- **Read-only by default** -- system changes require explicit opt-in
+- **Multiple safety gates** -- auto-remediation requires `YES` confirmation
+- **Rollback support** -- every remediation can generate inverse-operations script
+- **audit logging** -- all actions logged to file
+- **Open source** -- full code transparency for inspection
 
 ---
 
@@ -63,7 +63,7 @@ We recommend always using the latest release version for the most up-to-date sec
 - **Rollback support:** When `-RollbackPath <path>` is specified, an inverse-script is generated alongside auto-remediation for reversal.
 - Accesses system configuration and security settings (registry, services, audit policy, WMI/CIM, certificates, etc.)
 - Generates reports containing sensitive system information
-- Requires administrator privileges for comprehensive checks
+- Requires administrator privileges for checks
 - All remediations are logged to the audit log file
 
 **Test First:**
@@ -202,12 +202,12 @@ The script's primary mode is **read-only**. Without remediation switches, no sys
 
 When remediation is enabled, the script applies multiple safety layers:
 
-1. **Mode opt-in required** — at least one of `-RemediateIssues`, `-RemediateIssues_Fail`, `-RemediateIssues_Warning`, `-RemediateIssues_Info`, or `-RemediationBundle` must be present
-2. **Pre-execution impact summary** — reboot, logoff, service-restart, network, and destructive-action counts are displayed
-3. **Mandatory `YES` confirmation** — auto-remediation cannot proceed without explicit user confirmation
-4. **Per-item prompting** in interactive mode — every remediation is reviewed individually
-5. **Rollback script generation** — `-RollbackPath` captures pre-state before any modifications
-6. **Logging** — every action is recorded with timestamp, severity, target, and result
+1. **Mode opt-in required** -- at least one of `-RemediateIssues`, `-RemediateIssues_Fail`, `-RemediateIssues_Warning`, `-RemediateIssues_Info`, or `-RemediationBundle` must be present
+2. **Pre-execution impact summary** -- reboot, logoff, service-restart, network, and destructive-action counts are displayed
+3. **Mandatory `YES` confirmation** -- auto-remediation cannot proceed without explicit user confirmation
+4. **Per-item prompting** in interactive mode -- every remediation is reviewed individually
+5. **Rollback script generation** -- `-RollbackPath` captures pre-state before any modifications
+6. **Logging** -- every action is recorded with timestamp, severity, target, and result
 
 ### Zero External Dependencies
 
@@ -217,11 +217,11 @@ The framework runs on pure PowerShell standard library. No external HTTP request
 
 The framework's threat model assumes:
 
-- **Trusted operator** — the user invoking the script is authorized to audit/remediate the target system
-- **Untrusted target** — the system being audited may have compromised configuration (this is what the audit detects)
-- **Trusted host PowerShell** — the host PowerShell environment is not adversarial
-- **Trusted disk** — the script files have not been tampered with (verify checksums)
-- **Authenticated session** — the user has authenticated to the system (Windows logon)
+- **Trusted operator** -- the user invoking the script is authorized to audit/remediate the target system
+- **Untrusted target** -- the system being audited may have compromised configuration (this is what the audit detects)
+- **Trusted host PowerShell** -- the host PowerShell environment is not adversarial
+- **Trusted disk** -- the script files have not been tampered with (verify checksums)
+- **Authenticated session** -- the user has authenticated to the system (Windows logon)
 
 ---
 
@@ -242,7 +242,7 @@ The script focuses on Windows configuration security. It does NOT:
 
 ### Detection Limitations
 
-- **False negatives**: A passing check does not guarantee absence of a vulnerability — only that the specific configuration item under test is set as expected. Use multiple frameworks via `-Modules All` to maximize coverage.
+- **False negatives**: A passing check does not guarantee absence of a vulnerability -- only that the specific configuration item under test is set as expected. Use multiple frameworks via `-Modules All` to maximize coverage.
 - **False positives**: Some checks may flag findings that are mitigated by compensating controls in your environment. The `-ShowCompensatingControls` switch helps identify these.
 - **Environmental context**: Some findings have different severity in different environments (e.g., a domain controller vs. a workstation). The `-ShowRiskPriority` switch incorporates exposure context.
 - **Snapshot in time**: A clean audit at one moment doesn't guarantee continued compliance. Schedule regular re-audits and use `-Baseline` for drift detection.
@@ -266,8 +266,8 @@ The script focuses on Windows configuration security. It does NOT:
 
 This project follows industry security best practices:
 
-- **OWASP Secure Coding Practices** — input validation, error handling, least privilege
-- **CWE/SANS Top 25** — defense against common weakness enumeration
+- **OWASP Secure Coding Practices** -- input validation, error handling, least privilege
+- **CWE/SANS Top 25** -- defense against common weakness enumeration
 - **NIST SP 800-53 controls** for software development:
   - SA-11 Developer Security Testing
   - SA-15 Development Process, Standards, and Tools
