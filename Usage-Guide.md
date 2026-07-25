@@ -1,8 +1,8 @@
 # Usage Guide
 
-Comprehensive guide to using the Windows Security Audit Script for security assessment, compliance validation, and remediation across the 16 supported frameworks.
+Guide to using the Windows Security Audit Project for security assessment, compliance validation, and remediation across the 16 supported frameworks.
 
-**Version:** 6.1.2
+**Version:** 6.6.0
 **Last Updated:** 2026-04-25
 
 ## Table of Contents
@@ -43,7 +43,7 @@ Comprehensive guide to using the Windows Security Audit Script for security asse
 # Apply remediation bundle
 .\Windows-Security-Audit.ps1 -RemediationBundle EssentialEightLevel1 -AutoRemediate -RollbackPath .\rollback.ps1
 
-# Show comprehensive help
+# Show help
 .\Windows-Security-Audit.ps1 -Help
 ```
 
@@ -53,7 +53,7 @@ Comprehensive guide to using the Windows Security Audit Script for security asse
 
 ### Full Parameter Reference
 
-The orchestrator accepts 25 named parameters plus support for free-form help invocation forms.
+The orchestrator accepts 34 named parameters, plus an internal catch-all that implements the free-form help invocation forms.
 
 #### Core Parameters
 
@@ -63,17 +63,36 @@ The orchestrator accepts 25 named parameters plus support for free-form help inv
 | `-OutputPath` | String | `.\reports\audit-yyyyMMdd-HHmmss` | Path/base name for output files (extension auto-appended). |
 | `-OutputFormat` | String | `HTML` | One of: `HTML`, `JSON`, `CSV`, `XML`, `Console`, `All`. |
 | `-ListModules` | Switch | `False` | Print list of available modules and exit. |
+| `-Profile` | String | (none) | Run a role profile's module set: `Workstation`, `MemberServer`, `DomainController`, `ServerCore`, `Minimal`, `Full`. An explicit `-Modules` value always wins over `-Profile`. |
+| `-ListProfiles` | Switch | `False` | Print the audit profile catalog (module sets) and exit. |
+| `-AssetCriticality` | Int | (role-derived) | Business criticality of this host, 1 (lowest) to 10 (highest). Feeds the risk-priority score so that findings on a high-value asset rank above identical findings on a low-value one. When omitted, criticality is derived from the host role: 10 for a domain controller, 5 otherwise. Requires `-ShowRiskPriority` to affect output. |
+| `-ComplianceThreshold` | Double | `70` | Weighted compliance percentage at or above which a module, and the overall posture, is reported as PASS. The resulting verdict appears in the console summary and in the HTML, JSON, and XML reports. Changing it does not alter the computed percentages, only the PASS/FAIL verdict drawn from them. |
+
+#### Reporting Parameters (v6.3.0+)
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `-SplitReports` | Switch | `False` | Additionally emit one tailored report per framework under `reports\by-framework\`, each using that framework's native grouping and scoring. Companion CSV/JSON/XML are produced according to `-OutputFormat`. |
+| `-SplitOnly` | Switch | `False` | Emit only the per-framework reports and skip the combined report. Implies `-SplitReports`. |
+| `-AttackSurfaceReport` | Switch | `False` | Additionally emit the attack-surface assessment report (`reports\attack-surface-*.html`): ten exposure domains scored from the audit findings, with cross-domain highlights. |
 
 #### Help Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `-Help` | Switch | Display comprehensive 10-section help screen. |
+| `-Help` | Switch | Display 10-section help screen. |
 | `-H` | Switch | Alias for `-Help`. |
 | `-?` | Switch | Alias for `-Help`. |
 | `-ShowHelp` | Switch | Alias for `-Help`. |
 
-Plus help can be invoked as `help`, `-help`, `--help`, `--h`, `/?`, `/help`, `/h` via `[Parameter(ValueFromRemainingArguments=$true)]`.
+Help is invoked as `-Help`, `-H`, `-help`, `-h`, `-ShowHelp`, or `-?` (`Help` and `H` are declared aliases of
+`-ShowHelp`; PowerShell resolves `-help`/`-h` to them case-insensitively, and
+handles `-?` itself).
+
+> **Note:** bare-token forms such as `help`, `--help`, `--h`, `/?` and `/help`
+> are **not** accepted. `-Modules` is the first positional parameter and carries
+> a `ValidateSet`, so an unprefixed token binds to it and is rejected before the
+> remaining-arguments catch-all is reached. Use one of the prefixed forms above.
 
 #### Performance Parameters
 
@@ -104,8 +123,9 @@ Plus help can be invoked as `help`, `-help`, `--help`, `--h`, `/?`, `/help`, `/h
 | `-RemediateIssues_Info` | Switch | `False` | Remediate only `Info`-status findings. |
 | `-AutoRemediate` | Switch | `False` | Apply remediations without per-item prompting (still requires `YES` confirmation). |
 | `-RemediationFile` | String | (none) | JSON file containing specific issues to remediate (typically exported from HTML report). |
-| `-RemediationBundle` | String | (none) | Predefined bundle: `DisableLegacyProtocols`, `HardenAuthentication`, `EnableAuditLogging`, `LockDownRDP`, `EssentialEightLevel1`. |
-| `-RollbackPath` | String | (none) | Path to write inverse-operation rollback script. |
+| `-RemediationBundle` | String | (none) | Apply a named bundle. Current bundles: `CredentialHardening`, `SmbHardening`, `DefenderBaseline`, `AuditVisibility`, `AccountPolicy`, `UacBaseline`, `RemoteAccessHardening`, `PatchAndTime`, `MediaAndAutorun`, `EncryptionAtRest`. The v6.1 names (`DisableLegacyProtocols`, `HardenAuthentication`, `EnableAuditLogging`, `LockDownRDP`, `EssentialEightLevel1`) remain accepted as deprecated aliases. |
+| `-ListBundles` | Switch | `False` | Print the remediation bundle catalog with aggregate impact, confirmation tier, and the deprecated alias mapping, then exit. |
+| `-RollbackPath` | String | (none) | Path to write the rollback script. When findings resolve to canonical topics, the script restores captured pre-change state in reverse order; otherwise it falls back to inverse-operation commands derived from the forward command. |
 | `-ExportGPO` | String | (none) | Path to write Group Policy `.pol` file from registry remediations. |
 
 #### v6.1 Enrichment Parameters
@@ -171,7 +191,7 @@ Plus help can be invoked as `help`, `-help`, `--help`, `--h`, `/?`, `/help`, `/h
 | `pcidss` | PCI DSS v4.0/v4.0.1 + PIN Security + 3DS | 279 |
 | `soc2` | SOC 2 Trust Service Criteria | 162 |
 | `stig` | DISA STIGs + SRG cross-mapping | 225 |
-| **TOTAL** | **16 frameworks** | **3,994** |
+| **TOTAL** | **16 frameworks** | **4,053** |
 
 ### Module Selection Examples
 
@@ -266,12 +286,12 @@ Plus help can be invoked as `help`, `-help`, `--help`, `--h`, `/?`, `/help`, `/h
 
 The HTML report's **Export** toolbar offers six additional formats:
 
-1. **CSV** — flat tabular export
-2. **Excel (.xls)** — opens directly in Microsoft Excel
-3. **JSON** — same shape as native JSON
-4. **XML Workbook** — XSL-styled XML
-5. **SIEM XML** — SIEM-compatible structured XML
-6. **Plain Text (.txt)** — human-readable text dump
+1. **CSV** -- flat tabular export
+2. **Excel (.xls)** -- opens directly in Microsoft Excel
+3. **JSON** -- same shape as native JSON
+4. **XML Workbook** -- XSL-styled XML
+5. **SIEM XML** -- SIEM-compatible structured XML
+6. **Plain Text (.txt)** -- human-readable text dump
 
 Selective export by checking individual rows or filtering by module/category before clicking Export.
 
@@ -302,6 +322,21 @@ Modules run one at a time; the shared data cache pre-populates registry, service
 
 The orchestrator uses RunspacePool concurrency. Worker count is automatically clamped to `min($Workers, $modulesToRun.Count, 16)`.
 
+### Post-Execution Pipeline (v6.5.0)
+
+The enrichment phases run as a single composed pipeline that records how long
+each phase took. Combining `-ShowProfile` with any enrichment switch prints a
+per-phase timing table, so a slow phase is attributable rather than hidden
+inside total runtime:
+
+```powershell
+.\Windows-Security-Audit.ps1 -ShowRiskPriority -ShowCorrelations -ShowProfile
+```
+
+Phases that were not requested are reported as skipped with a reason rather
+than silently omitted, and a phase that fails is recorded as an error without
+aborting the remaining phases or the report generation.
+
 ### Performance Profiling
 
 ```powershell
@@ -329,7 +364,7 @@ Sample output:
 
 ## Logging
 
-### Default Behavior (v6.1.2+)
+### Default Behavior
 
 Without specifying `-LogFile`, the script automatically generates a timestamped log file:
 ```
@@ -371,7 +406,7 @@ Console output is mirrored to this file with color-coded format.
 
 ## Help System
 
-### Comprehensive Help
+### Help
 
 ```powershell
 # Multiple equivalent invocations
@@ -381,7 +416,7 @@ Console output is mirrored to this file with color-coded format.
 .\Windows-Security-Audit.ps1 -ShowHelp
 .\Windows-Security-Audit.ps1 help
 .\Windows-Security-Audit.ps1 -help
-.\Windows-Security-Audit.ps1 --help
+.\Windows-Security-Audit.ps1 -help
 .\Windows-Security-Audit.ps1 --h
 .\Windows-Security-Audit.ps1 /?
 .\Windows-Security-Audit.ps1 /help
@@ -464,23 +499,59 @@ Pre-confirmation summary:
 Type YES to proceed, or anything else to cancel:
 ```
 
-### Remediation Bundles (v6.1.0+)
+### Remediation Bundles (v6.4.0)
 
-| Bundle | Coverage |
-|--------|----------|
-| **DisableLegacyProtocols** | SMBv1, TLS 1.0/1.1, SSLv2/3, LLMNR, NetBIOS, LM hash, NTLMv1, RC4, 3DES |
-| **HardenAuthentication** | UAC, LSA Protection, Credential Guard, NTLM levels, Anonymous, Cached Logons, Password Policy, WDigest |
-| **EnableAuditLogging** | Process Creation, ScriptBlockLogging, ModuleLogging, Transcription, Audit Policy, Event Log Size |
-| **LockDownRDP** | RDP enable, NLA, MinEncryption, SecurityLayer, IdleTimeout, MaxIdleTime |
-| **EssentialEightLevel1** | ACSC E1-E8: AppControl, Patch Apps, Macros, App Hardening, Admin Privs, Patch OS, MFA, Backups |
+Bundles group related remediation topics into a single hardening unit. Each bundle
+carries an aggregate impact derived from its member topics, which in turn determines
+the confirmation tier required before anything is applied. Run `-ListBundles` to print
+the catalog with live impact and tier values.
+
+| Bundle | Coverage | Typical tier |
+|--------|----------|--------------|
+| **CredentialHardening** | LSA Protection, WDigest plaintext caching, NTLM levels, NTLMv1-derived SSO, anonymous enumeration | 2 Elevated |
+| **SmbHardening** | SMBv1 removal, mandatory SMB server signing | 2 Elevated |
+| **DefenderBaseline** | Real-time protection, signature currency, network protection, controlled folder access | 2 Elevated |
+| **AuditVisibility** | Script block logging, logon auditing, audit policy change auditing, security log sizing, event log service | 1 Standard |
+| **AccountPolicy** | Password length and history, lockout threshold, Guest account, inactivity lock | 1 Standard |
+| **UacBaseline** | UAC enablement, secure-desktop admin consent prompting | 2 Elevated |
+| **RemoteAccessHardening** | RDP Network Level Authentication | 2 Elevated |
+| **PatchAndTime** | Automatic updates, time service health | 1 Standard |
+| **MediaAndAutorun** | AutoRun/AutoPlay disablement across drive types | 1 Standard |
+| **EncryptionAtRest** | BitLocker system-drive encryption | 3 Critical |
+
+**Deprecated v6.1 bundle names.** The original five names remain accepted and map onto
+the bundles above, emitting a deprecation notice. Existing command lines continue to
+work unchanged:
+
+| v6.1 name | Maps to |
+|-----------|---------|
+| `DisableLegacyProtocols` | `SmbHardening` |
+| `HardenAuthentication` | `CredentialHardening` + `UacBaseline` |
+| `EnableAuditLogging` | `AuditVisibility` |
+| `LockDownRDP` | `RemoteAccessHardening` |
+| `EssentialEightLevel1` | `PatchAndTime` + `EncryptionAtRest` + `DefenderBaseline` + `MediaAndAutorun` |
 
 ```powershell
-# Legacy protocol hardening
-.\Windows-Security-Audit.ps1 -RemediationBundle DisableLegacyProtocols -AutoRemediate
+# Print the bundle catalog with impact and confirmation tier
+.\Windows-Security-Audit.ps1 -ListBundles
 
-# Essential Eight L1 with rollback
-.\Windows-Security-Audit.ps1 -RemediationBundle EssentialEightLevel1 -AutoRemediate -RollbackPath .\e8-rollback.ps1
+# SMB hardening with state-capture rollback
+.\Windows-Security-Audit.ps1 -RemediationBundle SmbHardening -AutoRemediate -RollbackPath .\smb-rollback.ps1
+
+# Deprecated name still works (maps to SmbHardening, prints a deprecation notice)
+.\Windows-Security-Audit.ps1 -RemediationBundle DisableLegacyProtocols -AutoRemediate
 ```
+
+**Confirmation tiers.** Tier requirements are additive on top of the existing `YES`
+gate; they never replace it.
+
+| Tier | Impact | Additional confirmation |
+|------|--------|-------------------------|
+| 1 Standard | None, RestartService | `YES` only |
+| 2 Elevated | RequireReboot, BreakSessions | Typed `ACKNOWLEDGE` |
+| 3 Critical | BreakNetwork, BreakBoot | Typed `PREREQUISITES MET` and `I ACCEPT THE RISK` |
+
+A bundle whose impact cannot be determined is treated as Tier 3.
 
 ### Targeted Remediation from HTML Report
 
@@ -538,9 +609,9 @@ The HTML report's Drift Analysis panel shows:
 
 ### Use Cases
 
-- **Quarterly audits** — capture Q1 baseline, compare Q2/Q3/Q4
-- **Pre/post change validation** — capture before patch deployment, compare after
-- **Compliance evidence** — show regulators "we maintained X% compliance from Date A to Date B"
+- **Quarterly audits** -- capture Q1 baseline, compare Q2/Q3/Q4
+- **Pre/post change validation** -- capture before patch deployment, compare after
+- **Compliance evidence** -- show regulators "we maintained X% compliance from Date A to Date B"
 
 ---
 
@@ -570,11 +641,11 @@ Note: only registry-modifying remediations are exported.
 ```
 
 Adds 1-100 score to each finding:
-- **80-100** — Critical priority (Critical/High severity + high exploitability + internet-facing)
-- **60-79** — High priority
-- **40-59** — Medium priority
-- **20-39** — Low priority
-- **1-19** — Informational
+- **80-100** -- Critical priority (Critical/High severity + high exploitability + internet-facing)
+- **60-79** -- High priority
+- **40-59** -- Medium priority
+- **20-39** -- Low priority
+- **1-19** -- Informational
 
 ### Cross-Framework Correlations
 
@@ -585,11 +656,11 @@ Adds 1-100 score to each finding:
 Groups findings testing the same underlying control:
 ```
 [Correlation: SMBv1 Disabled]
-  Tested by 7 modules — all PASS
+  Tested by 7 modules -- all PASS
   Modules: core, stig, ms, nsa, cisa, hipaa, enisa
 
 [Correlation: BitLocker Active on System Drive]
-  Tested by 10 modules — 8 PASS, 2 FAIL
+  Tested by 10 modules -- 8 PASS, 2 FAIL
   PASS: core, stig, ms, nist, hipaa, gdpr, iso27001, pcidss
   FAIL: cmmc, acsc
 ```
@@ -603,7 +674,7 @@ Groups findings testing the same underlying control:
 Flags Fail findings where related controls compensate:
 ```
 [Compensating Control Detected]
-  Failed check:    LSA Protection (RunAsPPL) — Fail
+  Failed check:    LSA Protection (RunAsPPL) -- Fail
   Compensated by:  Credential Guard active (passes)
   Mitigation:     Credential Guard provides VBS-isolated credential storage
 ```
@@ -624,7 +695,7 @@ Flags Fail findings where related controls compensate:
 .\Windows-Security-Audit.ps1 -Modules core -OutputFormat HTML
 ```
 
-### Comprehensive Compliance Audit
+### Compliance Audit
 
 ```powershell
 .\Windows-Security-Audit.ps1 -Parallel -Workers 8 -OutputFormat All -ShowRiskPriority -ShowCorrelations
@@ -777,15 +848,15 @@ index = security
 
 1. Enable parallel execution: `-Parallel -Workers 8`
 2. Keep cache enabled (default; never use `-NoCache` in production)
-3. For repeated audits, the cache warming dominates total time — use `-ShowProfile` to identify slow modules
+3. For repeated audits, the cache warming dominates total time -- use `-ShowProfile` to identify slow modules
 4. Use `-Modules` to scope audits when full coverage isn't needed
 
 ---
 
 **See also:**
-- [USAGE_GUIDE.md (top-level)](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/USAGE_GUIDE.md) — extended usage walkthrough
-- [Quick Start Guide](Quick-Start-Guide) — 5-minute setup
-- [Module Documentation](Module-Documentation) — per-module details
-- [Output Reference](Output-Reference) — full output schema
-- [Architecture and Design](Architecture-and-Design) — internal architecture
-- [Troubleshooting Guide](Troubleshooting-Guide) — problem resolution
+- [USAGE_GUIDE.md (top-level)](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/USAGE_GUIDE.md) -- extended usage walkthrough
+- [Quick Start Guide](Quick-Start-Guide) -- 5-minute setup
+- [Module Documentation](Module-Documentation) -- per-module details
+- [Output Reference](Output-Reference) -- full output schema
+- [Architecture and Design](Architecture-and-Design) -- internal architecture
+- [Troubleshooting Guide](Troubleshooting-Guide) -- problem resolution
