@@ -2,9 +2,9 @@
 
 reference for every security audit module in the framework. Each module is fully self-contained and can be invoked standalone or via the orchestrator. All modules conform to the 9-field result-object schema documented in [Output Reference](Output-Reference).
 
-**Version:** 6.6.0
+**Version:** 6.7.0
 **Total modules:** 16
-**Total checks:** 4,053
+**Total checks:** 4,065
 **Total module code:** ~36,000 lines
 
 ## Table of Contents
@@ -45,14 +45,14 @@ reference for every security audit module in the framework. Each module is fully
 | `module-gdpr.ps1` | GDPR Technical Measures | 182 | GDPR Art. 32 technical and organisational measures |
 | `module-hipaa.ps1` | HIPAA Security Rule | 241 | 45 CFR Part 164 Subpart C; Jan 2025 NPRM as labelled indicators |
 | `module-iso27001.ps1` | ISO/IEC 27001 | 285 | ISO/IEC 27001:2022 incl. Amd 1:2024, with 27002:2022 guidance |
-| `module-ms.ps1` | Microsoft Security Baselines | 385 | Windows 11 25H2 and Server 2025 v2602 baselines |
+| `module-ms.ps1` | Microsoft Security Baselines | 397 | Windows 11 25H2 and Server 2025 v2602 baselines |
 | `module-ms-defenderatp.ps1` | Microsoft Defender for Endpoint | 154 | Defender for Endpoint configuration and per-rule ASR inventory |
 | `module-nist.ps1` | NIST Frameworks | 526 | SP 800-53 Rev 5 Release 5.2.0, CSF 2.0, SP 800-171, 800-207, 800-161 |
 | `module-nsa.ps1` | NSA Cybersecurity Guidance | 224 | NSA CSI guidance incl. BlackLotus (CVE-2023-24932) mitigation |
 | `module-pcidss.ps1` | PCI DSS | 287 | PCI DSS v4.0.1, sole active version since 2024-12-31 |
 | `module-soc2.ps1` | SOC 2 | 161 | AICPA 2017 TSC with 2022 Revised Points of Focus |
 | `module-stig.ps1` | DISA STIGs | 234 | Windows 11 STIG V2R8, Windows 10 STIG V3R6, Server STIGs |
-| **Total** | **16 modules** | **4,053** | |
+| **Total** | **16 modules** | **4,065** | |
 
 Check counts are the number of assessments *defined* in each module. The number
 **executed** on a given host is lower and host-dependent: many checks are conditional
