@@ -1,9 +1,9 @@
-# Usage Guide
+<h1 align="center">Usage Guide</h1>
 
-Guide to using the Windows Security Audit Project for security assessment, compliance validation, and remediation across the 16 supported frameworks.
+guide to using the Windows Security Audit Project for security assessment, compliance validation, and remediation across the 16 supported frameworks.
 
-**Version:** 6.6.0
-**Last Updated:** 2026-04-25
+**Version:** 6.7.0
+**Last Updated:** 2026-09-15
 
 ## Table of Contents
 
@@ -63,7 +63,7 @@ The orchestrator accepts 34 named parameters, plus an internal catch-all that im
 | `-OutputPath` | String | `.\reports\audit-yyyyMMdd-HHmmss` | Path/base name for output files (extension auto-appended). |
 | `-OutputFormat` | String | `HTML` | One of: `HTML`, `JSON`, `CSV`, `XML`, `Console`, `All`. |
 | `-ListModules` | Switch | `False` | Print list of available modules and exit. |
-| `-Profile` | String | (none) | Run a role profile's module set: `Workstation`, `MemberServer`, `DomainController`, `ServerCore`, `Minimal`, `Full`. An explicit `-Modules` value always wins over `-Profile`. |
+| `-AuditProfile` (alias `-Profile`) | String | (none) | Run a role profile's module set: `Workstation`, `MemberServer`, `DomainController`, `ServerCore`, `Minimal`, `Full`. An explicit `-Modules` value always wins over `-Profile`. |
 | `-ListProfiles` | Switch | `False` | Print the audit profile catalog (module sets) and exit. |
 | `-AssetCriticality` | Int | (role-derived) | Business criticality of this host, 1 (lowest) to 10 (highest). Feeds the risk-priority score so that findings on a high-value asset rank above identical findings on a low-value one. When omitted, criticality is derived from the host role: 10 for a domain controller, 5 otherwise. Requires `-ShowRiskPriority` to affect output. |
 | `-ComplianceThreshold` | Double | `70` | Weighted compliance percentage at or above which a module, and the overall posture, is reported as PASS. The resulting verdict appears in the console summary and in the HTML, JSON, and XML reports. Changing it does not alter the computed percentages, only the PASS/FAIL verdict drawn from them. |
@@ -191,7 +191,7 @@ handles `-?` itself).
 | `pcidss` | PCI DSS v4.0/v4.0.1 + PIN Security + 3DS | 279 |
 | `soc2` | SOC 2 Trust Service Criteria | 162 |
 | `stig` | DISA STIGs + SRG cross-mapping | 225 |
-| **TOTAL** | **16 frameworks** | **4,053** |
+| **TOTAL** | **16 frameworks** | **4,065** |
 
 ### Module Selection Examples
 
