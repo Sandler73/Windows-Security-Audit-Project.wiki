@@ -1,6 +1,6 @@
 # Development Guide
 
-guide for developers contributing to the Windows Security Audit Project project.
+A guide for developers contributing to the Windows Security Audit Project.
 
 ## Table of Contents
 
@@ -216,7 +216,7 @@ Windows-Security-Audit-Project/
             └── release.yml
 ```
 
-**Total:** 18 PowerShell files (1 orchestrator + 1 shared library + 16 modules) totaling ~38,000 lines and 4,053 security checks.
+**Total:** 18 PowerShell files (1 orchestrator + 1 shared library + 16 modules) totaling ~38,000 lines and 4,065 security checks.
 
 ### Component Responsibilities
 
@@ -358,7 +358,7 @@ Copy this template to your new module:
 ```powershell
 # Module-FrameworkName.ps1
 # Brief Description
-# Version: 6.6.0
+# Version: 6.7.0
 # Based on: Framework Name and Version
 
 <#
@@ -377,7 +377,7 @@ Copy this template to your new module:
 
 .NOTES
     Author: Your Name
-    Version: 6.6.0
+    Version: 6.7.0
     Based on: Framework Name Version X.X
     Last Updated: YYYY-MM-DD
 #>
@@ -1165,7 +1165,7 @@ Measure-Command {
 
 .NOTES
     Author: Your Name
-    Version: 6.6.0
+    Version: 6.7.0
     Based on: Framework Name Version 1.0
     Last Updated: 2026-07-25
     
@@ -1298,7 +1298,7 @@ Before submitting a pull request:
 
 ## Version History
 
-**Version 6.6.0** (Current)
+**Version 6.7.0** (Current)
 - Added result validation and normalization system
 - Enhanced remediation with auto-mode and targeted fixing
 - Improved HTML report with dark mode and export options
