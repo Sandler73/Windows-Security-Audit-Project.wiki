@@ -68,7 +68,7 @@ cd C:\Path\To\Windows-Security-Audit-Project
 ```
 
 **What happens next:**
-1. ⏱️ Script runs for ~60-90 seconds with parallel execution (~75-150 seconds sequential), totaling 4,053 checks across 16 modules
+1. ⏱️ Script runs for ~60-90 seconds with parallel execution (~75-150 seconds sequential), totaling 4,065 checks across 16 modules
 2. 📊 Progress displays in real-time with color-coded results
 3. 📄 HTML report saved in `.\reports\` (does not auto-open; open manually)
 4. 📋 JSON companion file generated alongside HTML
@@ -159,7 +159,7 @@ Results are categorized into 5 status levels:
 
 ## Available Security Modules
 
-The script includes 16 compliance framework modules totaling 4,053 security checks:
+The script includes 16 compliance framework modules totaling 4,065 security checks:
 
 | Module | Description | Checks |
 |--------|-------------|--------|
@@ -532,7 +532,7 @@ Each module displays statistics upon completion:
 
 ## Version Information
 
-**Current Version:** 6.6.0
+**Current Version:** 6.7.0
 
 **What's New in v6.1.x:**
 - ✅ Risk Priority Scoring -- 1-100 score combining severity, exploitability, exposure, asset criticality (`-ShowRiskPriority`)
@@ -544,4 +544,4 @@ Each module displays statistics upon completion:
 - ✅ Remediation Bundles -- `DisableLegacyProtocols`, `HardenAuthentication`, `EnableAuditLogging`, `LockDownRDP`, `EssentialEightLevel1`
 - ✅ Help -- in-script help via `-Help`, `-H`, `-help`, `-h`, `-ShowHelp` or `-?` (prefixed forms only)
 - ✅ Auto-Logging -- log file auto-generated when `-LogFile` omitted; color-coded console output by default
-- ✅ +795 New Checks -- every module expanded; total now 4,053 across 16 modules
+- ✅ +795 New Checks -- every module expanded; total now 4,065 across 16 modules
