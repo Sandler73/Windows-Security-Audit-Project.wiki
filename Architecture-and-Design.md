@@ -2,7 +2,7 @@
 
 This document describes the internal architecture, design rationale, and runtime behavior of the Windows Security Audit Project framework. It complements the user-facing [Usage Guide](Usage-Guide) and [Module Documentation](Module-Documentation) by providing the detailed mental model needed to extend, debug, or integrate with the framework.
 
-**Version:** 6.6.0
+**Version:** 6.7.0
 **Audience:** Contributors, security engineers integrating the framework, anyone tracing execution behavior
 
 ---
@@ -163,12 +163,12 @@ graph LR
     subgraph Analysis["Analysis and reporting components"]
         PIPE[audit-pipeline.ps1<br/>Invoke-AuditPipeline<br/>Get-PipelineSummary]
         RT[report-templates.ps1<br/>Export-FrameworkReports<br/>New-FrameworkReportHtml]
-        AS[attack-surface.ps1<br/>Build-AttackSurface<br/>Export-AttackSurfaceReport]
+        AS[attack-surface.ps1<br/>New-AttackSurface<br/>Export-AttackSurfaceReport]
     end
 
     subgraph Remediation["Remediation components"]
         CR[canonical-remediations.ps1<br/>Get-RemediationTopic<br/>Get-CanonicalRemediation]
-        RL[remediation-library.ps1<br/>Get-RemediationEntry<br/>Build-RemediationPlan<br/>Test-RemediationApplied]
+        RL[remediation-library.ps1<br/>Get-RemediationEntry<br/>New-RemediationPlan<br/>Test-RemediationApplied]
         RB[remediation-bundles.ps1<br/>Get-BundlePlan<br/>Resolve-BundleName]
         RG[rollback-generator.ps1<br/>Invoke-RollbackCapture<br/>New-RollbackScript]
     end
@@ -488,13 +488,13 @@ graph TB
 | Audit policy subcategory | ~150ms | ~1ms | 150x |
 | Registry value | ~5ms | ~0.05ms | 100x |
 | Password policy field | ~40ms | ~0.1ms | 400x |
-| Full audit (4,053 checks) | ~250s estimated | ~75s typical | ~3.3x overall |
+| Full audit (4,065 checks) | ~250s estimated | ~75s typical | ~3.3x overall |
 
 ---
 
 ## Result Object Schema
 
-Every check produces a 9-field PSCustomObject. All 4,053 checks across 16 modules conform to this schema:
+Every check produces a 9-field PSCustomObject. All 4,065 checks across 16 modules conform to this schema:
 
 ```mermaid
 classDiagram
@@ -625,16 +625,16 @@ flowchart TB
 
     PIPE{{"Invoke-AuditPipeline<br/>composed post-execution pass"}}
 
-    P1["Phase 1 -- Compliance scoring<br/>reuses upstream scores when supplied"]
+    P1["Pipeline phase 1 -- Compliance scoring<br/>reuses upstream scores when supplied"]
     P2{"-ShowRiskPriority?"}
-    P2Y["Phase 2 -- Get-RiskPriorityScore<br/>severity + exploitability + exposure<br/>+ asset criticality (-AssetCriticality)"]
+    P2Y["Pipeline phase 2 -- Get-RiskPriorityScore<br/>severity + exploitability + exposure<br/>+ asset criticality (-AssetCriticality)"]
     P3{"-ShowCorrelations?"}
-    P3Y["Phase 3 -- Find-CrossFrameworkCorrelations"]
+    P3Y["Pipeline phase 3 -- Find-CrossFrameworkCorrelations"]
     P4{"-ShowCompensatingControls?"}
-    P4Y["Phase 4 -- Find-CompensatingControls"]
+    P4Y["Pipeline phase 4 -- Find-CompensatingControls"]
     TS["Fix run timestamp<br/>(before drift, which embeds it)"]
     P5{"-Baseline provided?"}
-    P5Y["Phase 5 -- Compare-ToBaseline<br/>new / resolved / regressions"]
+    P5Y["Pipeline phase 5 -- Compare-ToBaseline<br/>new / resolved / regressions"]
 
     OUT["PipelineResult<br/>results + scores + enrichment<br/>+ per-phase timing + metadata"]
     SUMM["Get-PipelineSummary<br/>machine-readable payload"]
@@ -776,7 +776,7 @@ graph TB
     TOPICS["Get-ResolvedBundleTopics<br/>select findings by classified topic"]
 
     CLASSIFY["Get-RemediationTopic<br/>classify finding to a canonical topic"]
-    PLAN["Build-RemediationPlan<br/>order lowest-impact first<br/>aggregate max impact"]
+    PLAN["New-RemediationPlan<br/>order lowest-impact first<br/>aggregate max impact"]
 
     TIER{"Confirmation tier<br/>from declared impact"}
     T1["Tier 1 -- Standard<br/>typed YES"]
@@ -834,7 +834,7 @@ graph TB
     SPLITFMT["Format-aware companions<br/>CSV / JSON / XML per framework"]
 
     ASSW{"-AttackSurfaceReport?"}
-    ASBUILD["Build-AttackSurface<br/>10 exposure domains"]
+    ASBUILD["New-AttackSurface<br/>10 exposure domains"]
     ASRENDER["Export-AttackSurfaceReport"]
 
     OUT1["reports/&lt;host&gt;/<br/>Windows-Security-Audit-&lt;host&gt;-&lt;date&gt;.html|json|csv|xml"]
@@ -1087,9 +1087,8 @@ topic first, then reference it from a bundle.
 | `modules/module-stig.ps1` | 2,411 | 6 | 234 checks |
 | `tests/` (15 Pester files) | 2,763 | - | Component, schema, and integration contracts |
 
-**Totals:** 28 PowerShell files excluding tests | 48,849 lines | 4,053 defined checks across 16 compliance modules.
+**Totals:** 28 PowerShell files excluding tests | 49,150 lines | 4,065 defined checks across 16 compliance modules.
 
 The number of checks *executed* on a given host is lower and host-dependent: many
 are conditional on installed roles, features, and privilege level. These figures are
 regenerated from source; `tasks/sync_function.md` carries the per-file manifest.
-
