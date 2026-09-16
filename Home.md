@@ -5,7 +5,7 @@
 </p>
 
 
-# Windows Security Audit Project - Documentation
+<h1 align="center">Windows Security Audit Project</h1># Windows Security Audit Project - Documentation</h1>
 
 Welcome to the documentation for the Windows Security Audit Project! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
 
