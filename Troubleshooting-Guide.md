@@ -359,7 +359,7 @@ Get-Content ".\reports\audit-*.json" | ConvertFrom-Json | ConvertTo-Json -Depth 
 
 ### Script Takes a Very Long Time (>10 minutes)
 
-**Normal Duration (v6.6.0 with 4,053 checks across 16 modules):**
+**Normal Duration (v6.7.0 with 4,065 checks across 16 modules):**
 - Sequential execution: ~75-150 seconds
 - Parallel execution (`-Parallel -Workers 8`): ~60-90 seconds
 
