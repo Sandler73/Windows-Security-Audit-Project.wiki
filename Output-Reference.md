@@ -159,7 +159,7 @@ Start-Process "firefox.exe" ".\Windows-Security-Audit-*.html"
 **Visual Status Cards:**
 ```
 ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
-│     4053     │  │     487      │  │      34      │  │      18      │
+│     4065     │  │     487      │  │      34      │  │      18      │
 │ Total Checks │  │    Passed    │  │    Failed    │  │   Warnings   │
 └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
 
@@ -492,7 +492,7 @@ The JSON report contains **structured, machine-readable data** designed for auto
     "ScanDate": "2026-04-25 14:30:22",
     "Duration": "00:05:34",
     "ModulesRun": ["Core", "STIG", "NIST", "CIS", "NSA", "CISA", "MS"],
-    "TotalChecks": 4053,
+    "TotalChecks": 4065,
     "PassCount": 487,
     "FailCount": 34,
     "WarningCount": 18,
@@ -1333,7 +1333,7 @@ The XML report provides **standards-compliant, hierarchical data** specifically 
     <operating_system>Microsoft Windows 11 Pro</operating_system>
     <scan_date>2026-04-25 14:30:22</scan_date>
     <duration>00:05:34</duration>
-    <total_checks>4053</total_checks>
+    <total_checks>4065</total_checks>
     <pass_count>487</pass_count>
     <fail_count>34</fail_count>
     <warning_count>18</warning_count>
@@ -1492,7 +1492,7 @@ Real-time progress display during script execution with color-coded status indic
 ### Console Output Format
 
 ```
-[*] Starting Windows Security Audit Project v6.6.0
+[*] Starting Windows Security Audit Project v6.7.0
 [*] Output Directory: C:\SecurityAudit\Reports
 [*] Running Modules: acsc, cis, cisa, cmmc, core, enisa, gdpr, hipaa, iso27001, ms, ms-defenderatp, nist, nsa, pcidss, soc2, stig (16 modules)
 
@@ -1524,7 +1524,7 @@ Real-time progress display during script execution with color-coded status indic
 [*] ========================================
 [*] Audit Complete!
 [*] ========================================
-[*] Total Checks: 4053
+[*] Total Checks: 4065
 [*] Passed: 487 (88.5%)
 [*] Failed: 34 (6.2%)
 [*] Warnings: 18 (3.3%)
