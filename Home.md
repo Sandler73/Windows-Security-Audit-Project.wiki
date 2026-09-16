@@ -23,7 +23,7 @@ Welcome to the documentation for the Windows Security Audit Project! This wiki p
 
 The Windows Security Audit Project is a PowerShell-based security compliance auditing tool that:
 
-- ✅ Performs **4,053 automated security checks** across **16 compliance frameworks**
+- ✅ Performs **4,065 automated security checks** across **16 compliance frameworks**
 - ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML, Console) plus 6 browser-based exports
 - ✅ Provides **detailed remediation guidance** with PowerShell commands and severity ratings
 - ✅ Operates **audit-only by default** -- opt-in remediation modes (`-RemediateIssues_Fail`, `-AutoRemediate`, `-RemediationBundle`) require explicit user confirmation
@@ -54,7 +54,7 @@ The Windows Security Audit Project is a PowerShell-based security compliance aud
 | **pcidss** | PCI DSS v4.0/v4.0.1 + PIN Security + 3DS Core + SSF | 279 |
 | **soc2** | SOC 2 Trust Service Criteria + AICPA TSP Section 100 | 162 |
 | **stig** | DISA STIGs + SRG cross-mapping + Microsoft Defender STIG | 225 |
-| **TOTAL** | **16 frameworks** | **4,053** |
+| **TOTAL** | **16 frameworks** | **4,065** |
 
 ---
 
@@ -371,9 +371,9 @@ See [Contributing Guidelines](https://github.com/Sandler73/Windows-Security-Audi
 
 See [CHANGELOG.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/CHANGELOG.md) for complete version history.
 
-**Current Version: 6.6.0**
+**Current Version: 6.7.0**
 - Complete modular rewrite
-- 4,053 security checks across 16 frameworks
+- 4,065 security checks across 16 frameworks
 - Multiple output formats (HTML, JSON, CSV)
 - Improved error handling
 - documentation
