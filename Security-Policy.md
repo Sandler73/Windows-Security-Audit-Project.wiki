@@ -2,8 +2,8 @@
 
 This page covers security considerations, vulnerability reporting, and the security guarantees of the Windows Security Audit Project. It mirrors the canonical [SECURITY.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/SECURITY.md).
 
-**Version:** 6.6.0
-**Last Updated:** 2026-04-25
+**Version:** 6.7.0
+**Last Updated:** 2026-09-15
 
 ## Table of Contents
 
