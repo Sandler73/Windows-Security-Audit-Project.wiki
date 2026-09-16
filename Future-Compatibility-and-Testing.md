@@ -233,7 +233,7 @@ if (-not $caps.VBS) {
 
 ### Effort Estimate
 
-| Work Item | Estimated Effort | Risk |
+| Item | Estimated Size | Risk |
 |-----------|------------------|------|
 | Conditional helper rewrite (8-10 functions) | 2-3 weeks | Medium -- netsh/net parsing is fragile |
 | OS capability matrix + integration | 1 week | Low |
@@ -796,7 +796,7 @@ Describe "Module File Structure" {
         ($bytes | Where-Object { $_ -gt 127 }).Count | Should -Be 0
     }
 
-    It "<_> declares Version 6.6.0" -ForEach $Modules {
+    It "<_> declares Version 6.7.0" -ForEach $Modules {
         $content = Get-Content $_.FullName -Raw
         $content | Should -Match 'moduleVersion\s*=\s*"6\.1\.2"'
     }
@@ -907,7 +907,7 @@ Recommended release workflow:
 
 ### Effort Estimate
 
-| Work Item | Estimated Effort | Risk |
+| Item | Estimated Size | Risk |
 |-----------|------------------|------|
 | Build out 5 GitHub Actions workflows | 1-2 weeks | Low |
 | Write Pester test suite (5 categories, ~150 tests) | 4-6 weeks | Medium |
@@ -922,7 +922,7 @@ The GitHub-hosted runner portion (Workflows 1-4) is achievable in **6-8 weeks** 
 
 ## Summary of Recommendations
 
-| Initiative | Recommended? | Rationale | Estimated Effort |
+| Initiative | Recommended? | Rationale | Estimated Size |
 |------------|--------------|-----------|-------------------|
 | **PowerShell 5.0 support** | ✅ Yes | Near-zero cost when bundled with legacy OS work | 1-2 days |
 | **PowerShell 4.0/3.0 support** | ⚠ Conditional | Significant rewrite for a shrinking customer base | 4-6 weeks |
