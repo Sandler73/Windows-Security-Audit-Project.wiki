@@ -21,10 +21,10 @@ Common questions and answers about the Windows Security Audit Project.
 
 ### What is this tool?
 
-The Windows Security Audit Project is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 16 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft Baselines, Microsoft Defender ATP, Core, ACSC Essential Eight, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, and SOC 2). It performs 4,053 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
+The Windows Security Audit Project is a PowerShell-based security compliance auditing tool that evaluates Windows configurations against 16 major security frameworks (DISA STIG, NIST 800-53, CIS Benchmarks, NSA, CISA, Microsoft Baselines, Microsoft Defender ATP, Core, ACSC Essential Eight, CMMC, ENISA, GDPR, HIPAA, ISO 27001, PCI DSS, and SOC 2). It performs 4,065 automated checks and generates interactive reports in HTML, JSON, CSV, and XML formats.
 
 **Key Features :**
-- ✅ 4,053 automated security checks across 16 frameworks
+- ✅ 4,065 automated security checks across 16 frameworks
 - ✅ Interactive HTML reports with dark mode and live filtering
 - ✅ Advanced remediation system (interactive, automatic, and targeted)
 - ✅ Multiple export formats (HTML, JSON, CSV, XML, TXT)
@@ -57,7 +57,7 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 ### How long does an audit take?
 
-**Typical execution times (v6.6.0):**
+**Typical execution times (v6.7.0):**
 - Core module only: ~20-35 seconds
 - Single small module (e.g., cmmc, soc2): ~15-25 seconds
 - Single large module (e.g., nist, ms): ~30-75 seconds
@@ -66,7 +66,7 @@ Yes, this is an open-source project released under the MIT License. It's complet
 
 Factors affecting speed:
 - System performance (CPU cores, disk speed)
-- Number of modules selected (16 modules total = 4,053 checks)
+- Number of modules selected (16 modules total = 4,065 checks)
 - Event log sizes
 - Whether parallel execution is enabled (`-Parallel`)
 - Whether shared cache is warmed (default ON)
@@ -86,7 +86,7 @@ The shared data cache typically delivers ~3.3× speedup over uncached execution.
 
 ### What's new in the current release?
 
-The current release (v6.6.0) provides coverage with **4,053 security checks** across **16 compliance modules**. Key capabilities introduced over the v6.x release lineage:
+The current release (v6.7.0) provides coverage with **4,065 security checks** across **16 compliance modules**. Key capabilities introduced over the v6.x release lineage:
 
 **Severity Classification (since v6.0):**
 - Every check includes a Severity field (Critical, High, Medium, Low, Informational)
@@ -98,7 +98,7 @@ The current release (v6.6.0) provides coverage with **4,053 security checks** ac
 - Enables multi-framework compliance scoring from a single audit run
 - `CrossReferences` field in every result object
 
-**Microsoft Defender for Endpoint module (154 checks as of v6.6.0):**
+**Microsoft Defender for Endpoint module (154 checks as of v6.7.0):**
 - EDR onboarding, Sense service health, block mode
 - Threat and Vulnerability Management (TVM)
 - Automated Investigation and Response (AIR)
@@ -126,7 +126,7 @@ The current release (v6.6.0) provides coverage with **4,053 security checks** ac
 - Group Policy Export (`-ExportGPO`)
 - Remediation Bundles -- 5 predefined hardening packages
 - 10 new helper functions in shared library (39 total)
-- Total checks expanded from 3,199 (v6.0.5) to 4,053 (v6.1.0)
+- Total checks expanded from 3,199 (v6.0.5) to 3,994 (v6.1.0); the current total is 4,065
 
 **v6.1.1 Help System:**
 - Multiple help invocation forms: `-Help`, `-H`, `-?`, `-ShowHelp`, `help`, `-help`, `--help`, `--h`, `/?`, `/help`, `/h`
@@ -1408,7 +1408,7 @@ Standalone mode automatically initializes SharedData (ComputerName, OSVersion, I
 
 ### What is the MS-DefenderATP module?
 
-The `module-ms-defenderatp.ps1` module (154 checks as of v6.6.0) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, per-rule ASR analysis (all 15 GUIDs), Controlled Folder Access, Endpoint Privilege Management, WDAC integration, Live Response, Cloud Apps integration, MDI sensor evidence, custom indicators, device control, and web filtering. For broader endpoint coverage across all 16 modules, run with `-Modules All`.
+The `module-ms-defenderatp.ps1` module (154 checks as of v6.7.0) provides deep assessment of Microsoft Defender for Endpoint capabilities. It covers EDR onboarding, Sense service health, cloud connectivity, automated investigation and response (AIR), threat and vulnerability management (TVM), tamper protection, per-rule ASR analysis (all 15 GUIDs), Controlled Folder Access, Endpoint Privilege Management, WDAC integration, Live Response, Cloud Apps integration, MDI sensor evidence, custom indicators, device control, and web filtering. For broader endpoint coverage across all 16 modules, run with `-Modules All`.
 
 This module complements (does not replace) the standard MS module's Defender AV checks. Use both together for endpoint protection assessment:
 
