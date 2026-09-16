@@ -1,6 +1,6 @@
 <h1 align="center">Usage Guide</h1>
 
-guide to using the Windows Security Audit Project for security assessment, compliance validation, and remediation across the 16 supported frameworks.
+A guide to using the Windows Security Audit Project for security assessment, compliance validation, and remediation across the 16 supported frameworks.
 
 **Version:** 6.7.0
 **Last Updated:** 2026-09-15
