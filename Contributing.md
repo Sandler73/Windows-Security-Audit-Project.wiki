@@ -2,7 +2,7 @@
 
 Thank you for considering contributing to the Windows Security Audit Project! This page provides a guided overview; the canonical contributing document is [CONTRIBUTING.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/CONTRIBUTING.md).
 
-**Version:** 6.6.0
+**Version:** 6.7.0
 
 ## Table of Contents
 
@@ -132,7 +132,7 @@ Every `.ps1` file must have a comment-based help block:
     Detailed description, usage context, dependencies, design notes.
 .NOTES
     Author: Your Name
-    Version: 6.6.0
+    Version: 6.7.0
     Last Updated: 2026-07-25
 .EXAMPLE
     .\module-cis.ps1
@@ -313,7 +313,7 @@ Every module follows the same structure:
 .DESCRIPTION
     Detailed module description.
 .NOTES
-    Version: 6.6.0
+    Version: 6.7.0
 #>
 
 param(
@@ -439,3 +439,11 @@ All contributors are listed in [CONTRIBUTORS.md](https://github.com/Sandler73/Wi
 ---
 
 **Canonical contributing file:** [docs/project/CONTRIBUTING.md](https://github.com/Sandler73/Windows-Security-Audit-Project/blob/main/docs/project/CONTRIBUTING.md)
+
+
+**Which changelog?** `CHANGELOG.md` records changes to the product: the framework,
+its modules and shared components, its reports, and the documentation shipped with
+it. Changes to GitHub Actions workflows, Pester suites, and repository automation
+go in `CI-CD-Testing-Changelog.md` instead, because they do not change the shipped
+artefact. Where a failing test exposes a genuine defect, the defect fix belongs in
+`CHANGELOG.md` and the test correction in the CI/CD changelog.
