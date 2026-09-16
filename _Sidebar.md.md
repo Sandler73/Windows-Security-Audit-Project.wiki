@@ -1,6 +1,6 @@
-# Windows Security Audit Project
+# Windows Security Audit
 
-**Version 6.6.0** · 16 modules · 4,053 checks
+**Version 6.7.0** · 16 modules · 4,065 checks
 
 ---
 
